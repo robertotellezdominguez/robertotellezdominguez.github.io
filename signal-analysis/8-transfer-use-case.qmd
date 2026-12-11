@@ -1,0 +1,43 @@
+---
+title: "Transfer functions in [practice]{.accent}"
+subtitle: "Signal Processing"
+description: "Which part of the floor vibration does a compressor explain, estimated from a measured input and a measured response, with no learning."
+image: ../images/thumb-uc8.png
+order: 8
+date: 2026-11-25
+categories: [Case study]
+---
+
+::: {.meta}
+[Reading time: about 4 minutes]{}
+:::
+
+::: {.question}
+People in an office complain that the floor vibrates, and a compressor runs below them. If we measure the compressor and the floor at the same time, how much of the floor vibration does the compressor explain, and which frequencies carry it?
+:::
+
+This is the case study of [Propagation and transfer functions](7-transfer-functions.qmd). The theory gives the estimators; this case study applies them to a record with a measured input, and reads the answer with no learning.
+
+::: {.callout-warning title="To be completed"}
+This is a sketch. The record is not yet chosen: it must contain a measured input (the vibration at the foot of the source) and a measured response (the vibration on the floor), so that the transfer function, the coherence and their uncertainty come from data and not from a simulation. The entry will be written when such a record is in hand.
+:::
+
+## What the entry will compute
+
+- The transfer function $H_1=G_{xy}/G_{xx}$, from averaged segments with a Hann window and half-segment overlap, and the second estimate $H_2$ as a check on the noise in the input.
+- The coherence $\gamma^2$ at every frequency, and the frequency band where it is low enough to distrust the estimate.
+- The **coherent output power**, $\gamma^2\,G_{yy}$, and the share of the floor vibration it explains, by band.
+- The random error of $|H_1|$ from the number of averages, as in the theory, checked against the scatter of separate parts of the record.
+
+## What it will show
+
+The picture is the one of the theory, made from measurements: the modes of the floor as peaks of $|H_1|$, a band where the coherence falls because another source moves the floor, and a single figure for the share of the vibration that the compressor explains. The case study will also say what the share does **not** include: the vibration of other sources, and anything that is not linear.
+
+## Limits, to be decided with the record
+
+- A single input and a single response, with the path assumed linear and fixed in time.
+- The estimate says how the path behaves, not why. Explaining its peaks needs a model of the structure.
+
+## Where this leads
+
+When the coherence stays low although the noise is small, the path is not linear and the transfer function cannot fit. The next case study, [Transfer functions with machine learning](9-transfer-ml.qmd), keeps the physics that still holds and learns the part that does not.

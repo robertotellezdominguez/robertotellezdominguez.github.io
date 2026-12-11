@@ -1,0 +1,45 @@
+---
+title: "[Bands]{.accent}, [gaps]{.accent} and resonators"
+subtitle: "Wave Modelling"
+description: "How a periodic structure stops vibrations much longer than its own cells."
+image: ../images/thumb-wm3.png
+order: 5
+date: 2026-11-25
+categories: [Theory]
+---
+
+::: {.question}
+How can a structure block waves that are much longer than its building blocks?
+:::
+
+The [case study](3b-bands-chain.qmd) solves a finite sample of this chain, cell by cell, and shows its transmission through the gap.
+
+## The idea
+
+A finite structure has a **discrete list of frequencies** ([Computing the vibration modes of a structure](1-modes.qmd)), and an infinite uniform one allows all of them. A periodic structure lies in between: its frequencies form bands, with gaps where nothing travels.
+
+If a structure **repeats itself** with period $a$, its waves are **plane waves times a periodic function** (Bloch), and the wavenumber is defined only up to $2\pi/a$. It is the aliasing of [What a spectrum tells you](../signal-analysis/1-spectrum.qmd#digital-signals) again, with space in the place of time.
+
+A **resonator** of frequency $\omega_r$ and relative mass $\mu$ on every unit mass changes the mass that the wave feels:
+$$
+m_{\text{eff}}(\omega) = 1+\mu\,\frac{\omega_r^2}{\omega_r^2-\omega^2}, \qquad 2-2\cos q = \omega^2 m_{\text{eff}}(\omega).
+$$
+Between $\omega_r$ and $\omega_r\sqrt{1+\mu}$ **the effective mass is negative** and **no wave can travel**. The position of this gap is set by the resonator, whatever the size of the cell.
+
+## What this entry will contain
+
+- Bloch waves and the Brillouin zone
+- Chains of masses and springs: where the first gap comes from
+- Layered media and Bragg gaps
+- Resonators: effective mass, avoided crossing, damping
+- Finite elements on one cell with a phase condition, in NGSolve
+- Case study: rods on a plate [@colquitt2017]
+- Infinite crystal against finite sample
+
+## Limits
+
+**One-dimensional chain** with point masses. Plates and solids carry **several kinds of wave at once**.
+
+## Where this leads
+
+The **same mathematics** describes light in layered and periodic media: [Gratings and RCWA](4-gratings.qmd).

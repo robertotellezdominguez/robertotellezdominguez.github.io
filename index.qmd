@@ -1,0 +1,146 @@
+---
+pagetitle: "Roberto Téllez Domínguez"
+description-meta: "Mathematician (PhD). Geometry, modelling and computation, in academia and in industry."
+toc: false
+sidebar: false
+page-layout: full
+page-navigation: false
+# no chain-link icon beside every heading: on a landing page it is only noise
+anchor-sections: false
+---
+
+<!--
+  THE HOME PAGE.  It follows the same order as the old Framer page:
+    hero · about · positions · notes and projects · publications · connect
+  To change a text, edit it below. To change how it looks, edit the block
+  marked "LANDING PAGES" in styles/theme.scss.
+-->
+
+```{=html}
+<div class="lp">
+
+<!-- ===================== HERO ===================== -->
+<section id="top">
+  <div class="wrap">
+    <div class="hero-intro">
+      <img src="images/home/avatar.jpg" alt="">
+      <p>I solve physical problems using geometry, analysis and machine learning.</p>
+    </div>
+  </div>
+  <div class="band">
+    <img src="images/home/blackboard.jpg" alt="A blackboard covered with diagrams and integrals">
+  </div>
+  <div class="wrap">
+    <div class="place">
+      <span class="label">Zürich, Switzerland</span>
+      <span class="label">Mathematician&nbsp;(PhD)</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ABOUT ===================== -->
+<section id="about">
+  <div class="wrap">
+    <div class="about-grid">
+      <div>
+        <img src="images/home/portrait.jpg" alt="Portrait of Roberto Téllez Domínguez">
+      </div>
+      <div>
+        <p class="fade-words">I am a mathematician who works on modelling the structure underlying physical problems. In industry this means extracting information from noise and vibration data using time-frequency analysis, finite-element models, and machine learning. In academia it means understanding fields, dualities and moduli spaces in high-energy physics and condensed matter using differential geometry, topology and higher category theory.</p>
+        <div class="xlink-row" style="margin-top:2.2rem">
+          <a class="xlink" href="mailto:rtellezd46@gmail.com"><span class="slide"><span>Send an email</span><span>Send an email</span></span><span class="arw">&#8599;</span></a>
+          <a class="xlink" href="https://scholar.google.es/citations?hl=es&amp;user=Xlg1JDwAAAAJ"><span class="slide"><span>Read my papers</span><span aria-hidden="true">Read my papers</span></span><span class="arw">&#8599;</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== POSITIONS ===================== -->
+<section id="positions">
+  <div class="wrap">
+    <h2>Conducting research <span class="accent">since 2020</span></h2>
+    <a class="pos-row" href="https://www.uspceu.com/en/"><h4 class="who">Universidad CEU San Pablo</h4><h4 class="what">Assistant Professor</h4><span class="when">2026</span></a>
+    <a class="pos-row" href="https://tsisl.es/en/"><h4 class="who">Técnicas y Servicios de Ingeniería</h4><h4 class="what">Research and Development Scientist</h4><span class="when">2025 &rarr; 2026</span></a>
+    <a class="pos-row" href="https://www.icmat.es/"><h4 class="who">Instituto de Ciencias Matemáticas</h4><h4 class="what">Doctoral Researcher</h4><span class="when">2020 &rarr; 2025</span></a>
+    <div class="xlink-row" style="margin-top:2.2rem">
+      <a class="xlink" href="cv.html"><span class="slide"><span>Full CV</span><span>Full CV</span></span><span class="arw">&#8599;</span></a>
+      <a class="xlink" href="CV_Roberto_Tellez_Dominguez.pdf"><span class="slide"><span>Download as PDF</span><span>Download as PDF</span></span><span class="arw">&#8599;</span></a>
+      <a class="xlink" href="https://es.linkedin.com/in/roberto-tellez-dominguez"><span class="slide"><span>Connect with LinkedIn</span><span>Connect with LinkedIn</span></span><span class="arw">&#8599;</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PUBLICATIONS ===================== -->
+<section id="publications">
+  <div class="wrap">
+    <h2>My latest scientific <span class="accent">articles</span></h2>
+    <div class="rows">
+      <a class="row" href="https://arxiv.org/abs/2610.12383">
+        <span class="yr">2026</span>
+        <span class="ttl">Differential T<sub>2</sub>-Duality and spans of principal 3-bundles with connections</span>
+        <span class="sub">Gagliardo, G., Sämann, C., Téllez-Domínguez, R. &middot; Preprint</span>
+      </a>
+      <a class="row" href="https://arxiv.org/abs/2609.04934">
+        <span class="yr">2026</span>
+        <span class="ttl">Weak Lie 3-groups, 2-gerbes over torus fibrations of type F<sub>1</sub>, and T-Duality</span>
+        <span class="sub">Téllez-Domínguez, R. &middot; Preprint</span>
+      </a>
+      <a class="row" href="https://doi.org/10.1007/s00220-025-05490-4">
+        <span class="yr">2025</span>
+        <span class="ttl">Chern correspondence for higher principal bundles</span>
+        <span class="sub">Téllez-Domínguez, R. &middot; Communications in Mathematical Physics 406, 313</span>
+      </a>
+    </div>
+    <div class="xlink-row" style="margin-top:2rem">
+      <a class="xlink" href="publications.html"><span class="slide"><span>All publications and talks</span><span>All publications and talks</span></span><span class="arw">&#8599;</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== NOTES AND PROJECTS ===================== -->
+<!-- One card per series, with the picture and the short description that the
+     Blog page shows for it. To add a series, copy a card and change them. -->
+<section id="notes">
+  <div class="wrap">
+    <h2>I track my work, emphasising <span class="accent">reasoning</span> and <span class="accent">visualisation</span></h2>
+  </div>
+  <div class="strip">
+    <a href="signal-analysis/index.html">
+      <span class="pic"><img src="images/series-signal.png" alt=""></span>
+      <h3>Signal Processing</h3>
+      <p class="txt">What a measured signal contains, and how to get it out. Here we collect some problems in engineering that are solved by using Fourier Analysis and other processing techniques.</p>
+      <span class="go"><span class="xlink"><span class="slide"><span>Read the series</span><span>Read the series</span></span><span class="arw">&#8599;</span></span></span>
+    </a>
+    <a href="wave-modelling/index.html">
+      <span class="pic"><img src="images/series-waves.png" alt=""></span>
+      <h3>Wave Modelling</h3>
+      <p class="txt">Sound, vibration and light share the same mathematics. Here we model their behaviour in different platforms, with applications to condition monitoring and industrial design.</p>
+      <span class="go"><span class="xlink"><span class="slide"><span>Read the series</span><span>Read the series</span></span><span class="arw">&#8599;</span></span></span>
+    </a>
+    <a href="blog.html">
+      <span class="pic pic-more" aria-hidden="true">+</span>
+      <h3>More to come</h3>
+      <p class="txt">Further series in preparation.</p>
+      <span class="go"><span class="xlink"><span class="slide"><span>All series</span><span>All series</span></span><span class="arw">&#8599;</span></span></span>
+    </a>
+  </div>
+</section>
+
+<!-- ===================== CONNECT ===================== -->
+<section id="connect">
+  <div class="wrap">
+    <h2>Let's get in <span class="accent">touch</span></h2>
+  </div>
+  <div class="wrap">
+    <div class="btn-row">
+      <a href="mailto:rtellezd46@gmail.com"><span class="slide"><span>Send an email</span><span aria-hidden="true">Send an email</span></span><span class="arw">&#8599;</span></a>
+      <a href="https://es.linkedin.com/in/roberto-tellez-dominguez"><span class="slide"><span>Connect on LinkedIn</span><span aria-hidden="true">Connect on LinkedIn</span></span><span class="arw">&#8599;</span></a>
+      <a href="connect.html"><span class="slide"><span>Write to me</span><span aria-hidden="true">Write to me</span></span><span class="arw">&#8599;</span></a>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="scripts/home.js" defer></script>
+```

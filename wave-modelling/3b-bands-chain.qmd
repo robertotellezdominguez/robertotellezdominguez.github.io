@@ -1,0 +1,146 @@
+---
+title: "A chain with a gap, [computed]{.accent}"
+subtitle: "Wave Modelling"
+description: "A finite chain of resonators, solved cell by cell: the gap, the transmission through a sample, and how the answer changes with the length of the sample."
+image: ../images/thumb-wm3.png
+order: 6
+date: 2026-11-25
+categories: [Case study]
+---
+
+::: {.meta}
+[Reading time: about 7 minutes]{}
+:::
+
+::: {.question}
+Stop waves in a real sample, not in an infinite crystal: how many cells are needed for a gap to block a wave, and what does a finite sample do at frequencies inside the gap?
+:::
+
+This is the case study of [Bands, gaps and resonators](3-bands.qmd). The theory gives the gap of an infinite chain. Here a sample of a finite number of cells is solved directly, and its transmission is compared with the infinite result.
+
+```{python}
+#| label: setup
+#| code-fold: true
+#| code-summary: "Code"
+import numpy as np, matplotlib.pyplot as plt
+from wavelib import figs
+from wavelib.style import *
+WR, MU, ETA = 0.55, 0.5, 0.004
+
+def transmission(w, cells, wr=WR, mu=MU, eta=ETA):
+    """Transmission through a sample of `cells` cells: a unit force moves the first mass,
+    and the motion of the last mass is compared with that of the first."""
+    wr2 = wr ** 2 * (1 + 1j * eta)
+    me = 1 + mu * wr2 / (wr2 - w ** 2)
+    kk = 1 + 1j * eta
+    A = np.zeros((cells, cells), complex)
+    for j in range(cells):
+        A[j, j] = (2 if j < cells - 1 else 1) * kk - w ** 2 * me
+        if j:
+            A[j, j - 1] = A[j - 1, j] = -kk
+    b = np.zeros(cells, complex)
+    b[0] = kk
+    return abs(np.linalg.solve(A, b)[-1])
+```
+
+## The gap of the infinite chain
+
+The gap of the infinite chain is computed by the theory: it runs from **the lower root** of $4=\omega^2 m_{\text{eff}}(\omega)$ to $\omega_r\sqrt{1+\mu}$, the upper edge. The numbers below are the edges, and the middle of the gap is where a sample should block most.
+
+```{python}
+#| echo: false
+#| label: edges
+res = figs.resonant_chain(wr=WR, mu=MU)[1]
+lo, hi = res["gap_low"], res["gap_high"]
+mid = 0.5 * (lo + hi)
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+CODE_49 = r'''
+res = figs.resonant_chain(wr=WR, mu=MU)[1]
+lo, hi = res["gap_low"], res["gap_high"]
+mid = 0.5 * (lo + hi)
+'''
+show(figs.resonant_chain, extra=CODE_49)
+```
+
+```{=html}
+</details>
+```
+
+```{python}
+#| echo: false
+#| label: tbl-edges
+#| tbl-cap: "The edges of the gap of the infinite chain, from the theory and from the formula."
+#| output: asis
+print("| Quantity | Value |\n|---|---|")
+print(f"| Lower edge of the gap | {lo:.4f} |")
+print(f"| Upper edge of the gap, $\\omega_r\\sqrt{{1+\\mu}}$ | {hi:.4f} (formula: {WR*np.sqrt(1+MU):.4f}) |")
+print(f"| Middle of the gap | {mid:.4f} |")
+```
+
+## Transmission through a sample
+
+The sample is **a row of cells**, with a force on the first mass and the motion of the last one measured. Here the middle of the gap is followed as the sample grows.
+
+```{python}
+#| label: conv
+#| code-fold: true
+#| code-summary: "Code"
+rows = [(c, transmission(mid, c)) for c in (2, 5, 10, 20, 40)]
+outside = transmission(0.30, 20)
+```
+
+```{python}
+#| echo: false
+#| label: tbl-conv
+#| tbl-cap: "Transmission at the middle of the gap, for samples of an increasing number of cells."
+#| output: asis
+print("| Cells | Transmission at the middle of the gap |\n|---|---|")
+for c, t in rows:
+    print(f"| {c} | {t:.2e} |")
+print(f"\nFor comparison, at a frequency outside the gap (0.30) and with twenty cells: transmission {outside:.2f}.")
+```
+
+Each added cell **multiplies the transmission inside the gap by about one half**: the wave dies out from cell to cell, instead of spreading through the sample. The attenuation per cell is therefore close to a factor two, and a sample of twenty cells already transmits only about two millionths of the wave at the middle of the gap. Outside the gap the same sample transmits most of the wave, which is the contrast that makes the gap useful.
+
+## Checks
+
+- The upper edge equals $\omega_r\sqrt{1+\mu}$, the formula of the theory, to the printed digits.
+- In the gap the transmission decreases with every added cell, as the table shows. A transmission that grew with the length of the sample would indicate an error in the matrix.
+- **The damping**, $\eta = 0.004$, is small. It is there only to keep the solver away from exact resonances; it is not what makes the gap block the wave.
+
+## In engineering practice
+
+Vibration engineers who design such a structure **do not write Bloch's theorem**. They draw one cell out of rubber, lead and steel, and tell the program which two surfaces are to be joined.
+
+![One cell of a vibration-reducing beam. The surfaces in blue, marked by arrows, are the ones that receive the periodic condition. The study was done with COMSOL Multiphysics® [@zhang2024]. [Figure 3 of that article by Zhang, Qian, Zhang and Ge, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), unchanged.]{.credit}](../images/practice/periodic-surfaces.jpg){#fig-practice fig-alt="Three drawings of a cell made of stacked pentagonal oscillators, with pairs of surfaces marked by arrows."}
+
+| What the engineer does | What it is in this entry |
+|:-------------------|:-------------------|
+| draws one cell | the structure, up to translation by the lattice |
+| marks two opposite surfaces as periodic | $u(x+a)=e^{iqa}u(x)$ |
+| asks for a sweep over the wavenumber | the family $K(q)\,u=\omega^2Mu$, one problem per $q$ |
+| chooses a heavy core and a soft coating | a low $\omega_r$ and a large $\mu$, so a low and wide gap |
+| builds ten cells and shakes one end | the finite chain of the convergence table above |
+
+: The same steps in two languages. {#tbl-languages}
+
+The picture was made by the authors of the article and is not a result of this entry.
+
+## Limits
+
+- **A one-dimensional chain with point masses.** Plates and solids carry several kinds of wave at once, and the gap of a real cell is found with the periodic condition of the table above.
+- The damping is a single factor for every resonator; real rubber is frequency dependent.
+
+## Where this leads
+
+The gap is the tool behind the next theory entry, [Gratings and RCWA](4-gratings.qmd): the same mathematics describes a stack of layers for light.

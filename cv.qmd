@@ -1,0 +1,182 @@
+---
+pagetitle: "CV"
+description-meta: "Curriculum vitae of Roberto Téllez Domínguez: positions, education, projects and skills."
+toc: false
+sidebar: false
+page-layout: full
+page-navigation: false
+anchor-sections: false
+---
+
+<!--
+  CV PAGE.  Kept in step by hand with the PDF that visitors download, which
+  _cv\export_pdf.ps1 prints from the HTML in _cv\html.
+  Each line is one .cv-row: the date on the left, the content on the right.
+  Positions and the Geometric Design Collaboration link to their employer.
+  Education is one card per degree: grade, awards, stays, teaching, and the
+  thesis as the last bullet. Projects are one list per column, industry on the
+  left, academia on the right. Publications and talks are NOT repeated here.
+-->
+
+```{=html}
+<div class="lp cv-page">
+
+<section id="top" style="padding-bottom:2rem">
+  <div class="wrap">
+    <p class="eyebrow">Curriculum vitae</p>
+    <h2 class="page-title"><span class="accent">Mathematician (PhD)</span> working in academia and industry</h2>
+    <p class="page-lead">My doctoral work was in geometry and physics. I then worked as a research and development scientist at a company specialising in noise and vibration, and as a university professor teaching statistics and data analysis.</p>
+    <div class="xlink-row">
+      <a class="xlink" href="CV_Roberto_Tellez_Dominguez.pdf"><span class="slide"><span>PDF version</span><span>PDF version</span></span><span class="arw">&#8599;</span></a>
+      <a class="xlink" href="publications.html"><span class="slide"><span>Publications and talks</span><span>Publications and talks</span></span><span class="arw">&#8599;</span></a>
+      <a class="xlink" href="https://es.linkedin.com/in/roberto-tellez-dominguez"><span class="slide"><span>LinkedIn</span><span>LinkedIn</span></span><span class="arw">&#8599;</span></a>
+      <a class="xlink" href="https://ncatlab.org/nlab/show/Roberto+T%C3%A9llez+Dom%C3%ADnguez"><span class="slide"><span>nLab</span><span>nLab</span></span><span class="arw">&#8599;</span></a>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+
+    <h3 class="group">Positions</h3>
+    <div class="cv-list">
+      <a class="cv-row" href="https://www.uspceu.com"><span class="when">02/2026 &ndash; 09/2026</span><span class="what"><b>Assistant Professor</b>, Universidad CEU San Pablo, Madrid<span class="note"><span class="l">Teaching in mathematics, statistics and data analysis.</span><span class="l">Research and administrative duties.</span></span></span></a>
+      <a class="cv-row" href="https://tsisl.es"><span class="when">02/2025 &ndash; 01/2026</span><span class="what"><b>Research and Development Scientist</b>, Técnicas y Servicios de Ingeniería, Madrid<span class="note"><span class="l">Development and optimisation of machine-learning models (Python) for research projects in acoustics and mechanics.</span><span class="l">Finite-element modelling (FEMAP) and inverse analysis.</span><span class="l">Writing of EU and national research proposals, deliverables and technical reports.</span></span></span></a>
+      <a class="cv-row" href="https://www.icmat.es"><span class="when">09/2019 &ndash; 05/2025</span><span class="what"><b>Graduate Researcher</b>, ICMAT, Madrid<span class="note"><span class="l">Independent research during the Master's and Doctoral degrees in geometry and physics (gauge theory, moduli spaces).</span><span class="l">Teaching assistant at UAM (2022&ndash;2023): problem sessions in Analysis, Sets and Numbers, and Differential Geometry.</span></span></span></a>
+      <a class="cv-row" href="https://www.managementsolutions.com"><span class="when">06/2018 &ndash; 09/2018</span><span class="what"><b>Data Science Business Consultant</b> (internship), Management Solutions, Madrid<span class="note">Data mining and predictive models (SAS, SQL) for clients in the financial sector.</span></span></a>
+      <a class="cv-row" href="https://ortegamunoz.com/ayn/justo-garcia-rubio/"><span class="when">01/2016 &ndash; 10/2016</span><span class="what"><b>Geometric Design Collaboration</b> with the architect Justo García Rubio, Cáceres<span class="note">Parametrisation and MATLAB rendering of geometric figures for the exhibition <i>Formas libres</i>.</span></span></a>
+    </div>
+
+    <h3 class="group">Education</h3>
+    <div class="edu-grid">
+
+      <div class="edu-card">
+        <span class="when">10/2020 &ndash; 05/2025</span>
+        <h4>PhD in Mathematics</h4>
+        <span class="inst">Universidad Autónoma de Madrid and ICMAT</span>
+        <ul>
+          <li><span class="grade">Grade: Cum Laude</span></li>
+          <li><span class="grade">FPI predoctoral grant</span> PRE2019-089916, Spanish Ministry of Science</li>
+          <li>Research stay at Heriot-Watt University, Edinburgh (10&ndash;12/2023), hosted by <a href="https://christiansaemann.de/">Christian Sämann</a></li>
+          <li>Research stay at Universität Göttingen (02/2023), hosted by <a href="https://www.uni-math.gwdg.de/zhu/">Chenchang Zhu</a></li>
+          <li>Panellist at ICMAT (2022): round table <i>First steps in scientific research</i></li>
+          <li>Thesis: <a href="https://repositorio.uam.es/handle/10486/721018"><i>Moduli of higher connections and holomorphic 2-bundles</i></a></li>
+        </ul>
+      </div>
+
+      <div class="edu-card">
+        <span class="when">09/2019 &ndash; 09/2020</span>
+        <h4>Master's Degree in Mathematics</h4>
+        <span class="inst">Universidad Autónoma de Madrid and ICMAT</span>
+        <ul>
+          <li><span class="grade">Grade: 9.94/10 (top of class)</span></li>
+          <li><span class="grade">Best Thesis Award</span>, UAM</li>
+          <li><span class="grade">Extraordinary Master's Award</span>, UAM: highest grade of the degree</li>
+          <li><span class="grade">Severo Ochoa&ndash;María de Maeztu Master's grant</span>, Spanish Ministry of Science, for the Master's thesis</li>
+          <li>Thesis: <a href="https://libros.uam.es/tfm/catalog/book/1093"><i>The Ševera–Roytenberg correspondence</i></a></li>
+        </ul>
+      </div>
+
+      <div class="edu-card">
+        <span class="when">09/2015 &ndash; 06/2019</span>
+        <h4>Bachelor's Degree in Mathematics</h4>
+        <span class="inst">Universidad Autónoma de Madrid</span>
+        <ul>
+          <li><span class="grade">Grade: 9.73/10 (top of class)</span></li>
+          <li><span class="grade">Best Thesis Award</span>, UAM</li>
+          <li><span class="grade">Extraordinary Bachelor's Award</span>, UAM: highest grade of the degree</li>
+          <li><span class="grade">Young Talent Award</span>, UAM: best record in the Faculty of Science</li>
+          <li><span class="grade">National Bachelor's Award</span>: second-best Mathematics record in Spain</li>
+          <li><span class="grade">Excellence Award</span>, Madrid Region: selected academic record</li>
+          <li>Study-abroad programme, Boston University, United States (01&ndash;05/2018)</li>
+          <li>Invited speaker at UAM (2019), on the mobility programmes</li>
+          <li>Thesis: <a href="theses/bachelors-thesis-compact-groups.pdf"><i>Representations of compact groups. The rotation group</i></a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <h3 class="group">Projects</h3>
+    <div class="proj-cols">
+
+      <div>
+        <h3 class="group">Industry and applied</h3>
+        <div class="rows">
+          <a class="row" href="https://cordis.europa.eu/project/id/101192302">
+            <span class="yr">2025 &ndash; 2028</span>
+            <span class="ttl"><span class="acr">LOWNOISER</span> Lowering underwater noise radiation from waterborne transport</span>
+            <span class="sub">EU Horizon, ID 101192302 &middot; Coordinator: Maritime Cleantech</span>
+          </a>
+          <a class="row" href="https://tsisl.es/es/project/proyecto-nois-ia-2/">
+            <span class="yr">2025</span>
+            <span class="ttl"><span class="acr">Nois-IA</span> Artificial intelligence for underwater noise prediction</span>
+            <span class="sub">Digitisation Department of the Madrid Region &middot; Coordinator: TSI</span>
+          </a>
+          <a class="row" href="https://tsisl.es/es/project/proyecto-sost-int/">
+            <span class="yr">2023 &ndash; 2025</span>
+            <span class="ttl"><span class="acr">SOST-INT</span> Digital tools for the smart maintenance of ships</span>
+            <span class="sub">Spanish Ministry of Industry, PNA-020100-2023-12 &middot; Coordinator: Navantia</span>
+          </a>
+          <a class="row" href="https://www.sintef.no/en/projects/2023/dthor-digital-ship-structural-health-monitoring/">
+            <span class="yr">2022 &ndash; 2025</span>
+            <span class="ttl"><span class="acr">dTHOR</span> Digital ship structural health monitoring</span>
+            <span class="sub">European Defence Fund, ID 101103257 &middot; Coordinator: SINTEF</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="group">Academic research</h3>
+        <div class="rows">
+          <a class="row" href="https://sites.google.com/site/mariogarciafern/funding">
+            <span class="yr">2026 &ndash; 2028</span>
+            <span class="ttl">Dualities, K-stability, and special holonomy</span>
+            <span class="sub">PID2025-174260NB-C21 &middot; PIs: Mario Garcia-Fernandez, Jesús Martínez García</span>
+          </a>
+          <a class="row" href="https://sites.google.com/site/mariogarciafern/funding">
+            <span class="yr">2023 &ndash; 2025</span>
+            <span class="ttl">Mirror symmetry, vertex algebras, and canonical metrics</span>
+            <span class="sub">PID2022-141387NB-C22 &middot; PIs: Mario Garcia-Fernandez, Emilio Franco Gómez</span>
+          </a>
+          <a class="row" href="https://sites.google.com/site/mariogarciafern/funding">
+            <span class="yr">2023 &ndash; 2025</span>
+            <span class="ttl">Non-Kähler mirror symmetry and higher gauge theory</span>
+            <span class="sub">CNS2022-135784 &middot; PI: Mario Garcia-Fernandez</span>
+          </a>
+          <a class="row" href="https://sites.google.com/site/mariogarciafern/funding">
+            <span class="yr">2020 &ndash; 2022</span>
+            <span class="ttl">Non-Kähler geometry and mirror symmetry</span>
+            <span class="sub">PID2019-109339GA-C32 &middot; PI: Mario Garcia-Fernandez</span>
+          </a>
+          <a class="row" href="https://sites.google.com/site/mariogarciafern/funding">
+            <span class="yr">2020 &ndash; 2022</span>
+            <span class="ttl">The interface between Kähler and non-Kähler geometry</span>
+            <span class="sub">EUR2020-112265 &middot; PI: Mario Garcia-Fernandez</span>
+          </a>
+          <a class="row" href="https://www.icmat.es/es/oportunidades-trabajo/introso-2021/temas/">
+            <span class="yr">2019</span>
+            <span class="ttl">Funciones Cíclicas</span>
+            <span class="sub">Severo Ochoa Introduction to Research grant, ICMAT &middot; PI: Daniel Seco Forsnacke</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <h3 class="group">Skills</h3>
+    <div class="two-col">
+      <div class="cv-list">
+        <div class="cv-row"><span class="when">Languages</span><span class="what"><span class="l"><b>Spanish</b>, native</span><span class="l"><b>English</b>, C2</span><span class="l"><b>German</b>, C1</span><span class="l"><b>French</b>, A2</span></span></div>
+        <div class="cv-row"><span class="when">Certificates</span><span class="what"><span class="l"><b>Professional Machine Learning Certificate</b>, IBM (2025)</span><span class="l"><b>CAT I Vibration Analyst</b> course (2025)</span></span></div>
+      </div>
+      <div class="cv-list">
+        <div class="cv-row"><span class="when">Computing</span><span class="what"><span class="l"><b>Python</b>: NumPy, SciPy, pandas, Matplotlib</span><span class="l"><b>Machine learning</b>: scikit-learn, TensorFlow, Keras</span><span class="l"><b>Finite elements</b>: FEMAP, NGSolve</span><span class="l"><b>Other tools</b>: MATLAB, R, SQL, SAS, SageMath, LaTeX, Claude Code</span></span></div>
+        <div class="cv-row"><span class="when">Other</span><span class="what"><span class="l"><b>President</b> of a cinema association</span><span class="l"><b>Literary prize</b> from UAM in the category of brief theatre</span><span class="l"><b>Bass player</b> in several bands</span></span></div>
+      </div>
+    </div>
+
+
+  </div>
+</section>
+</div>
+```

@@ -1,0 +1,48 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1 Preview the website",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File render.ps1 -Preview",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "2 Build the website",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File render.ps1",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "3 Build everything again from scratch",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File render.ps1 -Fresh",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "4 Check the installation",
+      "type": "shell",
+      "command": "& 'C:\\Users\\rtell\\venvs\\waves\\Scripts\\python.exe' projects/00_start/check_setup.py",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "5 Render and open in the browser",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File render.ps1 -Open",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "6 Stop previews and servers",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File render.ps1 -Stop",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    }
+  ]
+}

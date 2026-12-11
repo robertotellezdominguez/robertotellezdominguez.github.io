@@ -1,0 +1,203 @@
+---
+title: "Automated identification of [unbalanced machinery]{.accent}"
+subtitle: "Signal Processing"
+description: "A program that determines whether a rotating shaft is unbalanced. Tested on recordings of a real shaft with four unbalance strengths."
+image: ../images/thumb-uc2.png
+order: 2
+date: 2026-11-25
+categories: [Case study]
+---
+
+::: {.meta}
+[Reading time: about 8 minutes]{}
+:::
+
+::: {.question}
+Is it possible for a computer program to **identify unbalance** in a rotating machine, assuming the rotational speed is known?
+:::
+
+This is the case study for what we learned in [What a spectrum tells you](1-spectrum.qmd). It uses **real measurements** of a shaft driven by a DC motor, which passes through a roller bearing, from the Fraunhofer IIS/EAS unbalance dataset [@fraunhofer]. Unbalance masses of two sizes were attached to the shaft at three radii, with a 3D-printed holder, giving four unbalance strengths. The shaft without masses is the healthy case. The vibration is sampled at 4096 values per second, and the speed of the shaft is measured along with it.
+
+```{python}
+#| echo: false
+#| label: setup
+import numpy as np, matplotlib.pyplot as plt
+from wavelib import fraunhofer as F
+from wavelib.style import *
+import json
+TUNED = json.load(open(F.ROOT / "tuned_1x.json"))      # the parameters found by SMAC3 (below)
+P = TUNED["config"]
+TOL_BINS, TOL_FRAC = P["tol_bins"], P["tol_frac"]
+SKIP, HALF = P["skip"], TUNED["half"]
+THETA = TUNED["theta"]
+```
+
+```{python}
+#| echo: false
+#| label: tbl-data
+#| output: asis
+#| tbl-cap: "The conditions of the shaft. Each condition has development recordings (D) and evaluation recordings (E)."
+print("| Condition | Mass (g) | Radius (mm) | Strength (g mm) | Development speeds | Evaluation speeds |\n|---|---|---|---|---|---|")
+print("| healthy | none | none | 0 | 630 to 2330 rpm | 1060 to 1900 rpm |")
+print("| unbalance 1 | 3.281 | 14 | 46 | 630 to 2330 rpm | 1060 to 1900 rpm |")
+print("| unbalance 2 | 3.281 | 18.5 | 61 | 630 to 2330 rpm | 1060 to 1900 rpm |")
+print("| unbalance 3 | 3.281 | 23 | 75 | 630 to 2330 rpm | 1060 to 1900 rpm |")
+print("| unbalance 4 | 6.614 | 23 | 152 | 630 to 2330 rpm | 1060 to 1900 rpm |")
+```
+
+We split each recording into blocks of one second. The blocks from the development recordings will be used to determine some parameters of our program, while the blocks from the evaluation recordings will be used to test it.
+
+## What an analyst looks for
+
+An unbalance pulls on the shaft **once per revolution**. It therefore produces a line in the spectrum at the rotation frequency $f_r$. The following figure shows the spectra of one block per condition, at about 1200 rpm. The line at the rotation frequency is clear, and it grows with the strength of the unbalance. We see that a line at the rotation frequency is present even without masses, so the question is how much larger it must be to call a shaft unbalanced.
+
+```{python}
+#| echo: false
+#| label: fig-samples
+#| fig-cap: "The spectrum of one block of one second from each condition, at about 1200 rpm. Triangles mark the rotation frequency."
+fig = F.sample_spectra()
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import fraunhofer as F
+show(F.sample_spectra)
+```
+
+```{=html}
+</details>
+```
+
+## What the computer looks for
+
+We want to design a **rule** that allows a computer program to find out whether a spectrum $X(f)$ has a line at $f=f_r$. More precisely, it should identify whether the maximum value of $X(f)$ within a small interval around $f_r$ (which accounts for noise, leakage and small variations in rotational speed) is big compared to the typical value of $X(f)$ away, but not far, from $f_r$. In formulas, we may define
+$$
+P(f_r)=\max_{|f-f_r|\le \tau(f_r)} X(f),\qquad
+M(f_r)=\operatorname{median}\{X(f):\ s<|f-f_r|\le h\},
+$$
+$$
+S(f_r)=\log_{10}\!\Big(\frac{P(f_r)}{M(f_r)}+10^{-3}\Big).
+$$
+Here the tolerance is $\tau(f_r)=\max \{a\,\Delta f,\ b\,f_r\}$, with $a=$ `{python} f"{TOL_BINS:.2f}"` and $b=$ `{python} f"{TOL_FRAC:.4f}"`, and $\Delta f = 1/1\text{ s} = 1\text{ Hz}$ the frequency resolution of a block. The surroundings are the frequencies between $s=$ `{python} f"{SKIP:.1f}"` Hz and $h=$ `{python} f"{HALF:.1f}"` Hz away from $f_r$. Then $S(f_r)=0$ means the peak is as high as its surroundings, and $S(f_r)=\theta=$ `{python} f"{THETA:.2f}"` means it is about `{python} f"{10**THETA:.0f}"` times higher.
+
+The final rule is that the shaft is considered unbalanced if $S(f_r) > \theta$, where the threshold is $\theta=$ `{python} f"{THETA:.2f}"`.
+
+The parameters $a$, $b$, $s$, $h$ and $\theta$ are not chosen by hand. They are the result of performing **Bayesian optimisation**  with SMAC3 for the balanced accuracy of the rule, using the development recordings. The optimisation code is shown below.
+
+```{python}
+#| echo: false
+#| label: rule-code
+RULE_CODE = r'''
+# 1. the parameters, by Bayesian optimisation (SMAC3) on the development recordings only
+from ConfigSpace import ConfigurationSpace, Float
+from smac import HyperparameterOptimizationFacade, Scenario
+
+Ad, Rd, Cd = F.spectra_of(["0D", "1D", "2D", "3D", "4D"])
+cs = ConfigurationSpace(seed=0)
+cs.add([Float("tol_bins", (0.5, 4.0), default=1.5), Float("tol_frac", (0.0, 0.05), default=0.02),
+        Float("skip", (0.0, 60.0), default=20.0), Float("width", (40.0, 400.0), default=130.0),
+        Float("thr", (0.0, 5.0), default=0.7)])
+
+def to_p(c):
+    return dict(tol_bins=c["tol_bins"], tol_frac=c["tol_frac"], skip=c["skip"],
+                half=c["skip"] + c["width"]), c["thr"]
+
+def objective(cfg, seed=0):
+    p, thr = to_p(dict(cfg))
+    return 1.0 - F.balanced_for(F.line_scores(Ad, Rd, p), Cd, thr)
+
+scenario = Scenario(cs, deterministic=True, n_trials=150, seed=2)
+best = HyperparameterOptimizationFacade(scenario, objective, overwrite=True).optimize()
+
+# 2. the rule on the development and the evaluation recordings
+Ad, Rd, Cd = F.spectra_of(["0D", "1D", "2D", "3D", "4D"])
+Ae, Re, Ce = F.spectra_of(["0E", "1E", "2E", "3E", "4E"])
+p = dict(tol_bins=TOL_BINS, tol_frac=TOL_FRAC, skip=SKIP, half=HALF)
+Sd = F.line_scores(Ad, Rd, p)
+Se = F.line_scores(Ae, Re, p)
+bd, be = F.balanced_for(Sd, Cd, THETA), F.balanced_for(Se, Ce, THETA)
+'''
+```
+
+```{python}
+#| echo: false
+#| label: scores
+Ad, Rd, Cd = F.spectra_of(["0D", "1D", "2D", "3D", "4D"])
+Ae, Re, Ce = F.spectra_of(["0E", "1E", "2E", "3E", "4E"])
+p = dict(tol_bins=TOL_BINS, tol_frac=TOL_FRAC, skip=SKIP, half=HALF)
+Sd = F.line_scores(Ad, Rd, p)
+Se = F.line_scores(Ae, Re, p)
+bd, be = F.balanced_for(Sd, Cd, THETA), F.balanced_for(Se, Ce, THETA)
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import fraunhofer as F
+show(F.spectra_of, F.line_scores, F.balanced_for, extra=RULE_CODE)
+```
+
+```{=html}
+</details>
+```
+
+## The result
+
+We evaluate every block of the evaluation recordings with our rule. The figure below shows the results predicted by the rule, against the ground truth: each row is what the rule said, and each column is the true condition of the shaft.
+
+```{python}
+#| label: fig-cm
+#| code-fold: true
+#| code-summary: "Code"
+#| fig-cap: "Results of the rule on the evaluation recordings. Rows: what the rule said; columns: the true strength of the unbalance."
+called = np.column_stack([Se <= THETA, Se > THETA])
+cm = np.array([[np.sum((Ce == c) & called[:, k]) for k in range(2)] for c in "01234"]).T
+fig, ax = plt.subplots(figsize=(6.2, 3.0), layout="constrained")
+from matplotlib.colors import LinearSegmentedColormap
+light = LinearSegmentedColormap.from_list("light", ["#FFFFFF", "#B9E3D5", "#4DB79A", "#1F6F5A"])
+im = ax.imshow(cm, cmap=light, vmin=0, vmax=cm.max())
+for i in range(2):
+    for j in range(5):
+        dark = im.norm(cm[i, j]) > 0.6                     # white numbers on the dark squares only
+        ax.text(j, i, f"{cm[i, j]}", ha="center", va="center", fontsize=10,
+                color="white" if dark else INK, fontweight="semibold")
+ax.set_yticks(range(2), ["balanced", "unbalanced"])
+ax.set_xticks(range(5), ["none", "1", "2", "3", "4"])
+ax.set(xlabel="true strength", ylabel="said by the rule")
+cb = fig.colorbar(im, ax=ax, shrink=0.85)
+plt.show()
+```
+
+```{python}
+#| echo: false
+#| label: tbl-result
+#| output: asis
+#| tbl-cap: "Balanced accuracy of the rule, with the parameters chosen on the development recordings."
+print("| Recordings | Balanced accuracy |\n|---|---|")
+print(f"| development | {bd:.1%} |")
+print(f"| evaluation | {be:.1%} |")
+```
+
+## Reading the result
+
+The rule **recognises the strong unbalances** almost every time: the strengths 3 and 4 are called unbalanced in most blocks. It **misses the weakest unbalance**: strength 1 is called balanced in most blocks. Only $13\%$ of balanced blocks are called unbalanced. For comparison, a rule answering at random would get $50 \%$ balanced accuracy.
+
+## Limits and where this leads
+
+- We have **one shaft, one motor and one bearing, and one defect**.
+- The **speed is known** in every block here. Otherwise, we would have to estimate it.
+- Parameters were chosen using **recordings with unbalance**. Relying on previously measured data in faulty conditions is undesirable in practice, which leads to methods in which only healthy data is used for this.
+
+Unbalance is the easiest case, since it is just a line at a known frequency. The next entry discusses more subtle situations: [Beyond the spectrum](4-beyond-spectrum.qmd).

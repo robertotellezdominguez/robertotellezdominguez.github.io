@@ -1,0 +1,736 @@
+/*-- scss:defaults --*/
+// Colours of the CV. The CV teal is too light for small text on white, so text
+// uses the two darker shades and the original teal is kept for ornaments.
+// ---------------------------------------------------------------------------
+// COLOUR CRITERION.  Ink carries the content, teal only signals.
+//   $ink / $ink-2 / $ink-3   three ranks of black, as on the Framer site
+//   $mint-bright             ONLY for display type at 40px and above, and for
+//                            the large ornamental numbers. Too light for prose.
+//   $teal                    rules, dots, underlines, hover
+//   $teal-mid / $teal-deep   headings and links at reading size
+//   $mint                    highlight behind text
+// ---------------------------------------------------------------------------
+$teal: #4DB79A;
+$teal-mid: #2A8F73;
+$teal-deep: #1F6F5A;
+// Bold text in the entries: the saturated green of the title highlight (a deeper tone of the same hue),
+// about 5:1 on white (AA for text). The pale $mint-bright is too light for prose.
+$green-bold: #0C8058;
+$mint: #E2F4EE;
+$mint-bright: #94E3BE;
+$ink: #0F0F0F;
+$ink-2: rgba(15, 15, 15, .5);
+$ink-3: rgba(15, 15, 15, .25);
+$grey: #5A5A5A;
+$line: #C8C8C8;
+$hair: rgba(15, 15, 15, .1);
+$grey-1: #FAFAFA;
+$grey-2: #D9D9D9;
+$grey-3: #C9C9C9;
+$warm-ink: #B0561F;
+
+// TYPE CRITERION.  Inter for everything you read; JetBrains Mono for small
+// labels (dates, tags, eyebrows, meta); Space Mono for the large numbers only.
+$font-family-sans-serif: 'Inter', 'Source Sans 3', Lato, 'Segoe UI', sans-serif;
+$font-mono-label: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+$font-mono-display: 'Space Mono', ui-monospace, Consolas, monospace;
+$font-size-root: 16.5px;
+$body-color: $ink;
+$body-bg: #ffffff;
+$primary: $teal-deep;
+$link-color: $teal-deep;
+$link-decoration: none;
+$headings-font-weight: 600;
+$headings-color: $ink;
+$navbar-bg: #ffffff;
+$navbar-fg: $ink;
+$navbar-hl: $teal-deep;
+$footer-bg: $teal-deep;
+$footer-fg: #ffffff;
+$code-color: $teal-deep;
+$code-block-bg: #F7F9F8;
+$border-color: $line;
+$toc-color: $teal-deep;
+
+/*-- scss:rules --*/
+body { line-height: 1.62; }
+main a:not(.btn):not(.card-link) { text-decoration: underline; text-decoration-color: $teal; text-underline-offset: 2.5px; text-decoration-thickness: 1.2px; }
+main a:hover { color: $teal-mid; }
+
+/* Navigation ------------------------------------------------------------- */
+.navbar { border-bottom: .75pt solid $line; box-shadow: none; }
+.navbar-title { font-weight: 300; letter-spacing: .1em; font-size: 1.02rem; }
+/* the full name is long: let it shrink rather than be cut off on a phone */
+@media (max-width: 991.98px) { .navbar-title { font-size: .86rem; letter-spacing: .07em; } }
+@media (max-width: 480px) {
+  .navbar-title { font-size: .72rem; letter-spacing: .03em; }
+  /* Quarto reserves room for the burger and the search; the full name needs
+     a little of it back, or Bootstrap cuts it with an ellipsis. */
+  .navbar-brand-container { max-width: calc(100% - 92px) !important; }
+}
+.navbar .nav-link { font-size: .92rem; }
+#quarto-sidebar { font-size: .88rem; }
+.sidebar-item-section > .sidebar-item-container .sidebar-item-text,
+#toc-title { text-transform: uppercase; letter-spacing: .06em; font-weight: 600; font-size: .76rem; color: $teal-mid; }
+.sidebar nav[role="doc-toc"] ul > li > a.active { border-left-color: $teal !important; }
+
+/* Headings, as in the CV --------------------------------------------------- */
+h2, .h2 {
+  text-transform: uppercase; letter-spacing: .06em; font-size: 1.22rem; color: $teal-mid;
+  border-bottom: .75pt solid $line; padding-bottom: .35rem; margin-top: 2.7rem; margin-bottom: 1.1rem;
+}
+h3, .h3 { font-size: 1.06rem; margin-top: 1.8rem; }
+#title-block-header { display: flex; flex-direction: column; margin-bottom: 1.2rem; }
+#title-block-header .quarto-title { display: flex; flex-direction: column; }
+#title-block-header .subtitle { order: -1; margin: 0 0 .1rem; color: $teal-mid; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; }
+#title-block-header h1.title { font-weight: 300; font-size: clamp(1.8rem, 4.4vw, 2.5rem); line-height: 1.15; letter-spacing: .005em; margin: 0; }
+#title-block-header .description { color: $grey; font-size: 1.04rem; margin-top: .6rem; }
+
+/* Lists: teal dots --------------------------------------------------------- */
+main ul:not(.dropdown-menu):not([role]) { list-style: none; padding-left: 1.1rem; }
+main ul:not(.dropdown-menu):not([role]) > li { position: relative; margin-bottom: .3rem; }
+main ul:not(.dropdown-menu):not([role]) > li::before { content: ""; position: absolute; left: -1rem; top: .66em; width: 5px; height: 5px; border-radius: 50%; background: $teal; }
+
+/* no green behind text: a highlighted phrase is only slightly heavier */
+mark, .hl { background: none; color: inherit; padding: 0; font-weight: 500; }
+
+/* Entry furniture ---------------------------------------------------------- */
+.meta { display: flex; flex-wrap: wrap; gap: .35rem 1.3rem; font-size: .84rem; color: $grey; border-top: .75pt solid $line; border-bottom: .75pt solid $line; padding: .5rem 0; margin: 0 0 1.6rem; }
+.meta p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.4rem; }
+.badge-status { display: inline-block; font-size: .74rem; font-weight: 600; letter-spacing: .03em; padding: .1rem .55rem; border-radius: 2rem; border: 1px solid $line; color: $grey; background: #fff; }
+.badge-status.draft { border-color: $teal; color: $teal-deep; background: #fff; }
+.question { font-size: 1.22rem; line-height: 1.45; font-weight: 300; border-left: 3px solid $teal; padding: .1rem 0 .1rem 1.1rem; margin: 1.2rem 0 1.6rem; }
+.question p:last-child { margin: 0; }
+.figure-caption, figcaption { color: $grey; font-size: .88rem; text-align: left; }
+figure img { max-width: 100%; height: auto; }
+.credit { font-size: .92em; opacity: .85; }
+/* wide formulas scroll on a phone instead of widening the page */
+span.math.display { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: .1rem 0; }
+.table { font-size: .93rem; }
+.table > thead { border-bottom: 1.5px solid $teal; }
+.table > thead th { color: $grey; font-weight: 600; font-size: .84rem; }
+.table > :not(caption) > * > * { border-bottom-color: #E4E4E4; }
+
+/* Theory boxes and notes */
+.callout { border: 0 !important; border-left: 3px solid $teal !important; background: #F5FAF8; border-radius: 0 !important; box-shadow: none !important; }
+.callout .callout-header { background: transparent !important; color: $teal-deep; font-weight: 600; }
+.callout .callout-icon-container { display: none; }
+.callout.callout-style-default .callout-body { font-size: .95rem; }
+.callout-warning { border-left-color: #D9793D !important; background: #FDF6F1; }
+.callout-warning .callout-header { color: #9A4E1B; }
+
+/* Code */
+details.code-fold > summary { color: $grey; font-size: .82rem; }
+div.sourceCode { border-left: 2px solid #E4E4E4; }
+
+/* Previous / next */
+.page-navigation { border-top: .75pt solid $line; margin-top: 3rem; padding-top: .6rem; }
+.nav-page a { color: $teal-deep; text-decoration: none !important; }
+
+/* Home --------------------------------------------------------------------- */
+.hero { display: grid; grid-template-columns: 1fr; gap: 1.4rem; padding: 1.4rem 0 .4rem; }
+.hero-name { font-weight: 300; text-transform: uppercase; letter-spacing: .05em; font-size: clamp(1.8rem, 5vw, 2.9rem); line-height: 1.16; color: #333; }
+.hero-name .l2 { display: flex; }
+.hero-name .dash { width: 1.2em; flex: none; color: $teal; }
+.hero-name .l3 { padding-left: 1.2em; }
+.hero-sub { font-size: 1.06rem; margin: 1rem 0 0; }
+.hero-sub b { color: $teal-deep; font-weight: 400; }
+.lead-text + section > h2, .lead-text + h2 { margin-top: 2.6rem; }
+#title-block-header .quarto-title-meta { display: none !important; }   /* dates are shown on the cards */
+.lead-text { font-size: 1.12rem; line-height: 1.6; max-width: 44rem; margin: .9rem 0 2.6rem; }
+.quarto-listing-container-grid { margin-top: 1.2rem; }
+.quarto-listing .quarto-grid-item.card { border: 1px solid #DDD; border-radius: 0; box-shadow: none; transition: border-color .15s, transform .15s; }
+.quarto-listing .quarto-grid-item.card:hover { border-color: $teal; transform: translateY(-2px); }
+.quarto-listing a.quarto-grid-link { text-decoration: none !important; color: $ink; }
+.quarto-listing .card-img-top { flex: none; margin: 0; height: auto; padding: .7rem; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #EEE; }
+.quarto-listing .card-img-top img, .quarto-listing img.card-img { max-width: 100%; max-height: 100%; width: 100% !important; height: auto !important; object-fit: contain; border-radius: 0; }
+.quarto-listing .card-body { padding: .9rem 1.05rem 1.05rem; display: flex; flex-direction: column; gap: .35rem; position: relative; }
+.quarto-listing .listing-subtitle, .quarto-listing .card-subtitle { order: -2; color: $teal-mid; font-weight: 600; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; margin: 0; padding: 0; }
+.quarto-listing .listing-date { order: -3; color: $grey; font-size: .76rem; margin: 0; }
+.quarto-listing .card-title { font-weight: 600; font-size: 1.04rem; line-height: 1.3; margin: 0; color: $ink; }
+.quarto-listing .card-text { color: $grey; font-size: .9rem; line-height: 1.48; margin: 0; }
+.quarto-listing .card-body:not(:has(.listing-subtitle)) .card-title { padding-right: 4.8rem; }   /* room for the badge */
+.quarto-listing .listing-categories { position: absolute; top: .8rem; right: 1rem; margin: 0; padding: 0; }
+.quarto-listing .listing-category { font-size: .7rem; font-weight: 600; letter-spacing: .03em; padding: .08rem .55rem; border-radius: 2rem; border: 1px solid $teal; background: #fff; color: $teal-deep; pointer-events: none; }
+.threads { display: grid; gap: .9rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.threads > div { border-top: 2px solid $teal; padding-top: .55rem; font-size: .94rem; }
+.threads p { margin: 0 0 .3rem; }
+.threads p:first-child { font-weight: 600; }
+.portrait img { width: 11rem; max-width: 45vw; }
+
+/* Interactive controls */
+.observablehq form.oi-ec050e { --label-width: 11rem; font: inherit; font-size: .9rem; }
+input[type="range"] { accent-color: $teal; }
+/* the options of a choice (the radio buttons of a figure) stay on one line */
+.observablehq form[class*="-checkbox"] > div { flex-wrap: nowrap; white-space: nowrap; }
+@media (max-width: 560px) { .observablehq form[class*="-checkbox"] > div { flex-wrap: wrap; white-space: normal; } }
+
+/* Footer band */
+.nav-footer { background: $teal-deep; color: #fff; padding: 1.3rem 1.6rem; border-top: 0; align-items: center; }
+.nav-footer a { color: #fff; text-decoration: none; }
+.nav-footer a:hover { text-decoration: underline; }
+.foot-name { font-weight: 300; letter-spacing: .08em; line-height: 1.3; font-size: 1.02rem; display: inline-block; }
+@media (max-width: 600px) { .nav-footer { flex-direction: column; gap: .7rem; } .nav-footer .nav-footer-left, .nav-footer .nav-footer-right { text-align: center; } }
+@media (prefers-reduced-motion: reduce) { a.card-link { transition: none; } a.card-link:hover { transform: none; } }
+
+/* ==========================================================================
+   LANDING PAGES  (home, portfolio, publications, cv)
+   Everything here lives inside .lp, so the reading pages are untouched.
+   The scale is the one measured on the Framer site, made fluid with clamp()
+   so that it works from a 360px phone to a wide desktop without jumps.
+   ========================================================================== */
+.lp {
+  --gap-section: clamp(4rem, 9vw, 8.5rem);
+  color: $ink;
+}
+/* The frame (width and side margins) comes from the site grid below; the
+   wrapper only groups content. */
+.lp .wrap { width: 100%; margin: 0; padding: 0; }
+/* One gap below each section, none above, so gaps never double up. The first
+   section sits close under the menu instead of starting with empty space.
+   Only direct children: Pandoc wraps every Markdown heading in a <section>
+   of its own (the Portfolio page has two), and those must not get the gap. */
+.lp > section { padding: 0 0 var(--gap-section); }
+/* The opening gap equals the one above the title of a blog page, so the first
+   line sits at the same height on every page. */
+.lp > section:first-of-type { padding-top: 1.4rem; }
+/* A page written in Markdown (Blog) has no outer section: its wrapper
+   takes the same two gaps. */
+.lp > .wrap { padding-top: 1.4rem; padding-bottom: var(--gap-section); }
+/* landing pages have no title block, only its empty shell: no margins */
+#title-block-header:not(:has(h1)) { margin: 0; }
+
+/* no underlines on landing pages: the links are buttons and rows */
+.lp a { text-decoration: none !important; color: inherit; }
+
+/* Display type -------------------------------------------------------------
+   h2 at 40px on the Framer site. clamp() keeps it readable on a phone.      */
+.lp h2, .lp .display {
+  font-size: clamp(1.65rem, 3.4vw, 2.5rem);
+  line-height: 1.4; letter-spacing: -.04em; font-weight: 400;
+  color: $ink; text-transform: none; border: 0; padding: 0; margin: 0 0 2.2rem;
+}
+.lp h3 { font-size: clamp(1.25rem, 2.1vw, 1.75rem); line-height: 1.4; letter-spacing: -.04em; font-weight: 400; margin: 0; }
+.lp h4 { font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.4; letter-spacing: -.04em; font-weight: 400; margin: 0; }
+.lp .accent { color: $mint-bright; }          /* only valid at display sizes */
+.lp .muted  { color: $ink-2; }
+.lp .faint  { color: $ink-3; }
+
+/* Small mono labels -------------------------------------------------------- */
+.lp .label, .lp .mono {
+  font-family: $font-mono-label; font-size: .82rem; line-height: 1.6;
+  letter-spacing: 0; color: $ink-2;
+}
+.lp .eyebrow {
+  font-family: $font-mono-label; font-size: .74rem; letter-spacing: .08em;
+  text-transform: uppercase; color: $teal-mid; margin: 0 0 1rem;
+}
+
+/* Hairline that runs the width of the page */
+.lp .hair { border: 0; border-top: 1px solid $hair; margin: 0; }
+
+/* The label slides up and a copy follows it. Used by the arrow links, by the
+   cards of the series strip and by the menu at the top of every page, where
+   a small script (in _quarto.yml) makes the second copy. ------------------- */
+.xlink { display: inline-flex; align-items: center; gap: .4rem; font-size: .95rem; }
+.slide { display: block; overflow: hidden; height: 1.5em; }
+.slide > span { display: block; height: 1.5em; line-height: 1.5em; transition: transform .32s cubic-bezier(.2,.7,.3,1); }
+.xlink:hover .slide > span,
+.strip > a:hover .slide > span,
+.navbar .nav-link:hover .slide > span,
+.navbar .nav-link:focus-visible .slide > span { transform: translateY(-1.5em); }
+.navbar .nav-link .slide { height: 1.5em; }
+.xlink .arw { display: inline-block; transition: transform .32s cubic-bezier(.2,.7,.3,1); color: $ink-3; }
+.xlink:hover .arw { transform: translate(.18em, -.18em); color: $teal; }
+.lp .xlink-row { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; }
+
+/* Hero --------------------------------------------------------------------- */
+.hero-intro { display: flex; align-items: center; gap: .8rem; max-width: 31rem; }
+.hero-intro img { width: 2.1rem; height: 2.1rem; border-radius: 50%; object-fit: cover; flex: none; }
+.hero-intro p { font-family: $font-mono-label; font-size: clamp(.78rem, 1.25vw, .88rem); line-height: 1.65; color: $ink; margin: 0; }
+/* The blackboard is a banner, not a picture: wide and shallow. */
+.band { width: 100%; margin-block: clamp(1.3rem, 3vw, 2.4rem); }
+.band img { width: 100%; height: clamp(6.5rem, 14vw, 12rem); object-fit: cover; object-position: center 55%; display: block; }
+.place { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid $hair; padding-top: .8rem; }
+
+/* About: portrait and the text that darkens as it scrolls ------------------ */
+.about-grid { display: grid; grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+.about-grid > figure, .about-grid > div:first-child { margin: 0; }
+.about-grid img { width: 100%; height: auto; display: block; }
+.fade-words { font-size: clamp(1.02rem, 1.55vw, 1.3rem); line-height: 1.55; letter-spacing: -.01em; }
+.fade-words w { color: $ink-3; transition: color .25s linear; }   /* JS lifts them to full black */
+.fade-words w.on { color: $ink; }
+.no-js .fade-words w, .fade-words.plain w { color: $ink; }
+
+/* Positions ---------------------------------------------------------------- */
+/* The date column has a fixed width. With "auto" each row sized its own
+   columns, so a short date such as "2026 → Now" pushed that row's middle
+   column a few pixels out of line with the others. */
+.pos-row { display: grid; grid-template-columns: 1.2fr 1fr 8rem; gap: .35rem 2rem; align-items: baseline; padding: 1.15rem 0; border-top: 1px solid $hair; }
+.pos-row:last-child { border-bottom: 1px solid $hair; }
+.pos-row .who { color: $ink; }
+.pos-row .who-link { border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
+.pos-row .who-link:hover { color: $teal-deep; border-bottom-color: $teal; }
+.pos-row .what { color: $ink-2; }
+.pos-row .when { color: $ink-3; font-family: $font-mono-label; font-size: .86rem; white-space: nowrap; text-align: right; }
+
+/* Series strip: cards that scroll sideways, with the big numbers ----------- */
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min(85vw, 20rem), 1fr); gap: 0;
+         overflow-x: auto; scroll-snap-type: x mandatory; border-top: 1px solid $hair; border-bottom: 1px solid $hair; }
+.strip::-webkit-scrollbar { height: 6px; }
+.strip::-webkit-scrollbar-thumb { background: $hair; }
+.strip > a { scroll-snap-align: start; display: flex; flex-direction: column; gap: 1rem;
+             padding: clamp(1.6rem, 3vw, 2.6rem) clamp(1.3rem, 2.4vw, 2.2rem);
+             border-right: 1px solid $hair; transition: background .2s; min-height: 20rem; }
+.strip > a:last-child { border-right: 0; }
+.strip > a:hover { background: #FAFCFB; }
+/* each series is shown by its picture, the same one as on the Blog page */
+.strip .pic { display: flex; align-items: center; justify-content: center; height: clamp(7rem, 11vw, 9.5rem); }
+.strip .pic img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transition: transform .32s cubic-bezier(.2,.7,.3,1); }
+.strip > a:hover .pic img { transform: scale(1.03); }
+.strip .pic-more { aspect-ratio: 4.6 / 2.8; align-self: center; background: #F6F8F7; font-family: $font-mono-display; font-size: 2.6rem; color: $mint-bright; transition: color .2s; }
+.strip > a:hover .pic-more { color: $teal; }
+.strip .txt { color: $ink-2; font-size: .92rem; line-height: 1.6; margin: 0; }
+.strip .go { margin-top: auto; }
+
+/* Publication and talk rows ------------------------------------------------ */
+.rows { border-top: 1px solid $hair; }
+.rows > * { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .15rem 1.5rem;
+            padding: .95rem 0 .95rem .2rem; border-bottom: 1px solid $hair; transition: background .18s, padding-left .18s; }
+a.row:hover { background: #F6FBF9; padding-left: .7rem; }
+.rows .yr { font-family: $font-mono-label; font-size: .82rem; color: $ink-3; padding-top: .18rem; }
+.rows .ttl { font-size: 1.02rem; line-height: 1.45; color: $ink; font-weight: 500; }
+a.row:hover .ttl { color: $teal-deep; }
+.rows .sub { grid-column: 2; font-size: .86rem; line-height: 1.5; color: $ink-2; }
+/* slides and recordings sit inside the row, so a talk can offer both */
+.rows .sub a { color: $teal-deep; border-bottom: 1px solid $teal; }
+.rows .sub a:hover { color: $teal-mid; border-bottom-color: $teal-mid; }
+.lp h3.group { font-family: $font-mono-label; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase;
+               color: $teal-mid; margin: 2.6rem 0 .8rem; }
+.lp h3.group:first-of-type { margin-top: 1.2rem; }
+@media (max-width: 560px) {
+  .rows > * { grid-template-columns: 1fr; }
+  .rows .sub { grid-column: 1; }
+  .rows .yr { order: -1; }
+}
+
+/* Connect ------------------------------------------------------------------ */
+.connect-word { font-size: clamp(3rem, 11vw, 7.5rem); line-height: 1; letter-spacing: -.05em; font-weight: 600; color: $mint-bright; margin: 0 0 clamp(3rem, 9vw, 7rem); }
+.connect-text { font-size: clamp(1.05rem, 2vw, 1.5rem); line-height: 1.5; letter-spacing: -.02em; color: $ink-2; max-width: 34rem; margin: 0 0 2.5rem; }
+/* Three large links, built like the cards of the series strip: hairlines
+   between them, a label that slides up and an arrow that moves on hover. */
+.btn-row { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid $hair; border-bottom: 1px solid $hair; }
+.btn-row > a { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+               padding: clamp(1.6rem, 3.4vw, 2.6rem) clamp(1.3rem, 2.4vw, 2.2rem);
+               font-size: clamp(1.02rem, 1.5vw, 1.25rem); letter-spacing: -.02em; color: $ink;
+               border-right: 1px solid $hair; transition: background .2s; }
+.btn-row > a:last-child { border-right: 0; }
+.btn-row > a:hover { background: #FAFCFB; }
+.btn-row > a:hover .slide > span { transform: translateY(-1.5em); }
+.btn-row .arw { display: inline-block; color: $ink-3; transition: transform .32s cubic-bezier(.2,.7,.3,1), color .2s; }
+.btn-row > a:hover .arw { transform: translate(.18em, -.18em); color: $teal; }
+@media (max-width: 700px) {
+  .btn-row { grid-template-columns: 1fr; }
+  .btn-row > a { border-right: 0; border-bottom: 1px solid $hair; }
+  .btn-row > a:last-child { border-bottom: 0; }
+}
+
+/* Mail form of the Connect page: mono labels, hairline fields, a link-like
+   button with the same sliding label and arrow as the rest of the site. */
+.mail-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 2.5rem; max-width: 52rem; }
+.mail-form .wide { grid-column: 1 / -1; }
+.mail-form label { display: block; font-family: $font-mono-label; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: $teal-mid; margin-bottom: .45rem; }
+.mail-form input, .mail-form textarea {
+  width: 100%; border: 0; border-bottom: 1px solid $ink-3; border-radius: 0; background: transparent;
+  font: inherit; font-size: 1.05rem; color: $ink; padding: .45rem 0; transition: border-color .2s;
+}
+.mail-form textarea { resize: vertical; border: 1px solid $ink-3; padding: .7rem .8rem; line-height: 1.55; }
+.mail-form input:focus, .mail-form textarea:focus { outline: none; border-color: $teal; }
+.form-foot { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; border-top: 1px solid $hair; padding-top: 1.2rem; }
+.form-note { margin: 0; font-size: .86rem; color: $ink-2; max-width: 30rem; }
+.form-send { display: inline-flex; align-items: center; gap: .6rem; background: none; border: 0; padding: .3rem 0; cursor: pointer;
+             font: inherit; font-size: clamp(1.02rem, 1.5vw, 1.25rem); letter-spacing: -.02em; color: $ink; }
+.form-send:hover .slide > span, .form-send:focus-visible .slide > span { transform: translateY(-1.5em); }
+.form-send .arw { color: $ink-3; transition: transform .32s cubic-bezier(.2,.7,.3,1), color .2s; }
+.form-send:hover .arw { transform: translate(.18em, -.18em); color: $teal; }
+.form-status { margin: 0; color: $ink-2; font-size: .9rem; }
+.form-status.good { color: $teal-deep; }
+.form-status.bad { color: #9A4E1B; }
+.form-send:disabled { opacity: .5; cursor: default; }
+.mail-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }   /* trap for spam robots */
+
+/* Head of the landing pages (Blog, CV, Publications, Contact): small green
+   label, display heading with mint words, grey lead at reading size. */
+.lp h2.page-title { margin-bottom: 1.2rem; }
+.lp h2.page-title a.accent { transition: color .2s; }
+.lp h2.page-title a.accent:hover { color: $teal; }
+.lp .page-lead { font-size: 1.05rem; line-height: 1.55; letter-spacing: -.01em; color: $ink-2; max-width: 42rem; margin: 0; }
+.lp .page-lead + .xlink-row { margin-top: 2rem; }
+/* Descriptions under the titles of the blog end where the leads of the other
+   pages end, so every page's grey text has the same measure. */
+#title-block-header .description { max-width: 42rem; }
+.quarto-listing .card-text { max-width: 42rem; }
+@media (max-width: 640px) { .mail-form { grid-template-columns: 1fr; } }
+
+/* Two-column CV rows ------------------------------------------------------- */
+.cv-row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: .3rem 1.8rem; padding: 1rem 0; border-top: 1px solid $hair; }
+.cv-row .when { font-family: $font-mono-label; font-size: .82rem; color: $ink-3; padding-top: .2rem; }
+.cv-row .what { font-size: 1rem; line-height: 1.55; }
+.cv-row .what b { font-weight: 600; }
+.cv-row .what .note { display: block; color: $ink-2; font-size: .9rem; margin-top: .15rem; }
+/* one item per line instead of a sentence held together by semicolons */
+.cv-row .what .l { display: block; }
+.cv-list { border-bottom: 1px solid $hair; margin-bottom: 1rem; }
+@media (max-width: 560px) { .cv-row { grid-template-columns: 1fr; } }
+
+/* CV: education cards (like the series cards of the home page) ------------- */
+.edu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.2rem; margin-bottom: 1.2rem; }
+.edu-card { border: 1px solid $hair; padding: 1.3rem 1.4rem 1.4rem; display: flex; flex-direction: column; gap: .5rem; transition: background .2s; }
+.edu-card:hover { background: #FAFCFB; }
+.edu-card .when { font-family: $font-mono-label; font-size: .8rem; color: $ink-3; }
+.edu-card h4 { font-weight: 600; font-size: 1.1rem; line-height: 1.3; letter-spacing: -.01em; margin: 0; }
+.edu-card .inst { color: $ink-2; font-size: .92rem; line-height: 1.45; }
+.edu-card ul { list-style: none; padding: 0; margin: .4rem 0 0; }
+.edu-card li { position: relative; padding-left: .8rem; font-size: .92rem; line-height: 1.5; color: $ink-2; margin-bottom: .3rem; }
+.edu-card li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: $teal; }
+/* grades and awards: the green highlight of the CV */
+.grade { background: $mint; color: $ink; padding: 0 .12rem; margin-right: -.12rem; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* CV: industry and academic projects side by side, tops aligned ------------ */
+.proj-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.6rem; align-items: start; }
+/* every project has the same height: room for a two-line name and a two-line note */
+.proj-cols .rows > * { grid-template-columns: 6.4rem minmax(0, 1fr); height: 8.2rem; box-sizing: border-box;
+                       align-content: center; padding-top: .55rem; padding-bottom: .55rem; overflow: hidden; }
+.proj-cols .rows .yr { white-space: nowrap; }
+.proj-cols .rows .acr { font-weight: 600; color: $teal-deep; margin-right: .3rem; }
+@media (max-width: 760px) { .proj-cols { grid-template-columns: minmax(0, 1fr); gap: 0; }
+                            .proj-cols .rows > * { height: auto; overflow: visible; } }
+
+/* CV: two columns for the skills ------------------------------------------- */
+/* the rows share a grid, so that Certificates lines up with Other:
+   left column Languages / Certificates, right column Computing / Other */
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.6rem; align-items: start; }
+.two-col .cv-list { display: contents; }
+.two-col .cv-row { grid-template-columns: 6.6rem minmax(0, 1fr); }
+.two-col .cv-list:nth-child(1) .cv-row:nth-child(1) { grid-column: 1; grid-row: 1; }
+.two-col .cv-list:nth-child(1) .cv-row:nth-child(2) { grid-column: 1; grid-row: 2; }
+.two-col .cv-list:nth-child(2) .cv-row:nth-child(1) { grid-column: 2; grid-row: 1; }
+.two-col .cv-list:nth-child(2) .cv-row:nth-child(2) { grid-column: 2; grid-row: 2; }
+@media (max-width: 760px) {
+  .two-col { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .two-col .cv-list .cv-row { grid-column: 1 !important; grid-row: auto !important; }
+}
+
+/* CV: positions and employers are whole-row links, as the publications are */
+a.cv-row { color: inherit; transition: background .2s; }
+a.cv-row:hover { background: #FAFCFB; }
+a.cv-row:hover .what > b { color: $teal-deep; }
+
+/* CV: section titles on a light green band, to structure the page */
+.cv-page h3.group { background: rgba(77, 183, 154, .1); padding: .5rem .8rem; margin-top: 2.2rem; }
+.cv-page h3.group:first-of-type { margin-top: 1.2rem; }
+
+/* Narrow screens ----------------------------------------------------------- */
+@media (max-width: 860px) {
+  .about-grid { grid-template-columns: 1fr; }
+  .about-grid img { max-width: 20rem; }
+  .pos-row { grid-template-columns: 1fr auto; }
+  .pos-row .what { grid-column: 1; }
+  .pos-row .when { grid-row: 1; grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xlink .slide > span, .xlink .arw, .fade-words w, .btn-row .slide > span, .btn-row .arw { transition: none; }
+}
+
+/* ==========================================================================
+   SITE GRID  — one frame for every page
+   The frame is 71rem wide (the content width of the Framer site), centred,
+   with the same side margins as the home page. The menu, the footer, the
+   landing pages and the blog all line up with it. On an entry the frame is
+   split into: menu of the series | text | contents of the page.
+   Quarto names its grid lines (page-start, body-content-start, ...); the
+   templates below keep those names so that Quarto places everything itself.
+   ========================================================================== */
+:root { --pad: clamp(1.25rem, 4vw, 3rem); --frame: 1100px; }
+/* 1200px. Once the reader shows the side menus (and only there), the frame
+   widens to 1400px, or to the screen if it is narrower. --frame-fit is the
+   width the grid really takes. */
+html.menus-on body.nav-sidebar { --frame: 1300px; }
+body { --frame-fit: min(var(--frame), 100vw - 2 * var(--pad)); }
+
+/* menu and footer: content held to the frame */
+.navbar > .navbar-container, .navbar .container-fluid {
+  max-width: none; padding-left: max(var(--pad), calc((100% - var(--frame)) / 2));
+  padding-right: max(var(--pad), calc((100% - var(--frame)) / 2));
+}
+/* on a narrow phone the full name needs the room: a slimmer menu bar */
+@media (max-width: 480px) {
+  .navbar > .navbar-container, .navbar .container-fluid { padding-left: .75rem; padding-right: .75rem; }
+  .navbar-title { letter-spacing: .02em; }
+}
+.nav-footer { padding-left: max(var(--pad), calc((100% - var(--frame)) / 2)) !important;
+              padding-right: max(var(--pad), calc((100% - var(--frame)) / 2)) !important; }
+
+/* phones and tablets: one column with the page margins */
+#quarto-content.page-columns {
+  grid-template-columns:
+    [screen-start] var(--pad)
+    [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] minmax(0, 1fr)
+    [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] var(--pad)
+    [screen-end];
+}
+/* laptops: menu of the series and text; the contents of the page are hidden */
+@media (min-width: 992px) {
+  #quarto-content.page-columns {
+    grid-template-columns:
+      [screen-start] minmax(var(--pad), 1fr)
+      [screen-start-inset page-start page-start-inset body-start-outset] 12.5rem
+      [body-start] 2.25rem
+      [body-content-start] minmax(0, calc(var(--frame-fit) - 14.75rem))
+      [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] minmax(var(--pad), 1fr)
+      [screen-end];
+  }
+  html.menus-on body.nav-sidebar:not(.series-page) main.content > * { max-width: 46rem; }
+  #quarto-margin-sidebar { display: none; }
+}
+/* desktops: menu | text | contents */
+@media (min-width: 1280px) {
+  #quarto-content.page-columns {
+    grid-template-columns:
+      [screen-start] minmax(var(--pad), 1fr)
+      [screen-start-inset page-start page-start-inset body-start-outset] 12.5rem
+      [body-start] 2.25rem
+      [body-content-start] minmax(0, calc(var(--frame-fit) - 28rem))
+      [body-content-end] 2.25rem
+      [body-end body-end-outset page-end-inset] 11rem
+      [page-end screen-end-inset] minmax(var(--pad), 1fr)
+      [screen-end];
+  }
+  html.menus-on body.nav-sidebar:not(.series-page) main.content > * { max-width: none; }
+  html.menus-on #quarto-margin-sidebar { display: block; }
+}
+/* the page of a series has no contents column: its text and cards take it */
+html.menus-on body.series-page main.content { grid-column: body-content-start / page-end; }
+
+/* SIDE MENUS HIDDEN BY DEFAULT. The text takes the whole frame, as on the
+   Blog page, so moving from the Blog to a series to an entry keeps the same
+   width. A button above the title shows the menus (and the choice is
+   remembered); then the text narrows to make room for them. Phones keep
+   Quarto's own menu button. */
+@media (min-width: 992px) {
+  html:not(.menus-on) #quarto-sidebar, html:not(.menus-on) #quarto-margin-sidebar { display: none !important; }
+  html:not(.menus-on) body.nav-sidebar main.content { grid-column: page-start / page-end; }
+  /* the previous / next bar is as wide as the text, as the text is now */
+  html:not(.menus-on) body.nav-sidebar .page-navigation { grid-column: page-start / page-end; }
+}
+main.content { position: relative; }
+/* the button stays in view while one scrolls the page: it sticks to the top of the
+   text column, takes no height of its own, and is aligned to the right */
+.menu-toggle {
+  position: sticky; top: 1rem; z-index: 2; height: 0; width: 100%; margin: 0; padding: 0;
+  display: none; justify-content: flex-end; align-items: center; gap: .45rem; overflow: visible;
+  background: none; border: 0; cursor: pointer;
+  font-family: $font-mono-label; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: $ink-2;
+}
+.menu-toggle .slide, .menu-toggle .slide > span { height: 1.5em; line-height: 1.5em; }
+.menu-toggle:hover { color: $ink; }
+.menu-toggle:hover .slide > span, .menu-toggle:focus-visible .slide > span { transform: translateY(-1.5em); }
+.menu-toggle .bars { display: inline-block; width: .95rem; height: .6rem; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; position: relative; }
+.menu-toggle .bars::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid currentColor; }
+@media (min-width: 992px) { body.nav-sidebar .menu-toggle { display: flex; } }
+
+/* Figures keep a comfortable size when the text is wide */
+.quarto-figure-center > figure, .cell-output-display .quarto-figure-center > figure { max-width: 52rem; margin-left: auto; margin-right: auto; }
+#quarto-sidebar, #quarto-margin-sidebar { padding-top: 1.4rem; }
+/* the sidebar starts at the left edge of the frame, like the home page text */
+@media (min-width: 992px) { #quarto-sidebar.sidebar-navigation { padding-left: 0 !important; } }
+.sidebar.sidebar-navigation:not(.rollup) { border-right: 0; }
+
+/* ==========================================================================
+   BLOG PAGES  — the type, labels and separators of the home page
+   ========================================================================== */
+/* Title block: mono eyebrow, display heading */
+#title-block-header { margin-top: 1.4rem; margin-bottom: 2rem; }
+#title-block-header .subtitle {
+  font-family: $font-mono-label; font-weight: 400; font-size: .74rem; letter-spacing: .08em;
+  text-transform: uppercase; color: $teal-mid; margin: 0 0 .9rem;
+}
+#title-block-header h1.title {
+  font-weight: 400; font-size: clamp(1.9rem, 3.6vw, 2.75rem); line-height: 1.2; letter-spacing: -.04em; color: $ink;
+}
+#title-block-header .description { color: $ink-2; font-size: clamp(1rem, 1.3vw, 1.12rem); line-height: 1.55; margin-top: .9rem; }
+
+/* GREEN IN TITLES. The rule of the home page: mint only at display size.
+   - The front page of a section shows its name all in mint, like "Connect"
+     on the home page: the title of each series.
+   - A heading that says something has its key phrase in mint, like the
+     section headings of the home page: the titles of the entries, marked in
+     their first lines as [phrase]{.accent}.
+   - Below display size there is no mint: teal for labels and links, and no
+     green backgrounds behind text. */
+#title-block-header h1.title .accent { color: $mint-bright; }
+body.series-page #title-block-header h1.title { color: $mint-bright; }
+.quarto-listing .accent, .sidebar .accent, .nav-page .accent { color: inherit; }
+
+/* Section headings: a hairline above, display type like the home page */
+h2, .h2 {
+  font-family: $font-family-sans-serif; text-transform: none; letter-spacing: -.03em; font-weight: 400;
+  font-size: clamp(1.3rem, 2.1vw, 1.65rem); line-height: 1.35; color: $ink;
+  border-bottom: 0; border-top: 1px solid $hair; padding: 1.2rem 0 0; margin: 3.4rem 0 1.2rem;
+}
+h3, .h3 { font-size: 1.12rem; font-weight: 500; letter-spacing: -.01em; margin-top: 2rem; }
+/* on the page of a series, the headings are small labels, as on the Blog page */
+body.series-page main h2 {
+  font-family: $font-mono-label; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase;
+  color: $teal-mid; border-top: 0; padding: 0; margin: 2.8rem 0 1rem;
+}
+.lead-text { font-size: clamp(1.02rem, 1.55vw, 1.3rem); line-height: 1.55; letter-spacing: -.01em; max-width: 46rem; }
+
+/* Entry furniture */
+.meta { font-family: $font-mono-label; font-size: .76rem; color: $ink-2; border-top: 1px solid $hair; border-bottom: 1px solid $hair; padding: .6rem 0; }
+.badge-status, .quarto-listing .listing-category {
+  font-family: $font-mono-label; font-weight: 400; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase;
+}
+.question { font-size: clamp(1.12rem, 1.7vw, 1.4rem); line-height: 1.45; font-weight: 400; letter-spacing: -.02em;
+            background: rgba(77, 183, 154, .05); border-left: 0; padding: 1.1rem 1.4rem; margin: 1.6rem 0 2rem; }
+.figure-caption, figcaption { color: $ink-2; font-size: .86rem; line-height: 1.5; }
+.table > thead { border-bottom: 1px solid $ink-3; }
+.table > thead th { font-family: $font-mono-label; font-weight: 400; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: $ink-2; }
+.table > :not(caption) > * > * { border-bottom-color: $hair; }
+.callout { border-left-width: 2px !important; background: #FAFCFB; }
+details.code-fold > summary { font-family: $font-mono-label; font-size: .74rem; letter-spacing: .04em; color: $ink-2; }
+.threads > div { border-top: 1px solid $hair; padding-top: .9rem; }
+.threads p:first-child { font-weight: 500; letter-spacing: -.01em; }
+
+/* Menu of the series and contents of the page: mono labels, quiet items */
+#quarto-sidebar { font-size: .86rem; }
+#quarto-sidebar .sidebar-item-text { color: $ink-2; }
+#quarto-sidebar .sidebar-link:hover .sidebar-item-text { color: $ink; }
+/* the current page: green, with a bar at its left, as the current paragraph of the right menu */
+#quarto-sidebar a.sidebar-link.active, #quarto-sidebar a.sidebar-link.active .menu-text { color: $teal-deep !important; font-weight: 600; }
+.sidebar-item-section > .sidebar-item-container .sidebar-item-text, #toc-title {
+  font-family: $font-mono-label; font-weight: 400; font-size: .72rem; letter-spacing: .08em; color: $teal-mid !important;
+}
+#TOC a.nav-link { color: $ink-2; font-size: .82rem; }
+#TOC a.nav-link.active { color: $ink; }
+
+/* Previous / next */
+.page-navigation { border-top: 1px solid $hair; margin-top: 4rem; padding-top: 1rem; }
+.nav-page .nav-page-text { color: $ink; letter-spacing: -.01em; }
+.nav-page a:hover .nav-page-text { color: $teal-deep; }
+.nav-page i { color: $ink-3; }
+/* the arrows move inside one series only: the last entry has no "next" */
+body.last-in-series .nav-page-next { visibility: hidden; }
+
+/* Cards: hairlines and a hover tint, like the series strip of the home page */
+.quarto-listing .quarto-grid-item.card { border: 0; border-top: 1px solid $hair; background: transparent; transform: none !important; transition: background .2s; }
+.quarto-listing .quarto-grid-item.card:hover { background: #FAFCFB; }
+.quarto-listing .card-img-top { border-bottom: 0; padding: 1rem .2rem; }
+.quarto-listing .card-body { padding: .3rem .2rem 1.2rem; }
+.quarto-listing .card-title { font-weight: 400; font-size: clamp(1.05rem, 1.4vw, 1.2rem); letter-spacing: -.02em; }
+.quarto-listing a.quarto-grid-link:hover .card-title { color: $teal-deep; }
+.quarto-listing .listing-subtitle, .quarto-listing .card-subtitle { font-family: $font-mono-label; font-weight: 400; font-size: .7rem; letter-spacing: .08em; }
+.quarto-listing .listing-date { font-family: $font-mono-label; font-size: .72rem; color: $ink-3; }
+.quarto-listing .card-text { color: $ink-2; }
+.quarto-listing .listing-categories { top: .3rem; right: .2rem; }
+
+/* References: the heading and the entries take the look of the other sections */
+section.quarto-appendix-contents h2.quarto-appendix-heading.anchored,
+#quarto-appendix section h2.quarto-appendix-heading {
+  font-family: $font-family-sans-serif; text-transform: none; letter-spacing: -.03em; font-weight: 400;
+  font-size: clamp(1.3rem, 2.1vw, 1.65rem); line-height: 1.35; color: $ink;
+  border-bottom: 0; border-top: 1px solid $hair; padding: 1.2rem 0 0; margin: 3.4rem 0 1.2rem;
+}
+#quarto-appendix #refs { font-size: 1rem; line-height: 1.6; color: $ink; }
+#refs .csl-entry { font-size: 1rem; margin-bottom: .6rem; }
+
+/* Quarto forces the appendix heading to body size; the References heading is a section heading like the others. */
+#quarto-appendix.default h2.quarto-appendix-heading { font-size: clamp(1.3rem, 2.1vw, 1.65rem) !important; font-weight: 400 !important; opacity: 1 !important; margin-top: 3.4rem !important; margin-bottom: 1.2rem !important; }
+
+/* ==========================================================================
+   KIND OF ENTRY  — Theory (hollow circle, deep green) or Case study (filled
+   square, warm orange). Shown next to the title of the entry, on the cards,
+   and used by the choice above the entries of a series.
+   ========================================================================== */
+.kind { display: inline-flex; align-items: center; gap: .4rem; vertical-align: middle; margin-left: .55rem;
+        font-family: $font-mono-label; font-size: .95rem; font-weight: 400; letter-spacing: .06em; text-transform: uppercase;
+        line-height: 1; padding: .3rem .7rem .28rem; border: 1px solid currentColor; border-radius: 2rem; white-space: nowrap; }
+.kind-icon { flex: none; }
+.kind-theory { color: $teal-deep; }
+.kind-case-study { color: #B0561F; }
+.kind-case-study .kind-icon { color: $warm-ink; }
+.quarto-listing .listing-category.kind-theory { color: $teal-deep; border-color: $teal-deep; }
+.quarto-listing .listing-category.kind-case-study { color: #B0561F; border-color: #D9793D; }
+/* the title of the entry: keep the badge on the same line as the text */
+#title-block-header h1.title .kind { font-size: .42em; margin-left: .7em; transform: translateY(-.25em); white-space: normal; }
+
+/* choice above the entries of a series: All / Theory / Case studies */
+.kind-filter { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; margin: 0 0 1.6rem; padding-bottom: .7rem; border-bottom: 1px solid $hair; }
+.kind-filter button { background: none; border: 0; border-bottom: 1px solid transparent; padding: .15rem 0; cursor: pointer;
+                      font-family: $font-mono-label; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: $ink-2;
+                      transition: color .2s, border-color .2s; }
+.kind-filter button:hover { color: $ink; }
+.kind-filter button[aria-pressed="true"] { color: $teal-deep; border-bottom-color: $teal; }
+
+/* Emphasis in the text of an entry: dark green, not black */
+body.nav-sidebar main.content strong, body.nav-sidebar main.content b { color: $green-bold; font-weight: 600; }
+/* inside a collapsible section (green background) the bold text is the same green:
+   $green-bold keeps AAA contrast on both the white page and the 20% green */
+body.nav-sidebar main.content .callout:has(> .callout-header[data-bs-toggle]) strong,
+body.nav-sidebar main.content .callout:has(> .callout-header[data-bs-toggle]) b { color: $green-bold; }
+/* References: one rule above them (the edge of the appendix), not two */
+#quarto-appendix h2.quarto-appendix-heading { border-top: 0 !important; }
+/* no dates shown on the entries or the cards (they stay in the files) */
+#title-block-header .quarto-title-meta { display: none; }
+.quarto-listing .listing-date { display: none !important; }
+
+/* a little air around tables in the entries, so that the text does not touch them */
+body.nav-sidebar main.content table, body.nav-sidebar main.content .table { margin-top: 1.4rem; margin-bottom: 2rem; }
+body.nav-sidebar main.content table + p, body.nav-sidebar main.content table + .callout { margin-top: 1.2rem; }
+
+/* the number of each entry on its card */
+.quarto-listing .card-title .entry-num { font-family: $font-mono-label; font-weight: 400; font-size: .78rem; color: $teal-mid; margin-right: .5rem; letter-spacing: .02em; }
+
+/* Collapsible callouts: a row like the article rows, with a down arrow ----- */
+.callout:has(> .callout-header[data-bs-toggle]) { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; margin: 1.2rem 0 !important; background: rgba(77, 183, 154, .05) !important; }
+.callout:has(> .callout-header[data-bs-toggle]) > .callout-header { padding: .95rem .2rem; cursor: pointer; color: $ink; font-weight: 500; font-size: 1.02rem; transition: background .18s, padding-left .18s, color .18s; }
+.callout:has(> .callout-header[data-bs-toggle]) > .callout-header:hover { background: rgba(77, 183, 154, .1); padding-left: .7rem; color: $teal-deep; }
+.callout .callout-btn-toggle { display: none !important; }
+.callout:has(> .callout-header[data-bs-toggle]) > .callout-header::after { content: ""; flex: none; align-self: center; width: 1.1rem; height: 1.1rem; margin-left: auto; margin-right: .2rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5v10.5M3.5 8.5 8 13l4.5-4.5' fill='none' stroke='%231F6F5A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform .32s cubic-bezier(.2,.7,.3,1); }
+.callout:has(> .callout-header[data-bs-toggle]) > .callout-header[aria-expanded="true"]::after { transform: rotate(180deg); }
+.callout:has(> .callout-header[data-bs-toggle]) .callout-body-container { padding: 0 .9rem 1.2rem; }
+.callout:has(> .callout-header[data-bs-toggle]) > .callout-header { padding-left: .9rem; padding-right: .9rem; }
+.callout:has(> .callout-header[data-bs-toggle]) > .callout-header:hover { padding-left: 1.1rem; }
+
+/* CEU, TSI and ICMAT on the home page: the whole line is a link, with the
+   hover of the article rows */
+a.pos-row { color: inherit; transition: background .18s, padding-left .18s; }
+a.pos-row:hover { background: #F6FBF9; padding-left: .7rem; }
+a.pos-row:hover .who { color: $teal-deep; }
+
+/* Blog in the header: the series open on hover, so that one can go to a series homepage */
+.navbar .nav-item.dropdown:hover > .dropdown-menu,
+.navbar .nav-item.dropdown:focus-within > .dropdown-menu { display: block; }
+.navbar .dropdown-menu { margin-top: 0; border: 1px solid #DDD; border-radius: 0; box-shadow: none; padding: .4rem 0; min-width: 14rem; }
+.navbar .dropdown-menu .dropdown-item { font-size: .9rem; padding: .35rem 1.1rem; }
+.navbar .dropdown-menu .dropdown-item:hover { background: #F6FBF9; color: $teal-deep; }
+
+/* the submenu opens to the right, from the left edge of "Blog" (never to the left) */
+.navbar .nav-item.dropdown > .dropdown-menu, .navbar .dropdown-menu-end { left: 0 !important; right: auto !important; transform: none !important; }
+
+/* no arrow after Blog: the submenu opens on hover */
+.navbar .nav-item.dropdown > .dropdown-toggle::after { display: none !important; }
+
+/* Every table, now and in future entries: plain white, no alternating shading */
+.table, .table-striped, .table-hover { --bs-table-bg: #FFFFFF; --bs-table-striped-bg: #FFFFFF; --bs-table-accent-bg: #FFFFFF; }
+.table > :not(caption) > * > * { background-color: #FFFFFF !important; }
+
+/* phone: the CV projects in one column, and entry menus that show whole titles */
+@media (max-width: 767px) {
+  .proj-cols .rows > * { grid-template-columns: minmax(0, 1fr); gap: .2rem; padding-top: .8rem; padding-bottom: .8rem; }
+  .proj-cols .rows .yr { padding-top: 0; }
+  .proj-cols .rows .ttl, .proj-cols .rows .sub { grid-column: 1; }
+  #quarto-sidebar .sidebar-link, #quarto-sidebar .sidebar-item-text, #quarto-sidebar .menu-text {
+    white-space: normal !important; overflow: visible !important; text-overflow: clip !important; height: auto !important; }
+  #quarto-sidebar .sidebar-link { line-height: 1.35; padding-top: .35rem; padding-bottom: .35rem; }
+}

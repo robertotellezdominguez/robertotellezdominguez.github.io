@@ -1,0 +1,45 @@
+---
+title: "Inverse models for [design]{.accent}"
+subtitle: "Wave Modelling"
+description: "Choosing a structure that does what we want, and the optimizer that suits the problem."
+image: ../images/thumb-wm5.png
+order: 8
+date: 2026-11-25
+categories: [Theory]
+---
+
+::: {.question}
+An optical system blurs everything it prints. Which mask gives the pattern we want?
+:::
+
+The [case study](5b-design-mask.qmd) optimises a mask for a blurred imaging system, checks the gradient and runs the optimiser to a stop.
+
+## The idea
+
+A forward model takes a structure and predicts what it does. An **inverse model** starts from what we want and looks for a structure that does it. In design, any structure that works is a good answer; in [the next entry](6-monitoring.qmd), where the inverse model reads the condition of an existing structure, there is one true answer to find.
+
+With mask $m$, imaging kernel $h$ and wanted image $I_0$, **minimise**
+$$
+J(m)=\sum\big(I-I_0\big)^2,\qquad I=|h*m|^2 .
+$$
+For a real mask the gradient can be written by hand,
+$$
+\nabla J = 4\operatorname{Re}\Big[\,h^{\dagger} * \big((I-I_0)\,(h*m)\big)\Big],
+$$
+where $h^\dagger$ is the conjugated and reflected kernel. It costs **a few Fourier transforms**, however many unknowns there are. For problems with **few parameters and an expensive solver**, such as the grating of [Gratings and RCWA](4-gratings.qmd), the balance is different, and this entry will compare **gradient-based, Bayesian and evolutionary methods** at equal cost.
+
+## What this entry will contain
+
+- Few parameters, expensive model: a grating
+- Three families of optimizers at equal numbers of solver calls
+- Designs that tolerate fabrication errors
+- Many parameters, cheap gradient: a mask
+- How the features of a problem decide the method
+
+## Limits
+
+**Coherent, scalar imaging and a grey-scale mask.** **Real masks are binary and must be manufacturable.**
+
+## Where this leads
+
+The same machinery, run on **measurements instead of wishes**, **reads the condition** of a structure that already exists: [Inverse models for condition monitoring](6-monitoring.qmd).

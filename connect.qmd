@@ -1,0 +1,65 @@
+---
+pagetitle: "Contact"
+description-meta: "How to get in touch with Roberto Téllez Domínguez."
+toc: false
+sidebar: false
+page-layout: full
+page-navigation: false
+anchor-sections: false
+---
+
+<!--
+  CONTACT. Head like the other pages (label, heading, grey lead), then a form,
+  then the three large links of the home page.
+  The form is sent by FormSubmit (formsubmit.co), a free form service, so the
+  visitor needs no email program. The first message ever sent triggers an
+  email from FormSubmit to the address below asking to confirm it; until it
+  is confirmed, messages are not delivered. Nothing is stored on this site.
+-->
+
+```{=html}
+<div class="lp">
+<section id="top" style="padding-bottom:2rem">
+  <div class="wrap">
+    <p class="eyebrow">Contact</p>
+    <h2 class="page-title"> <span class="accent">Connect</span> with me through this form</h2>
+    <p class="page-lead">Feel free to get in touch about questions, collaborations, positions or project proposals.</p>
+    <div class="xlink-row">
+      <a class="xlink" href="mailto:rtellezd46@gmail.com"><span class="slide"><span>Email</span><span>Email</span></span><span class="arw">&#8599;</span></a>
+      <a class="xlink" href="https://es.linkedin.com/in/roberto-tellez-dominguez"><span class="slide"><span>LinkedIn</span><span>LinkedIn</span></span><span class="arw">&#8599;</span></a>
+      <a class="xlink" href="https://scholar.google.es/citations?hl=es&amp;user=Xlg1JDwAAAAJ"><span class="slide"><span>Scholar</span><span>Scholar</span></span><span class="arw">&#8599;</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="write">
+  <div class="wrap">
+    <form class="mail-form" id="mail-form" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="c35bd0f0-c7e4-4124-a6a3-97fa5f0643c7">
+      <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="field">
+        <label for="mf-name">Name</label>
+        <input id="mf-name" name="name" type="text" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="mf-email">Your email</label>
+        <input id="mf-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field wide">
+        <label for="mf-subject">Subject</label>
+        <input id="mf-subject" name="subject" type="text" required>
+      </div>
+      <div class="field wide">
+        <label for="mf-message">Message</label>
+        <textarea id="mf-message" name="message" rows="7" required></textarea>
+      </div>
+      <div class="form-foot wide">
+        <p class="form-note">The message goes straight to my inbox through a form service.</p>
+        <button type="submit" class="form-send"><span class="slide"><span>Send</span><span aria-hidden="true">Send</span></span><span class="arw">&#8599;</span></button>
+      </div>
+    </form>
+  </div>
+</section>
+
+
+```

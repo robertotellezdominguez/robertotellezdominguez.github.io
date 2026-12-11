@@ -1,0 +1,67 @@
+---
+pagetitle: "Blog"
+toc: false
+anchor-sections: false
+sidebar: false
+page-layout: full
+page-navigation: false
+# The cards build themselves from the first lines of the files.
+#  - series: the file index.qmd of each series folder
+#  - latest entries: the numbered files of every series, newest first (line "date:")
+listing:
+  - id: series-cards
+    contents:
+      - signal-analysis/index.qmd
+      - wave-modelling/index.qmd
+    type: grid
+    grid-columns: 3
+    fields: [image, title, description]
+    max-description-length: 400
+    sort: "order"
+    sort-ui: false
+    filter-ui: false
+  - id: latest-cards
+    contents:
+      - "signal-analysis/1-spectrum.qmd"
+      - "signal-analysis/2-spectrum-defects.qmd"
+      - "signal-analysis/4-beyond-spectrum.qmd"
+      - "signal-analysis/5-advanced-defects.qmd"
+      - "wave-modelling/1-modes.qmd"
+      # - "wave-modelling/1b-column-modes.qmd"   (hidden for now)
+    type: grid
+    grid-columns: 3
+    fields: [image, subtitle, categories, title, description]
+    sort: ["date desc", "title"]
+    max-items: 6
+    date-format: "D MMMM YYYY"
+    sort-ui: false
+    filter-ui: false
+---
+
+
+
+<!-- The head of the page is written like the one of the other sections:
+     eyebrow, a display heading with the first words in mint, then the lead.
+     The two listings below build themselves; see the comment above. -->
+
+::: {.lp}
+::: {.wrap}
+
+```{=html}
+<p class="eyebrow">Blog</p>
+<h2 class="page-title"><span class="accent">Notes</span> and <span class="accent">short projects</span> related to my work</h2>
+<p class="page-lead" style="padding-bottom:1rem">Some entries explain mathematical concepts. Others illustrate their practical applications through engineering case studies.</p>
+```
+
+### Series {.group}
+
+::: {#series-cards}
+:::
+
+### Latest entries {.group}
+
+::: {#latest-cards}
+:::
+
+:::
+:::

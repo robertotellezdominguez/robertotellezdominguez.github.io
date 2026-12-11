@@ -1,0 +1,248 @@
+project:
+  type: website
+  output-dir: _site
+  execute-dir: project
+  render:
+    - index.qmd
+    - blog.qmd
+    - publications.qmd
+    - cv.qmd
+    - connect.qmd
+    # entries not yet published: their files stay in their folders; add them back here when ready
+    - signal-analysis/index.qmd
+    - signal-analysis/1-spectrum.qmd
+    - signal-analysis/2-spectrum-defects.qmd
+    # - signal-analysis/3-spectrum-ml.qmd   (not yet published)
+    - signal-analysis/4-beyond-spectrum.qmd
+    - signal-analysis/5-advanced-defects.qmd
+    - wave-modelling/index.qmd
+    - wave-modelling/1-modes.qmd
+    # - wave-modelling/1b-column-modes.qmd   (hidden for now)
+  resources:
+    - scripts/
+    - theses/
+    - talks/
+    - CV_Roberto_Tellez_Dominguez.pdf
+
+website:
+  title: "Roberto Téllez Domínguez"
+  page-navigation: true
+  back-to-top-navigation: true
+  bread-crumbs: false
+  navbar:
+    title: "ROBERTO —TÉLLEZ DOMÍNGUEZ"
+    search: false
+    right:
+      - text: "CV"
+        href: cv.qmd
+      - text: "Publications"
+        href: publications.qmd
+      # Clicking "Blog" opens All entries (blog.html, set by the script below); the menu lists the series.
+      - text: "Blog"
+        menu:
+          - text: "Signal Processing"
+            href: signal-analysis/index.qmd
+          - text: "Wave Modelling"
+            href: wave-modelling/index.qmd
+      - text: "Contact"
+        href: connect.qmd
+  # Menu at the left of every entry. A new entry needs one line here.
+  sidebar:
+    style: floating
+    collapse-level: 2
+    contents:
+      - text: "All series"
+        href: blog.qmd
+      - section: "Signal Processing"
+        href: signal-analysis/index.qmd
+        contents:
+          # the titles and the numbers come from the entries themselves (see the script in this file)
+          - signal-analysis/1-spectrum.qmd
+          - signal-analysis/2-spectrum-defects.qmd
+          # - signal-analysis/3-spectrum-ml.qmd   (not yet published)
+          - signal-analysis/4-beyond-spectrum.qmd
+          - signal-analysis/5-advanced-defects.qmd
+          # - signal-analysis/6-advanced-ml.qmd
+          # - signal-analysis/7-transfer-functions.qmd
+          # - signal-analysis/8-transfer-use-case.qmd
+          # - signal-analysis/9-transfer-ml.qmd
+      - section: "Wave Modelling"
+        href: wave-modelling/index.qmd
+        contents:
+          - wave-modelling/1-modes.qmd
+          # - wave-modelling/1b-column-modes.qmd   (hidden for now)
+          # - wave-modelling/2-transmission.qmd
+          # - wave-modelling/2b-transmission-panel.qmd
+          # - wave-modelling/3-bands.qmd
+          # - wave-modelling/3b-bands-chain.qmd
+          # - wave-modelling/4-gratings.qmd
+          # - wave-modelling/5-design.qmd
+          # - wave-modelling/5b-design-mask.qmd
+          # - wave-modelling/6-monitoring.qmd
+          # - wave-modelling/6b-monitoring-beam.qmd
+
+  page-footer:
+    left: |
+      <span class="foot-name">ROBERTO<br>—&#8202;TÉLLEZ DOMÍNGUEZ</span>
+    right: |
+      [Email](mailto:rtellezd46@gmail.com) &nbsp;·&nbsp; [LinkedIn](https://es.linkedin.com/in/roberto-tellez-dominguez) &nbsp;·&nbsp; [Scholar](https://scholar.google.es/citations?hl=es&user=Xlg1JDwAAAAJ) &nbsp;·&nbsp; [arXiv](https://arxiv.org/search/math-ph?searchtype=author&query=Tellez-Dominguez,+R) &nbsp;·&nbsp; [ORCID](https://orcid.org/0000-0002-8348-253X) &nbsp;·&nbsp; [nLab](https://ncatlab.org/nlab/show/Roberto+T%C3%A9llez+Dom%C3%ADnguez)
+
+date-format: "D MMMM YYYY"
+bibliography: references.bib
+link-citations: true
+
+format:
+  html:
+    theme: [default, styles/theme.scss]
+    html-math-method: mathjax
+    title-block-categories: false
+    toc: true
+    toc-title: "On this page"
+    toc-depth: 2
+    number-sections: false
+    # no link icon next to headings, on any page (the contents still links)
+    anchor-sections: false
+    code-fold: true
+    code-summary: "Code"
+    code-copy: true
+    fig-align: center
+    fig-cap-location: bottom
+    tbl-cap-location: bottom
+    lang: en
+    include-in-header:
+      text: |
+        <meta name="robots" content="noindex">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400&family=Space+Mono:wght@400&display=swap" rel="stylesheet">
+
+    # Menu links: a second copy of each label, so that it can slide up on
+    # hover like the links in the pages. Inline, so that it works from any
+    # folder. Anyone who asks for less motion keeps a plain label.
+    include-after-body:
+      text: |
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          // Blog pages: a button that shows or hides the side menus (hidden by
+          // default; the choice is remembered from page to page).
+          var main = document.querySelector('body.nav-sidebar main.content');
+          if (main) {
+            var root = document.documentElement, b = document.createElement('button');
+            b.type = 'button'; b.className = 'menu-toggle';
+            var draw = function () {
+              var on = root.classList.contains('menus-on'), t = on ? 'Hide menus' : 'Show menus';
+              b.innerHTML = '<span class="bars" aria-hidden="true"></span><span class="slide"><span>' + t + '</span><span aria-hidden="true">' + t + '</span></span>';
+              b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            };
+            b.addEventListener('click', function () {
+              root.classList.toggle('menus-on');
+              try { localStorage.setItem('menus-on', root.classList.contains('menus-on') ? '1' : '0'); } catch (e) {}
+              draw();
+            });
+            // The choice is kept from entry to entry while the reader stays in the blog.
+            try { if (localStorage.getItem('menus-on') === '1') root.classList.add('menus-on'); } catch (e) {}
+            draw(); main.insertBefore(b, main.firstChild);
+          } else if (!document.getElementById('quarto-sidebar') && !/blog\.html$/.test(location.pathname)) {
+            // Outside the blog (the home page, CV, publications, contact): the menus
+            // are hidden again, so that the next visit to the blog starts closed.
+            try { localStorage.setItem('menus-on', '0'); } catch (e) {}
+          }
+          // "Blog" in the header: a click opens All entries (blog.html, found from the
+          // link to the publications page, so that it works from any folder); the
+          // submenu opens on hover, as before.
+          var pubLink = document.querySelector('.navbar a[href$="publications.html"]');
+          document.querySelectorAll('.navbar .nav-item.dropdown > .dropdown-toggle').forEach(function (t) {
+            if (pubLink && t.textContent.indexOf('Blog') >= 0) {
+              t.setAttribute('href', pubLink.getAttribute('href').replace(/publications\.html$/, 'blog.html'));
+              // Bootstrap's dropdown would stop the click; the hover in the stylesheet opens the submenu.
+              t.removeAttribute('data-bs-toggle');
+            }
+          });
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          document.querySelectorAll('.navbar-nav .nav-link > .menu-text').forEach(function (el) {
+            var label = el.textContent;
+            el.classList.add('slide');
+            el.textContent = '';
+            for (var i = 0; i < 2; i++) {
+              var s = document.createElement('span');
+              s.textContent = label;
+              if (i === 1) s.setAttribute('aria-hidden', 'true');
+              el.appendChild(s);
+            }
+          });
+        });
+        </script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          // Theory and case-study labels on the cards get their own colours.
+          document.querySelectorAll('.quarto-listing .listing-category').forEach(function (el) {
+            var t = el.textContent.trim();
+            if (t === 'Theory') el.classList.add('kind-theory');
+            if (t === 'Case study') el.classList.add('kind-case-study');
+          });
+          // The side menu numbers the entries of each series by their place in the menu
+          // (the titles come from the entries' own files, so they never go stale).
+          document.querySelectorAll('#quarto-sidebar ul.sidebar-section').forEach(function (ul) {
+            var k = 0;
+            ul.querySelectorAll('a.sidebar-link').forEach(function (a) {
+              k++;
+              var t = a.querySelector('.menu-text') || a;
+              if (!/^\d+ · /.test(t.textContent.trim())) t.textContent = k + ' · ' + t.textContent.trim();
+            });
+          });
+          // Each card shows the number of its entry, as in the side menu.
+          var num = {};
+          document.querySelectorAll('#quarto-sidebar a.sidebar-link').forEach(function (a) {
+            var m = /^(\d+)\s/.exec(a.textContent.trim());
+            if (m) num[(a.getAttribute('href') || '').split('/').pop()] = m[1];
+          });
+          document.querySelectorAll('.quarto-listing .quarto-grid-link').forEach(function (a) {
+            var n = num[(a.getAttribute('href') || '').split('/').pop()];
+            var t = a.querySelector('.card-title');
+            if (n && t && !t.querySelector('.entry-num')) {
+              var s = document.createElement('span');
+              s.className = 'entry-num'; s.textContent = n;
+              t.insertBefore(s, t.firstChild);
+            }
+          });
+          // In a series, the menu opens only the series of the page: the others show their title.
+          document.querySelectorAll('#quarto-sidebar ul.sidebar-section').forEach(function (ul) {
+            if (ul.querySelector('.sidebar-link.active')) return;
+            ul.classList.remove('show');
+            var t = ul.parentElement.querySelector('.sidebar-item-toggle');
+            if (t) t.setAttribute('aria-expanded', 'false');
+          });
+          // Pages of a series: All entries / Theory entries / Case studies.
+          // The entries that stay are moved up, so that no space is left between them.
+          var bar = document.getElementById('kind-filter');
+          if (!bar) return;
+          // the grid cells of the listing are its direct children (one per entry)
+          var box = document.querySelector('#listing-entries .list');
+          var cells = box ? Array.prototype.slice.call(box.children) : [];
+          var buttons = bar.querySelectorAll('button');
+          buttons.forEach(function (b) {
+            b.addEventListener('click', function () {
+              var want = b.getAttribute('data-kind');
+              buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+              var shown = [], hidden = [];
+              cells.forEach(function (cell) {
+                var cats = Array.prototype.map.call(cell.querySelectorAll('.listing-category'), function (c) { return c.textContent.trim(); });
+                var ok = want === 'all' || (want === 'theory' && cats.indexOf('Theory') >= 0) || (want === 'case-study' && cats.indexOf('Case study') >= 0);
+                (ok ? shown : hidden).push(cell);
+              });
+              shown.concat(hidden).forEach(function (item) { box.appendChild(item); });
+              shown.forEach(function (item) { item.style.display = ''; });
+              hidden.forEach(function (item) { item.style.display = 'none'; });
+            });
+          });
+        });
+        </script>
+execute:
+  freeze: auto
+  warning: false
+  message: false
+
+jupyter: python3
+
+filters:
+  - filters/entry.lua

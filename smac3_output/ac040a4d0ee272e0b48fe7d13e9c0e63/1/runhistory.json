@@ -1,0 +1,55 @@
+{
+  "stats": {
+    "submitted": 2,
+    "finished": 2,
+    "running": 0
+  },
+  "data": [
+    {
+      "config_id": 1,
+      "instance": null,
+      "seed": 1791095845,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.22968769073486328,
+      "cpu_time": 0.21875,
+      "status": 1,
+      "starttime": 1796612274.0624006,
+      "endtime": 1796612274.2920883,
+      "additional_info": {}
+    },
+    {
+      "config_id": 2,
+      "instance": null,
+      "seed": 1791095845,
+      "budget": null,
+      "cost": 0.6925287356321839,
+      "time": 0.2503471374511719,
+      "cpu_time": 0.25,
+      "status": 1,
+      "starttime": 1796612275.6905625,
+      "endtime": 1796612275.9419105,
+      "additional_info": {}
+    }
+  ],
+  "configs": {
+    "1": {
+      "skip": 23.9800379052758,
+      "thr": 3.7097331024706,
+      "tol_bins": 3.5851440005936,
+      "tol_frac": 0.0488767381757,
+      "width": 90.5990777909756
+    },
+    "2": {
+      "skip": 23.7917468793617,
+      "thr": 2.5144828355611,
+      "tol_bins": 1.6766762644528,
+      "tol_frac": 0.0379176084698,
+      "width": 253.0279752144456
+    }
+  },
+  "config_origins": {
+    "1": "Initial Design: Sobol",
+    "2": "Acquisition Function Maximizer: Local Search"
+  }
+}

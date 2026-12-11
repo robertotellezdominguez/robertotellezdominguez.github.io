@@ -1,0 +1,164 @@
+---
+title: "Transmission of a panel to the [air]{.accent}, computed"
+subtitle: "Wave Modelling"
+description: "A panel closing a tube of air, modelled with finite elements: the coupled frequencies, the sound at the far end, and how the answer depends on the mesh."
+image: ../images/thumb-wm2.png
+order: 4
+date: 2026-11-25
+categories: [Case study]
+---
+
+::: {.meta}
+[Reading time: about 8 minutes]{}
+:::
+
+::: {.question}
+A panel moves, and the air in front of it moves with it. Which frequencies does the coupled system really have, how loud is the far end of the tube at each of them, and how far can the mesh be trusted?
+:::
+
+This is the case study of [Transmission: vibrations to noise](2-transmission.qmd). The theory gives the coupled equations; here they are assembled and solved for a light panel closing one end of a tube of air, 0.8 m long, with the element matrices of the previous entries.
+
+```{python}
+#| echo: false
+#| label: setup
+import numpy as np, matplotlib.pyplot as plt
+from scipy.linalg import eig
+from wavelib import figs
+from wavelib.style import *
+```
+
+## The coupled system, computed
+
+The panel is one degree of freedom, its displacement $w$. The air is discretised by linear elements, and the two are coupled as in the theory. The figure shows the coupled frequencies as the stiffness of the panel changes, and the sound at the far end of the tube per newton of force on the panel.
+
+```{python}
+#| echo: false
+#| label: fig-main
+#| fig-cap: "A light panel closing one end of a tube of air, 0.8 m long, computed with 80 elements. Left: frequencies of the coupled system (dark) as the stiffness of the panel changes, against those of the panel alone and of the air alone (dashed). Where they would cross, they repel. Right: the sound at the far end of the tube, per newton of force on the panel, for a panel that alone would vibrate at 150 Hz (dotted lines: the parts alone)."
+fig, duct = figs.panel_duct()
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+show(figs.panel_duct)
+```
+
+```{=html}
+</details>
+```
+
+At low frequency **the air behaves as a spring**: a panel that alone would vibrate at 40 Hz vibrates at about 48 Hz once the air is included. Near a crossing the two modes **exchange their character and repel**; far from it the coupled frequencies stay close to those of the parts alone. The right panel has its peaks at the coupled frequencies, not at those of either part, and this is what a listener at the far end hears.
+
+## Convergence: how many elements in the air
+
+**The air is the part that needs the most elements**, since its waves are the shortest. For the panel alone with the air at a mesh of 10 to 160 elements, the lowest coupled frequency is computed for a panel that alone would vibrate at 40 Hz.
+
+```{python}
+#| echo: false
+#| label: conv
+m, A, L, c0, rho = 0.05, 0.01, 0.8, 343.0, 1.2
+fp = 40.0
+k = m * (2 * np.pi * fp) ** 2
+rows = []
+for N in (10, 20, 40, 80, 160):
+    K, M = figs.panel_duct_matrices(k, L, A, m, c0, rho, N=N)
+    # the coupled matrices are not symmetric, so the general eigenvalue solver is used
+    lam = eig(K, M, right=False)
+    lam = np.sort(lam.real[np.isfinite(lam)])
+    lam = lam[lam > 1]
+    f1 = np.sqrt(lam[0]) / (2 * np.pi)
+    rows.append((N, f1))
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+CODE_63 = r'''
+m, A, L, c0, rho = 0.05, 0.01, 0.8, 343.0, 1.2
+fp = 40.0
+k = m * (2 * np.pi * fp) ** 2
+rows = []
+for N in (10, 20, 40, 80, 160):
+    K, M = figs.panel_duct_matrices(k, L, A, m, c0, rho, N=N)
+    # the coupled matrices are not symmetric, so the general eigenvalue solver is used
+    lam = eig(K, M, right=False)
+    lam = np.sort(lam.real[np.isfinite(lam)])
+    lam = lam[lam > 1]
+    f1 = np.sqrt(lam[0]) / (2 * np.pi)
+    rows.append((N, f1))
+'''
+show(figs.panel_duct_matrices, extra=CODE_63)
+```
+
+```{=html}
+</details>
+```
+
+```{python}
+#| echo: false
+#| label: tbl-conv
+#| tbl-cap: "Convergence of the lowest coupled frequency as the mesh of the air is refined."
+#| output: asis
+print("| Elements in the tube | Lowest coupled frequency | Change from the previous mesh |\n|---|---|---|")
+prev = None
+for N, f1 in rows:
+    ch = "" if prev is None else f"{(f1 / prev - 1):+.2%}"
+    print(f"| {N} | {f1:.3f} Hz | {ch} |")
+    prev = f1
+```
+
+The lowest frequency settles as the mesh is refined, and the change from one mesh to the next shrinks at each step. **This is what convergence looks like in practice**: a sequence of answers that stops moving, not a single answer that is known to be right. The mesh is fine enough when the change is below the accuracy that matters for the question asked.
+
+## Checks
+
+```{python}
+#| echo: false
+#| label: checks
+#| output: asis
+d = duct
+print("| Quantity | Computed | Reference |\n|---|---|---|")
+print(f"| Lowest mode of the tube alone, 80 elements | relative difference {d['duct_err']:.0e} | c/2L = {d['fd']:.1f} Hz |")
+print(f"| Panel of 40 Hz on the air of the tube | {d['low']:.2f} Hz | {d['spring']:.2f} Hz (air as a spring and a third of its mass) |")
+```
+
+The first check is the tube alone, which has the exact modes $n\,c/2L$: the mesh reproduces the first one to a few parts in a million. The second compares the coupled frequency with the spring estimate of the theory, which is an approximation, so a difference of a few per cent is expected and is not an error of the mesh.
+
+## In engineering practice
+
+The same coupled problem is what a room-acoustics or a vehicle-noise program solves when it has to predict the sound of a structure. The engineer **does not write the coupling matrix**; the program asks for two domains and a common surface.
+
+![An acoustic mode of a room, computed with COMSOL Multiphysics®: the pressure of one mode of the air in a box. [Image by [Ibsmc](https://commons.wikimedia.org/wiki/File:FEM_Simulation_Akustik.png), Wikimedia Commons, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), unchanged.]{.credit}](../images/practice/comsol-room-mode.png){#fig-comsol fig-alt="Coloured box showing the pressure of a room mode." width="70%"}
+
+| What the engineer does | What it is in this entry |
+|:-------------------|:-------------------|
+| draws the structure and the air as two parts | two domains, displacement in one, pressure in the other |
+| picks "acoustic-structure boundary" for the common surface | the coupling matrix $S$ and its two conditions |
+| adds a perfectly matched layer around the model | open space, replaced by a finite region |
+| asks for the sound pressure level at a microphone | $20\log_{10}(|p|/20\,\mu\text{Pa})$ at one node |
+
+: The same steps in two languages. {#tbl-languages}
+
+The picture was made by another person, named in the caption. It is not a result of this entry. Names of programs are trademarks of their owners.
+
+## Limits
+
+- A rigid tube, **plane waves only**, and a panel that moves as a single mass. Real panels bend in many shapes, and only some of them radiate well.
+- The radiation into open space, and a plate with its own modes, are not computed here.
+
+## Where this leads
+
+The coupled system is the one of the theory. The next entry in the theory, [Bands, gaps and resonators](3-bands.qmd), repeats one piece again and again instead of coupling two.

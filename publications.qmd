@@ -1,0 +1,160 @@
+---
+pagetitle: "Publications and Talks"
+description-meta: "Articles, preprints, theses and talks by Roberto Téllez Domínguez."
+toc: false
+sidebar: false
+page-layout: full
+page-navigation: false
+anchor-sections: false
+---
+
+<!--
+  PUBLICATIONS AND TALKS.
+  One row each: year, title, then authors and venue underneath. Rows that
+  have a link are <a class="row">, rows without one are <div class="row">.
+  To add an item, copy a row and change the three fields.
+  Later, a short pedagogical note can go in a fourth line inside .sub.
+-->
+
+```{=html}
+<div class="lp">
+<section id="top" style="padding-bottom:2rem">
+  <div class="wrap">
+    <p class="eyebrow">Publications and talks</p>
+    <h2 class="page-title"><span class="accent">Articles</span> and <span class="accent">presentations</span> that disseminate my work</h2>
+    <p class="page-lead">Here you can find the links to my articles, and the slides of my talks.</p>
+    <div class="xlink-row">
+      <a class="xlink" href="https://scholar.google.es/citations?hl=es&amp;user=Xlg1JDwAAAAJ"><span class="slide"><span>Scholar</span><span>Scholar</span></span><span class="arw">&#8599;</span></a>
+      <a class="xlink" href="https://arxiv.org/search/math-ph?searchtype=author&amp;query=Tellez-Dominguez,+R"><span class="slide"><span>arXiv</span><span>arXiv</span></span><span class="arw">&#8599;</span></a>
+      <a class="xlink" href="https://orcid.org/0000-0002-8348-253X"><span class="slide"><span>ORCID</span><span>ORCID</span></span><span class="arw">&#8599;</span></a>
+      <a class="xlink" href="https://ncatlab.org/nlab/show/Roberto+T%C3%A9llez+Dom%C3%ADnguez"><span class="slide"><span>nLab</span><span>nLab</span></span><span class="arw">&#8599;</span></a>
+    </div>
+<!-- Talks are one list, newest first, without the names of the hosts.
+     Every row is a link as a whole: an article to its published version or
+     preprint, a thesis to where it can be read, a talk to its slides. -->
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+
+    <h3 class="group">Published</h3>
+    <div class="rows">
+      <a class="row" href="https://doi.org/10.1007/s00220-025-05490-4">
+        <span class="yr">2025</span>
+        <span class="ttl">Chern correspondence for higher principal bundles</span>
+        <span class="sub">Téllez-Domínguez, R. &middot; Communications in Mathematical Physics 406, 313</span>
+      </a>
+      <a class="row" href="https://doi.org/10.1007/s43037-020-00085-8">
+        <span class="yr">2021</span>
+        <span class="ttl">Polynomial approach to cyclicity for weighted &#8467;<sup>p</sup><sub>A</sub></span>
+        <span class="sub">Seco, D., Téllez, R. &middot; Banach Journal of Mathematical Analysis 15, 1</span>
+      </a>
+    </div>
+
+    <h3 class="group">Preprints</h3>
+    <div class="rows">
+      <a class="row" href="https://arxiv.org/abs/2610.12383">
+        <span class="yr">2026</span>
+        <span class="ttl">Differential T<sub>2</sub>-Duality and spans of principal 3-bundles with connections</span>
+        <span class="sub">Gagliardo, G., Sämann, C., Téllez-Domínguez, R. &middot; arXiv:2610.12383</span>
+      </a>
+      <a class="row" href="https://arxiv.org/abs/2609.04934">
+        <span class="yr">2026</span>
+        <span class="ttl">Weak Lie 3-groups, 2-gerbes over torus fibrations of type F<sub>1</sub>, and T-Duality</span>
+        <span class="sub">Téllez-Domínguez, R. &middot; arXiv:2609.04934</span>
+      </a>
+      <a class="row" href="https://arxiv.org/abs/2505.13368">
+        <span class="yr">2025</span>
+        <span class="ttl">Principal 3-bundles with adjusted connections</span>
+        <span class="sub">Gagliardo, G., Sämann, C., Téllez-Domínguez, R. &middot; arXiv:2505.13368</span>
+      </a>
+    </div>
+
+    <h3 class="group">Theses</h3>
+    <div class="rows">
+      <a class="row" href="https://repositorio.uam.es/handle/10486/721018">
+        <span class="yr">2025</span>
+        <span class="ttl">Moduli of higher connections and holomorphic 2-bundles</span>
+        <span class="sub">Doctoral thesis, Universidad Autónoma de Madrid &middot; Supervised by Luis Álvarez-Cónsul and Mario Garcia-Fernandez</span>
+      </a>
+      <a class="row" href="https://libros.uam.es/tfm/catalog/book/1093">
+        <span class="yr">2020</span>
+        <span class="ttl">The Ševera–Roytenberg correspondence</span>
+        <span class="sub">Master's thesis, Universidad Autónoma de Madrid &middot; Supervised by Mario Garcia-Fernandez</span>
+      </a>
+      <a class="row" href="theses/bachelors-thesis-compact-groups.pdf">
+        <span class="yr">2019</span>
+        <span class="ttl">Representations of compact groups. The rotation group</span>
+        <span class="sub">Bachelor's thesis, Universidad Autónoma de Madrid &middot; Supervised by Davide Barbieri &middot; PDF</span>
+      </a>
+    </div>
+
+    <h3 class="group">Talks</h3>
+    <div class="rows">
+      <a class="row" href="talks/2026-05-t2-duality-greifswald.pdf">
+        <span class="yr">05/2026</span>
+        <span class="ttl">T<sub>2</sub>-Duality: using Lie 3-groups to lift T-Duality and S-Duality</span>
+        <span class="sub">Higher Differential Geometry, Universität Greifswald, Germany &middot; Slides</span>
+      </a>
+      <a class="row" href="https://ncatlab.org/nlab/files/TellezDominguez-CQTS2026.pdf">
+        <span class="yr">04/2026</span>
+        <span class="ttl">Lifting T-Duality to M-theory via adjusted Lie 3-groups</span>
+        <span class="sub">Geometry, Topology &amp; Physics Seminar, New York University Abu Dhabi, UAE &middot; Slides</span>
+      </a>
+      <a class="row" href="talks/2024-05-hull-strominger-granada.pdf">
+        <span class="yr">05/2024</span>
+        <span class="ttl">Higher gauge theory for the Hull–Strominger system</span>
+        <span class="sub">Generalized Geometry &amp; String Theory, Instituto de Matemáticas de Granada, Spain &middot; Slides</span>
+      </a>
+      <a class="row" href="talks/2024-04-higher-structures-in-geometry-ucm.pdf">
+        <span class="yr">04/2024</span>
+        <span class="ttl">Higher structures in geometry</span>
+        <span class="sub">Geometry and Topology for the Future, Universidad Complutense de Madrid, Spain &middot; Slides</span>
+      </a>
+      <a class="row" href="talks/2024-02-hull-strominger-las-rozas.pdf">
+        <span class="yr">02/2024</span>
+        <span class="ttl">Higher gauge theory for the Hull–Strominger system</span>
+        <span class="sub">Mathematical Supergravity, UNED Las Rozas, Spain &middot; Slides</span>
+      </a>
+      <div class="row">
+        <span class="yr">01/2024</span>
+        <span class="ttl">Higher categorical tori and U-Duality</span>
+        <span class="sub">Higher Structures Seminar, Universität Göttingen, Germany</span>
+      </div>
+      <div class="row">
+        <span class="yr">12/2023</span>
+        <span class="ttl">Moduli spaces in higher gauge theory</span>
+        <span class="sub">Topology Seminar, University of Aberdeen, United Kingdom</span>
+      </div>
+      <a class="row" href="talks/2023-02-higher-chern-gottingen.pdf">
+        <span class="yr">02/2023</span>
+        <span class="ttl">Higher Chern correspondence</span>
+        <span class="sub">Higher Structures Seminar, Universität Göttingen, Germany &middot; Slides</span>
+      </a>
+      <a class="row" href="talks/2023-02-higher-mathematical-objects-uam.pdf">
+        <span class="yr">02/2023</span>
+        <span class="ttl">Objetos matemáticos de tipo superior</span>
+        <span class="sub">Junior Colloquium, Universidad Autónoma de Madrid, Spain &middot; Slides</span>
+      </a>
+      <a class="row" href="talks/2022-09-introduction-to-higher-mathematics-ucm.pdf">
+        <span class="yr">09/2022</span>
+        <span class="ttl">An introduction to higher mathematics</span>
+        <span class="sub">Young Researchers Workshop, Universidad Complutense de Madrid, Spain &middot; Slides</span>
+      </a>
+      <a class="row" href="talks/2022-06-higher-chern-icmat.pdf">
+        <span class="yr">06/2022</span>
+        <span class="ttl">Higher Chern correspondence</span>
+        <span class="sub">Generalized Geometry in Interaction, ICMAT, Madrid, Spain &middot; Slides</span>
+      </a>
+      <div class="row">
+        <span class="yr">03/2022</span>
+        <span class="ttl">Sections of gerbes over the Hopf surface</span>
+        <span class="sub">Young Researchers Workshop Hitchin–Ngô Lab, ICMAT, Madrid, Spain</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+</div>
+```

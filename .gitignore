@@ -1,0 +1,23 @@
+/.quarto/
+/_site/
+/data/
+/_environment.local
+render.log
+__pycache__/
+.ipynb_checkpoints/
+*.quarto_ipynb
+*_internal_scss_error.scss
+
+**/*.quarto_ipynb
+/_*.local
+*.vtu
+*.vtk
+*.pvd
+_cache/
+
+# tailored CVs are never published (they name the employer and the job search)
+_cv/html/*_ABB*
+# only the generic CV is public
+_cv/html/CV_ABB*
+_cv/html/CV_experiment.html
+_cv/export_experiment.ps1

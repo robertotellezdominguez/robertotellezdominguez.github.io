@@ -1,0 +1,1167 @@
+---
+title: "Computing the [vibration modes]{.accent} of a structure"
+subtitle: "Wave Modelling"
+description: "How to use a finite element model to make sure, before building a structure, that it will not resonate under its working conditions."
+image: ../images/wm1-cover.png
+order: 1
+date: 2026-11-25
+categories: [Theory]
+---
+
+::: {.question}
+An engineer is designing a wind turbine tower. How can he make sure that it will not **resonate** under its working conditions?
+:::
+
+A wind turbine tower gets pushed at every turn of its rotor, at the rotor's frequency and at multiples of it. If that frequency is close to one of the frequencies at which the tower can naturally vibrate, then the pushes add up: each cycle gives the tower a little more energy than the last, and the vibration grows until the damping removes as much energy per cycle as the rotor supplies. This phenomenon, called **resonance**, can result on **fatigue damage**, shortenning its life. To prevent this at the design phase, one must understand how waves can travel along the structure.
+
+## Waves on a string
+
+Suppose **a wave travels along a string**. The wave cannot have just any shape: the geometry of the string restricts the possibilities to some set of shapes. These are called **vibration modes** of the string with the given conditions. Below you can see some of them.
+
+::: {#fig-circle}
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+{
+  const A_INF = 1e6;
+  const deep = "#1F6F5A", teal = "#4DB79A", mint = "#E2F4EE", line = "#C8C8C8", grey = "#5A5A5A";
+  const W = 340, H = 262;
+  // stiffness kR/τ (lengths in units of R): slider 0 = free, 100 = fixed; in between, logarithmic from 0.05 (position 1) to 20 (position 99)
+  const kap = v => v <= 0 ? 0 : v >= 100 ? A_INF : 0.05 * Math.pow(400, (v - 1) / 98);
+  const kapText = v => v <= 0 ? "free" : v >= 100 ? "fixed" : `kR/τ = ${+kap(v).toPrecision(2)}`;
+  const slider = (label, min, max, value, text) => {
+    const input = html`<input type="range" min="${min}" max="${max}" step="1" value="${value}" style="width: 100px; max-width: 40%; min-width: 60px; accent-color: #4DB79A; vertical-align: middle;">`;
+    const shown = html`<span style="display: inline-block; min-width: 6em; font-variant-numeric: tabular-nums;"></span>`;
+    const form = html`<form style="display: flex; align-items: center; gap: 0.5em; margin: 0.2em 0;"><label style="min-width: 6.5em;">${label}</label>${input}${shown}</form>`;
+    const update = () => { form.value = +input.value; shown.textContent = text(form.value); };
+    update();
+    input.addEventListener("input", update);
+    return form;
+  };
+  const sC = slider("Vibration mode", 0, 10, 5, v => `${v}`);
+  const sO = slider("Vibration mode", 1, 10, 5, v => `${v}`);
+  const sL = slider("Left end", 0, 100, 100, kapText);
+  const sR = slider("Right end", 0, 100, 100, kapText);
+  const tg = Inputs.toggle({label: "Animate", value: !window.matchMedia("(prefers-reduced-motion: reduce)").matches});
+  // frequencies (in units of c/R) of an open string of length 2πR with stiffnesses a and b at its ends:
+  // the roots of (q² − ab) sin(2πq) = q(a + b) cos(2πq)
+  const roots = (a, b) => {
+    const G = q => (q * q - a * b) * Math.sin(2 * q * Math.PI) - q * (a + b) * Math.cos(2 * q * Math.PI);
+    const out = [];
+    const step = 0.002;
+    let q0 = 0.001, g0 = G(q0);
+    for (let q = q0 + step; q <= 12; q += step) {
+      const g = G(q);
+      if (g0 * g < 0) {
+        let lo = q0, hi = q, glo = g0;
+        for (let i = 0; i < 60; i++) {
+          const mid = (lo + hi) / 2, gm = G(mid);
+          if (gm * glo < 0) hi = mid; else { lo = mid; glo = gm; }
+        }
+        out.push((lo + hi) / 2);
+      }
+      q0 = q; g0 = g;
+    }
+    return out;
+  };
+  const svgL = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", "100%")
+    .style("max-width", W + "px").style("font-family", "Inter, sans-serif");
+  const svgR = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", "100%")
+    .style("max-width", W + "px").style("font-family", "Inter, sans-serif");
+  const th = d3.range(0, 2 * Math.PI + 1e-9, Math.PI / 360);
+  const xs = d3.range(0, 1 + 1e-9, 1 / 300);
+  const t0 = performance.now();
+  let ticks = [], frame;
+  const drawClosed = () => {
+    svgL.selectAll("*").remove();
+    const n = sC.value, g = n > 0 ? 1 : 0, cx = 170, cy = 140, R = 92, A = 24;
+    const ringPath = amp => d3.line()(th.map(t => {
+      const r = R + amp * g * Math.cos(n * t);
+      return [cx + r * Math.sin(t), cy - r * Math.cos(t)];
+    })) + "Z";
+    if (n > 0) svgL.append("path").attr("d", ringPath(A) + ringPath(-A)).attr("fill", mint).attr("fill-rule", "evenodd");
+    svgL.append("circle").attr("cx", cx).attr("cy", cy).attr("r", R).attr("fill", "none").attr("stroke", line).attr("stroke-width", 1.2);
+    if (n > 0) svgL.append("path").attr("d", ringPath(-A)).attr("fill", "none").attr("stroke", teal).attr("stroke-dasharray", "5 4");
+    const wave = svgL.append("path").attr("fill", "none").attr("stroke", deep).attr("stroke-width", 3);
+    svgL.append("text").attr("x", W / 2).attr("y", 20).attr("text-anchor", "middle").attr("fill", deep)
+      .attr("font-size", 15).attr("font-weight", 600).text(n === 0 ? "ω = 0" : `ω = ${n} c/R`);
+    ticks.push(t => {
+      const k = tg.value && n > 0 ? Math.cos(2 * Math.PI * 0.15 * n * t) : 1;
+      wave.attr("d", ringPath(A * k));
+    });
+  };
+  const drawOpen = () => {
+    svgR.selectAll("*").remove();
+    const a = kap(sL.value), b = kap(sR.value), m = sO.value;
+    const q = roots(a, b)[m - 1] ?? m;
+    const x1 = 40, L = 260, y0 = 120, A = 44;
+    const X = s => x1 + s * L;
+    // the mode shape from the left end (its stiffness a); the right end is satisfied by the root q
+    const raw = s => q * Math.cos(2 * q * Math.PI * s) + a * Math.sin(2 * q * Math.PI * s);
+    const peak = Math.max(...xs.map(s => Math.abs(raw(s))));
+    const shape = s => raw(s) / peak;
+    svgR.append("path").attr("d", d3.area().x(s => X(s)).y0(s => y0 + A * shape(s)).y1(s => y0 - A * shape(s))(xs)).attr("fill", mint);
+    svgR.append("line").attr("x1", X(0)).attr("x2", X(1)).attr("y1", y0).attr("y2", y0).attr("stroke", line).attr("stroke-width", 1.2);
+    svgR.append("path").attr("d", d3.line().x(s => X(s)).y(s => y0 + A * shape(s))(xs)).attr("fill", "none").attr("stroke", teal).attr("stroke-dasharray", "5 4");
+    for (const [s, v] of [[0, sL.value], [1, sR.value]]) {
+      const x = X(s), dir = s === 0 ? -1 : 1;
+      if (v >= 100) svgR.append("rect").attr("x", x - 3).attr("y", y0 - 30).attr("width", 6).attr("height", 60).attr("fill", grey);
+      else if (v > 0) {
+        const pts = d3.range(0, 9).map(i => [x + dir * 22 * (1 - i / 8), y0 + (i === 0 || i === 8 ? 0 : (i % 2 ? -6 : 6))]);
+        svgR.append("path").attr("d", d3.line()(pts)).attr("fill", "none").attr("stroke", grey).attr("stroke-width", 1.4);
+      }
+    }
+    const wave = svgR.append("path").attr("fill", "none").attr("stroke", deep).attr("stroke-width", 3);
+    svgR.append("text").attr("x", W / 2).attr("y", 20).attr("text-anchor", "middle").attr("fill", deep)
+      .attr("font-size", 15).attr("font-weight", 600).text(`ω = ${+q.toFixed(2)} c/R`);
+    ticks.push(t => {
+      const k = tg.value ? Math.cos(2 * Math.PI * 0.15 * q * t) : 1;
+      wave.attr("d", d3.line().x(s => X(s)).y(s => y0 - A * k * shape(s))(xs));
+    });
+  };
+  const redraw = () => { ticks = []; drawClosed(); drawOpen(); };
+  for (const s of [sC, sO, sL, sR]) s.addEventListener("input", redraw);
+  const loop = () => {
+    const t = (performance.now() - t0) / 1000;
+    for (const f of ticks) f(t);
+    frame = requestAnimationFrame(loop);
+  };
+  redraw();
+  loop();
+  invalidation.then(() => cancelAnimationFrame(frame));
+  return html`<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px 24px; align-items: start;">
+    <div style="min-width: 0;">${svgL.node()}</div>
+    <div style="min-width: 0;">${svgR.node()}</div>
+    <div style="min-width: 0;">${sC}</div>
+    <div style="min-width: 0;">${sO}${sL}${sR}</div>
+    <div style="grid-column: 1 / -1;">${tg}</div>
+  </div>`;
+}
+```
+
+Left: a closed string. Right: an open string whose ends are free ($k = 0$), fixed ($k = \infty$), or held by elastic hooks with stiffness $k$. Each setting restricts the allowed frequencies for the wave. The dashed line is the same vibration half a period later.
+:::
+
+The mathematical derivation is the following. Let the string have length $2\pi R$, tension $\tau$, and let $c$ be the speed of the wave in the string. Then the displacement $u(x,t)$ of the wave at distance $x$ from the string's origin and at time $t$ satisfies the wave equation
+$$
+\frac{\partial^2 u}{\partial t^2}=c^2\,\frac{\partial^2 u}{\partial x^2},\qquad 0<x<2\pi R ,
+$$
+which can be inferred from Newton's first law. Assuming $u(x,t)=\varphi(x)\cos\omega t$, the equation simplifies to $\varphi''+\frac{\omega^2}{c^2}\varphi=0$, which has general solution $\varphi(x)=A\cos( \omega \,x/c)+B\sin(\omega\,x/c)$. The possible values of $\omega$ are fixed by the conditions at the ends:
+
+- **Closed string.** Periodicity requires $u(2 \,\pi R,t) = u(0,t)$. This implies $q := \omega \,R/c$ is a whole number.
+- **Open string.**  Balance between the string's tension and the hook's elasticity requires $\tau\, \partial_\nu u = -k \,u$ at each end, where $\nu$ is the outward normal. This implies $q$ is a root of $(q^2-ab)\sin(2\pi q)=q\,(a+b)\cos(2\pi q)$, where $a=k_LR/\tau$ and $b=k_RR/\tau$ are the dimensionless stiffnesses of the two ends.
+
+## Waves on a general structure
+
+Consider now a general structure in three dimensions, such as a column, a bridge or the air in a room. The material may change from one region to another, the structure may be held by supports, and its parts may be joined together by screws. In any case, the same principle remains true: the geometry and physical properties of the structure determine a restricted set of shapes in which waves travel along it.
+
+```{python}
+#| echo: false
+#| label: pot-data
+import json
+from wavelib import pot
+with open("wave-modelling/pot-modes.json", "w") as f:
+    json.dump(pot.model(), f)
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show, ojs_listing
+from wavelib import pot
+show(pot.model)
+print(ojs_listing("wave-modelling/1-modes.qmd", "fig-pot"))
+```
+
+```{=html}
+</details>
+```
+
+::: {#fig-pot}
+```{ojs}
+//| echo: false
+{
+  const data = await FileAttachment("pot-modes.json").json();
+  const deep = "#1F6F5A", teal = "#4DB79A", mint = "#E2F4EE", warm = "#D9793D";
+  const colour = d3.interpolateRgbBasis([mint, teal, warm]);
+  const W = 340, H = 300, S = 800, cx = W / 2, cy = 165, zc = 0.1, amp = 0.012;
+  const P = data.nodes, Q = data.quads, N = P.length;
+  const slider = (label, min, max, value, text) => {
+    const input = html`<input type="range" min="${min}" max="${max}" step="1" value="${value}" style="width: 100px; max-width: 40%; min-width: 60px; accent-color: #4DB79A; vertical-align: middle;">`;
+    const shown = html`<span style="display: inline-block; min-width: 6em; font-variant-numeric: tabular-nums;"></span>`;
+    const form = html`<form style="display: flex; align-items: center; gap: 0.5em; margin: 0.2em 0;"><label style="min-width: 6.5em;">${label}</label>${input}${shown}</form>`;
+    const update = () => { form.value = +input.value; shown.textContent = text(form.value); };
+    update();
+    input.addEventListener("input", update);
+    return form;
+  };
+  const sM = slider("Vibration mode", 1, data.modes.length, 1, v => `${v}`);
+  const tg = Inputs.toggle({label: "Animate", value: !window.matchMedia("(prefers-reduced-motion: reduce)").matches});
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", "100%")
+    .style("max-width", W + "px").style("font-family", "Inter, sans-serif")
+    .style("cursor", "grab").style("touch-action", "none");
+  const polys = Q.map(() => svg.append("polygon").attr("stroke-width", 0.4));
+  const label = svg.append("text").attr("x", W / 2).attr("y", 18).attr("text-anchor", "middle")
+    .attr("fill", deep).attr("font-size", 14).attr("font-weight", 600);
+  svg.append("text").attr("x", W / 2).attr("y", H - 8).attr("text-anchor", "middle")
+    .attr("fill", "#5A5A5A").attr("font-size", 11).text("drag to rotate");
+  // heat of each surface block: the mean displacement magnitude over its corners, per mode
+  const heatCache = {};
+  const heat = m => {
+    if (!heatCache[m]) {
+      const mag = data.modes[m].map(p => Math.hypot(p[0], p[1], p[2]));
+      heatCache[m] = Q.map(q => (mag[q[0]] + mag[q[1]] + mag[q[2]] + mag[q[3]]) / 4);
+    }
+    return heatCache[m];
+  };
+  let yaw = 0.7, pitch = 0.45;
+  const rx = new Float64Array(N), ry = new Float64Array(N), rz = new Float64Array(N);
+  const sx = new Float64Array(N), sy = new Float64Array(N);
+  const draw = t => {
+    const m = sM.value - 1, f = data.freq[m], U = data.modes[m], hq = heat(m);
+    const a = tg.value ? amp * Math.cos(2 * Math.PI * f * t / 1000) : amp;   // animation slowed down 1000 times
+    const cw = Math.cos(yaw), sw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    for (let i = 0; i < N; i++) {
+      const x = P[i][0] + a * U[i][0], y = P[i][1] + a * U[i][1], z = P[i][2] - zc + a * U[i][2];
+      const x1 = x * cw - y * sw, y1 = x * sw + y * cw;
+      rx[i] = x1; ry[i] = y1 * cp - z * sp; rz[i] = y1 * sp + z * cp;
+      sx[i] = cx + S * x1; sy[i] = cy - S * rz[i];
+    }
+    // painter's order: farthest first (larger ry is farther from the viewer)
+    const depth = Q.map(q => (ry[q[0]] + ry[q[1]] + ry[q[2]] + ry[q[3]]) / 4);
+    const order = Q.map((_, k) => k).sort((k1, k2) => depth[k2] - depth[k1]);
+    for (const k of order) {
+      const [p0, p1, p2, p3] = Q[k];
+      const ax = rx[p2] - rx[p0], ay = ry[p2] - ry[p0], az = rz[p2] - rz[p0];
+      const bx = rx[p3] - rx[p1], by = ry[p3] - ry[p1], bz = rz[p3] - rz[p1];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      const shade = 0.45 + 0.55 * Math.abs(nx * 0.3 - ny * 0.8 + nz * 0.5) / (nl * 0.99);
+      const c = d3.rgb(colour(hq[k]));
+      const fill = d3.rgb(c.r * shade, c.g * shade, c.b * shade).toString();
+      polys[k].attr("points", `${sx[p0]},${sy[p0]} ${sx[p1]},${sy[p1]} ${sx[p2]},${sy[p2]} ${sx[p3]},${sy[p3]}`)
+        .attr("fill", fill).attr("stroke", fill);
+      svg.node().insertBefore(polys[k].node(), label.node());
+    }
+    label.text(`ω = ${Math.round(f)} Hz`);
+  };
+  let dragging = false, x0 = 0, y0 = 0, frame;
+  svg.on("pointerdown", e => { dragging = true; x0 = e.clientX; y0 = e.clientY; svg.node().setPointerCapture(e.pointerId); });
+  svg.on("pointermove", e => {
+    if (!dragging) return;
+    yaw += (e.clientX - x0) * 0.01;
+    pitch = Math.max(-0.3, Math.min(1.4, pitch + (e.clientY - y0) * 0.01));
+    x0 = e.clientX; y0 = e.clientY;
+    if (!tg.value) draw(0);
+  });
+  svg.on("pointerup pointercancel", () => { dragging = false; });
+  sM.addEventListener("input", () => draw(0));
+  tg.addEventListener("input", () => draw(0));
+  const t0 = performance.now();
+  const loop = () => {
+    if (tg.value) draw((performance.now() - t0) / 1000);
+    frame = requestAnimationFrame(loop);
+  };
+  draw(0);
+  loop();
+  invalidation.then(() => cancelAnimationFrame(frame));
+  return html`<div style="display: grid; grid-template-columns: 1fr; gap: 6px; align-items: start; width: 360px; margin: 0 auto;">
+    <div style="min-width: 0;">${svg.node()}</div>
+    <div>${sM}</div>
+    <div>${tg}</div>
+  </div>`;
+}
+```
+
+A flowerpot, shown in its first six modes with the base fixed to the floor. The colour is the size of the displacement in each mode, from mint (small) to orange (large), and the shading follows the orientation of each face. The displacement is exaggerated, and the animation is slowed down 1000 times.
+:::
+
+The equation that describes a wave displacement $\mathbf u(\mathbf x,t)$ in the body $\Omega \subset \mathbb R^3$ of a structure without external forces is the following.
+$$
+\rho(\mathbf x)\,\frac{\partial^2\mathbf u}{\partial t^2}-\nabla\cdot\big(\mathsf C(\mathbf x):\varepsilon(\mathbf u)\big)=0 \qquad\text{in }\Omega ,
+$$
+where $\varepsilon(\mathbf u)=\tfrac12(\nabla\mathbf u+\nabla\mathbf u^{\mathsf T})$ is the **strain**. The parameters are the following.
+
+- $\rho(\mathbf x)$ is the **mass density** at each point.
+- $\mathsf C(\mathbf x)$ is the **elasticity tensor** at each point. For an isotropic material it depends on Young's modulus $E(\mathbf x)$ and Poisson's ratio $\nu(\mathbf x)$.
+
+Geometric restrictions can be of the following types:
+
+- **Prescribed displacements**. $\mathbf u=\mathbf g$ on a subset $\Gamma_D$ of the boundary of $\Omega$. A fixed support is $\mathbf g=0$.
+- **Prescribed loads**. $\mathsf C:\varepsilon(\mathbf u)\,\mathbf n=\mathbf h$ on a subset $\Gamma_N$ of the boundary of $\Omega$. A free surface is $\mathbf h=0$.
+- **Elastic supports**. $\mathsf C:\varepsilon(\mathbf u)\,\mathbf n=-\mathsf K(\mathbf x)\,\mathbf u$ on a subset $\Gamma_S$ of the boundary of $\Omega$, where $\mathsf K$ is stiffness per unit area.
+- **Joints**. $\mathsf C:\varepsilon(\mathbf u)\,\mathbf n=K_J\,[\![\mathbf u]\!]$ on an interior surface $\Sigma$ on which two parts of the body that are glued or bolted together meet. Here $[\![\mathbf u]\!]$ is the difference between the values of $\mathbf u$ in the two sides of $\Sigma$, and $K_J$ is the joint stiffness.
+
+In the following box you can read some mathematical details regarding how to solve this equation with a **Finite Element Model (FEM)**. If you are mostly interested in practical aspects, you can skip it. 
+
+::: {.callout-note collapse="true" title="Mathematical details of the finite element method"}
+
+A free vibration $\mathbf u=\boldsymbol\varphi(\mathbf x)\cos\omega t$ solves the eigenvalue problem $\nabla\cdot(\mathsf C:\varepsilon(\boldsymbol\varphi))+\omega^2\rho\,\boldsymbol\varphi=0$ with the same boundary conditions as above. We can pass to its **weak form**: multiply the equation by a test function $\mathbf v$ that vanishes where the displacement is prescribed, and integrate by parts. Then the problem is to find $\omega$ and $\boldsymbol\varphi\neq0$ such that
+$$
+\int_\Omega\varepsilon(\mathbf v):\mathsf C:\varepsilon(\boldsymbol\varphi)+\int_{\Gamma_S}\mathbf K\boldsymbol\varphi\cdot\mathbf v+\int_\Sigma K_J[\![\boldsymbol\varphi]\!]\cdot[\![\mathbf v]\!]=\omega^2\int_\Omega\rho\,\boldsymbol\varphi\cdot\mathbf v\qquad\text{for all }\mathbf v .
+$$
+This equation can be written as $K \varphi = \omega^2 M \varphi$, where $K$ and $M$ are linear operators from the infinite-dimensional space where $\varphi$ lives to the dual of the infinite-dimensional space where $v$ lives. In other words, it is an infinite-dimensional generalized eigenvalue problem. Solving this explicitly for general $\rho$, $\mathsf C$ and geometry is not possible, but we can resort to a numerical method. 
+
+Namely, we choose a **finite set of functions** $N_1,\dots,N_n$ and we content ourselves with finding a function $\tilde{\varphi}$ in their span satisfying $K \tilde{\varphi} = \omega^2 M \varphi$ as an equality of elements not in the full dual, but only in the dual of the span. In other words, we project $K$ and $M$ onto the span and its dual, which turns them into matrices. This translates the equation into a generalized eigenvalue problem in finite dimensions for the vector $U$ of coordinates such that $\tilde{\varphi} = \sum_j U_j N_j$, which can then be adressed with linear algebra solvers:
+$$
+K\,U=\omega^2\,M\,U,\qquad K_{ij}=\int_\Omega\varepsilon(N_i):\mathsf C:\varepsilon(N_j)+\int_{\Gamma_S}\mathbf K N_i\cdot N_j+\int_\Sigma K_J[\![N_i]\!]\cdot[\![N_j]\!],\qquad M_{ij}=\int_\Omega\rho\,N_i\cdot N_j .
+$$
+The matrices are symmetric, and $M$ is positive definite. The eigenvalues $\omega_1^2\le\omega_2^2\le\dots$ of this problem approximate the true frequencies, and the eigenvectors give approximate coordinates in the chosen basis for the mode shapes. The approximation is exact when the true modes belong to the span, and it gets better as the span gets richer. The key is thus to make a wise choice of functions $N_1,\dots,N_n$: geometrically meaningful, large enough to see all relevant modes, not too large to crash the solver.
+
+In practice, engineers don't spend too much time thinking about these abstract questions. Instead, they make a 3D design of their structure in a FEM software, specifying the relevant physical parameters of the materials, the loads, the boundary conditions, etc.. Then, in the background, the software chooses appropriate functions $N_1, \dots, N_n$ according to the geometry, it determines the mass density and elasticity tensor from the physical parameters, and it solves the generalized eigenvalue problem with a linear algebra solver. For each modeshape, it can then render its animation and shows its frequency value.
+:::
+
+
+## Elements, nodes and the mesh
+
+In a FEM software, a structure is described by **elements**. These are small pieces of the body with a simple shape (segment, triangle, quadrilateral, tetrahedron, hexahedron, etc.), and their vertices are called **nodes**. The software approximates the equation by assuming that the function $u$ has a prescribed form in the inside of each element; this form is the **element type**. Because of this, the function on the inside of the element is determined by its values and derivatives at the nodes, which reduces the original equation to the problem of finding $\omega > 0$ and a vector $U$ satisfying $KU = \omega^2 MU$. Here $K$ and $M$ are the **stiffness** and **mass** matrices obtained from $\mathsf C$, $\rho$ and the elements as described in the box above. The vector $U$ contains the prescribed values at the nodes, therefore determining the values of $u$ everywhere in the structure through the element functions.
+
+Some common element types are the following. For example, the modes of the flowerpot above were computed using eight-node hexahedra.
+
+| Element (nodes) | Dimension | Displacement inside the element | Typical use |
+|---|---|---|---|
+| Bar (2) | 1D | linear | axial motion, strings |
+| Beam, Hermite (2, with rotations) | 1D | cubic, with continuous slope | bending of beams and columns |
+| Triangle, linear (3) | 2D | linear (constant strain) | plates and membranes |
+| Triangle, quadratic (6) | 2D | quadratic | curved boundaries |
+| Quadrilateral, bilinear (4) | 2D | bilinear | structured 2D meshes|
+| Tetrahedron, quadratic (10) | 3D | quadratic | complex solids |
+| Hexahedron, linear (8) | 3D | trilinear | structured 3D meshes |
+| Hexahedron, quadratic (20) | 3D | quadratic | accurate solids on structured meshes |
+| Shell (4 or 8) | thick surface | polynomial in the surface coordinates $\times$ linear in the thickness coordinate | thin walls |
+
+ <!-- In practice, modelling proceeds in this order. First one chooses the element type of each section of the structure, according to the geometry and physics (a solid, a beam or a shell). Then the order of the elements, which balances accuracy against cost. Then the mesh size; i.e., in how many elements is each section divided. This step is checked by a **convergence test**, explained in [Meshes and convergence](#meshes-and-convergence). Then the model should be validated: if it is being developed at design level, then frequencies should be compared with those reported by analytical models or other known similar structures; if it is being developed for an already existing structure (e.g. for condition monitoring purposes), then it should be validated against an experimental modal analysis on it, which will be discussed in some later entry. -->
+
+## Examples of finite element models
+
+We proceed to present some examples of finite element models for simple structures. The codes that define the model and compute the modeshapes were generated by Claude Code. They define the model matrices directly, and they solve the eigenvalue problem, using only the Python libraries numpy and scipy. This is not doable for the more complicated structures that appear in actual engineering problems. In such cases, one uses specific software that lets you think in terms of structure elements and materials, not in terms of abstract matrices. In a future entry we will discuss how to do that with NGSolve, an open source FEM library. 
+
+### The string, revisited
+
+For the case of the string that we solved explicitly above, it is instructive to compare the exact solution with the approximate one that results from applying the finite elmement method. The figure below shows this numerical solution, obtained by modelling the string with $N$ piecewise linear elements.
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+linalg = {
+  const chol = Am => {
+    const n = Am.length, Lm = Array.from({length: n}, () => new Array(n).fill(0));
+    for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
+      let s = Am[i][j];
+      for (let k = 0; k < j; k++) s -= Lm[i][k] * Lm[j][k];
+      Lm[i][j] = i === j ? Math.sqrt(s) : s / Lm[j][j];
+    }
+    return Lm;
+  };
+  const solveL = (Lm, b) => {
+    const n = b.length, x = new Array(n);
+    for (let i = 0; i < n; i++) { let s = b[i]; for (let k = 0; k < i; k++) s -= Lm[i][k] * x[k]; x[i] = s / Lm[i][i]; }
+    return x;
+  };
+  const solveLT = (Lm, b) => {
+    const n = b.length, x = new Array(n);
+    for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let k = i + 1; k < n; k++) s -= Lm[k][i] * x[k]; x[i] = s / Lm[i][i]; }
+    return x;
+  };
+  // cyclic Jacobi method for symmetric matrices
+  const jacobi = A0 => {
+    const Am = A0.map(r => r.slice()), n = Am.length;
+    const V = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? 1 : 0));
+    for (let sweep = 0; sweep < 60; sweep++) {
+      let off = 0;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) off += Am[p][q] * Am[p][q];
+      if (off < 1e-24) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+        if (Math.abs(Am[p][q]) < 1e-300) continue;
+        const th = (Am[q][q] - Am[p][p]) / (2 * Am[p][q]);
+        const t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+        const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+        for (let k = 0; k < n; k++) { const akp = Am[k][p], akq = Am[k][q]; Am[k][p] = c * akp - s * akq; Am[k][q] = s * akp + c * akq; }
+        for (let k = 0; k < n; k++) { const apk = Am[p][k], aqk = Am[q][k]; Am[p][k] = c * apk - s * aqk; Am[q][k] = s * apk + c * aqk; }
+        for (let k = 0; k < n; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; }
+      }
+    }
+    return {values: Am.map((r, i) => r[i]), vectors: V};
+  };
+  // K u = lambda M u, with M positive definite; eigenpairs sorted by lambda
+  const geigen = (K, M) => {
+    const n = K.length, Lm = chol(M);
+    const cz = K.map(col => solveL(Lm, col));
+    const C = Array.from({length: n}, () => new Array(n).fill(0));
+    for (let j = 0; j < n; j++) {
+      const cc = solveL(Lm, cz.map(c => c[j]));
+      for (let i = 0; i < n; i++) C[i][j] = cc[i];
+    }
+    const {values, vectors} = jacobi(C);
+    return values.map((lam, j) => ({lam, u: solveLT(Lm, vectors.map(r => r[j]))})).sort((p, q) => p.lam - q.lam);
+  };
+  // zeros of a function on (0, 12], by sign changes and bisection
+  const scanRoots = G => {
+    const out = [], step = 0.002;
+    let q0 = 0.001, g0 = G(q0);
+    for (let q = q0 + step; q <= 12; q += step) {
+      const g = G(q);
+      if (g0 * g < 0) {
+        let lo = q0, hi = q, glo = g0;
+        for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2, gm = G(mid); if (gm * glo < 0) hi = mid; else { lo = mid; glo = gm; } }
+        out.push((lo + hi) / 2);
+      }
+      q0 = q; g0 = g;
+    }
+    return out;
+  };
+  // exact frequencies of the open string with dimensionless stiffnesses a and b
+  const openRoots = (a, b) => scanRoots(q => (q * q - a * b) * Math.sin(2 * Math.PI * q) - q * (a + b) * Math.cos(2 * Math.PI * q));
+  // string of length 2πR with N linear elements and springs a, b (rigid mode removed)
+  const stringFEM = (N, a, b) => {
+    const n = N + 1, h = 2 * Math.PI / N;
+    const K = Array.from({length: n}, () => new Array(n).fill(0)), M = Array.from({length: n}, () => new Array(n).fill(0));
+    for (let e = 0; e < N; e++) {
+      K[e][e] += 1 / h; K[e + 1][e + 1] += 1 / h; K[e][e + 1] -= 1 / h; K[e + 1][e] -= 1 / h;
+      M[e][e] += h / 3; M[e + 1][e + 1] += h / 3; M[e][e + 1] += h / 6; M[e + 1][e] += h / 6;
+    }
+    K[0][0] += a; K[N][N] += b;
+    return geigen(K, M).filter(m => m.lam > 1e-6);
+  };
+  // closed string of length 2πR with N periodic linear elements (all eigenpairs, rigid mode first)
+  const ringFEM = N => {
+    const h = 2 * Math.PI / N;
+    const K = Array.from({length: N}, () => new Array(N).fill(0)), M = Array.from({length: N}, () => new Array(N).fill(0));
+    for (let e = 0; e < N; e++) {
+      const i = e, j = (e + 1) % N;
+      K[i][i] += 1 / h; K[j][j] += 1 / h; K[i][j] -= 1 / h; K[j][i] -= 1 / h;
+      M[i][i] += h / 3; M[j][j] += h / 3; M[i][j] += h / 6; M[j][i] += h / 6;
+    }
+    return geigen(K, M);
+  };
+  // knotted chain: three segments of length 2π/3, tension tau[s], density 1, fixed ends, Ns elements each
+  const chainFEM = (Ns, tau) => {
+    const ell = 2 * Math.PI / 3, h = ell / Ns, n = 3 * Ns + 1;
+    const K = Array.from({length: n}, () => new Array(n).fill(0)), M = Array.from({length: n}, () => new Array(n).fill(0));
+    for (let s = 0; s < 3; s++) for (let e = 0; e < Ns; e++) {
+      const i = s * Ns + e, j = i + 1;
+      K[i][i] += tau[s] / h; K[j][j] += tau[s] / h; K[i][j] -= tau[s] / h; K[j][i] -= tau[s] / h;
+      M[i][i] += h / 3; M[j][j] += h / 3; M[i][j] += h / 6; M[j][i] += h / 6;
+    }
+    const Ki = K.slice(1, n - 1).map(r => r.slice(1, n - 1)), Mi = M.slice(1, n - 1).map(r => r.slice(1, n - 1));
+    return geigen(Ki, Mi).filter(m => m.lam > 1e-6).map(m => ({lam: m.lam, u: [0, ...m.u, 0]}));
+  };
+  // determinant of the linear system for the chain (unknowns A1, A2, B2, A3, B3, with B1 = 0)
+  const chainDet = (q, tau) => {
+    const ell = 2 * Math.PI / 3;
+    const k = tau.map(t => q / Math.sqrt(t));
+    const s1 = Math.sin(k[0] * ell), c1 = Math.cos(k[0] * ell), s2 = Math.sin(k[1] * ell), c2 = Math.cos(k[1] * ell), s3 = Math.sin(k[2] * ell), c3 = Math.cos(k[2] * ell);
+    const D = [
+      [s1, 0, -1, 0, 0],
+      [tau[0] * k[0] * c1, -tau[1] * k[1], 0, 0, 0],
+      [0, s2, c2, 0, -1],
+      [0, tau[1] * k[1] * c2, -tau[1] * k[1] * s2, -tau[2] * k[2], 0],
+      [0, 0, 0, s3, c3]
+    ];
+    const A = D.map(r => r.slice());
+    let det = 1;
+    for (let i = 0; i < 5; i++) {
+      let p = i;
+      for (let r = i + 1; r < 5; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+      if (A[p][i] === 0) return 0;
+      if (p !== i) { [A[p], A[i]] = [A[i], A[p]]; det = -det; }
+      det *= A[i][i];
+      for (let r = i + 1; r < 5; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < 5; c++) A[r][c] -= f * A[i][c]; }
+    }
+    return det;
+  };
+  const chainRoots = tau => scanRoots(q => chainDet(q, tau));
+  // exact mode of the chain for frequency q, as a function of the position y in [0, 2π]
+  const chainShape = (q, tau) => {
+    const ell = 2 * Math.PI / 3, k = tau.map(t => q / Math.sqrt(t));
+    const B2 = Math.sin(k[0] * ell);
+    const A2 = tau[0] * k[0] * Math.cos(k[0] * ell) / (tau[1] * k[1]);
+    const B3 = A2 * Math.sin(k[1] * ell) + B2 * Math.cos(k[1] * ell);
+    const A3 = tau[1] * (A2 * k[1] * Math.cos(k[1] * ell) - B2 * k[1] * Math.sin(k[1] * ell)) / (tau[2] * k[2]);
+    const co = [[1, 0], [A2, B2], [A3, B3]];
+    return y => {
+      const s = Math.min(Math.floor(y / ell), 2), x = y - s * ell;
+      const [A, B] = co[s];
+      return A * Math.sin(k[s] * x) + B * Math.cos(k[s] * x);
+    };
+  };
+  return {stringFEM, ringFEM, openRoots, chainFEM, chainRoots, chainShape, geigen};
+}
+```
+
+::: {#fig-fem-strings}
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+{
+  const A_INF = 1e6;
+  const deep = "#1F6F5A", teal = "#4DB79A", mint = "#E2F4EE", line = "#C8C8C8", grey = "#5A5A5A";
+  const {stringFEM, ringFEM, openRoots} = linalg;
+  const W = 340, H = 250;
+  // stiffness kR/τ: slider 0 = free, 100 = fixed; in between, logarithmic from 0.05 (position 1) to 20 (position 99)
+  const kap = v => v <= 0 ? 0 : v >= 100 ? A_INF : 0.05 * Math.pow(400, (v - 1) / 98);
+  const kapText = v => v <= 0 ? "free" : v >= 100 ? "fixed" : `kR/τ = ${+kap(v).toPrecision(2)}`;
+  const slider = (label, min, max, value, text) => {
+    const input = html`<input type="range" min="${min}" max="${max}" step="1" value="${value}" style="width: 100px; max-width: 40%; min-width: 60px; accent-color: #4DB79A; vertical-align: middle;">`;
+    const shown = html`<span style="display: inline-block; min-width: 6em; font-variant-numeric: tabular-nums;"></span>`;
+    const form = html`<form style="display: flex; align-items: center; gap: 0.5em; margin: 0.2em 0;"><label style="min-width: 6.5em;">${label}</label>${input}${shown}</form>`;
+    const update = () => { form.value = +input.value; shown.textContent = text(form.value); };
+    update();
+    input.addEventListener("input", update);
+    return form;
+  };
+  const sC = slider("Vibration mode", 0, 10, 5, v => `${v}`);
+  const sO = slider("Vibration mode", 1, 10, 5, v => `${v}`);
+  const sL = slider("Left end", 0, 100, 100, kapText);
+  const sR = slider("Right end", 0, 100, 100, kapText);
+  const sN = slider("Elements", 4, 30, 16, v => `${v}`);
+  const tg = Inputs.toggle({label: "Animate", value: !window.matchMedia("(prefers-reduced-motion: reduce)").matches});
+  const svgL = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", "100%")
+    .style("max-width", W + "px").style("font-family", "Inter, sans-serif");
+  const svgR = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", "100%")
+    .style("max-width", W + "px").style("font-family", "Inter, sans-serif");
+  const th = d3.range(0, 2 * Math.PI + 1e-9, Math.PI / 180);
+  const xs = d3.range(0, 1 + 1e-9, 1 / 300);
+  const t0 = performance.now();
+  let ticks = [], frame;
+  const drawClosed = () => {
+    svgL.selectAll("*").remove();
+    const n = sC.value, N = sN.value, cx = 170, cy = 135, R = 92, A = 26;
+    const pt = (t, r) => [cx + r * Math.sin(t), cy - r * Math.cos(t)];
+    const modes = ringFEM(N);
+    // n waves: sorted index 2n-1 (the index 0 is the rigid mode, the waves come in pairs)
+    const mode = n === 0 ? null : (modes[2 * n - 1] || null);
+    const uN = mode ? mode.u : null;
+    const peak = uN ? (Math.max(...uN.map(Math.abs)) || 1) : 1;
+    const femU = t => {
+      const p = (t / (2 * Math.PI)) * N, i = Math.floor(p) % N, j = (i + 1) % N, f = p - Math.floor(p);
+      return (uN[i] * (1 - f) + uN[j] * f) / peak;
+    };
+    const qF = mode ? Math.sqrt(Math.max(mode.lam, 0)) : NaN;
+    svgL.append("circle").attr("cx", cx).attr("cy", cy).attr("r", R).attr("fill", "none").attr("stroke", line).attr("stroke-width", 1.2);
+    if (n > 0) svgL.append("path").attr("d", d3.line()(th.map(t => pt(t, R + A * Math.cos(n * t))))).attr("fill", "none")
+      .attr("stroke", grey).attr("stroke-dasharray", "4 3");
+    for (let i = 0; i < N; i++) {
+      const [x, y] = pt(2 * Math.PI * i / N, R);
+      svgL.append("circle").attr("cx", x).attr("cy", y).attr("r", 2.4).attr("fill", "white").attr("stroke", teal).attr("stroke-width", 1.2);
+    }
+    const wave = svgL.append("path").attr("fill", "none").attr("stroke", deep).attr("stroke-width", 3);
+    svgL.append("text").attr("x", W / 2).attr("y", 18).attr("text-anchor", "middle").attr("fill", deep)
+      .attr("font-size", 13).attr("font-weight", 600)
+      .text(n === 0 ? "ω = 0" : mode ? `FEM ω = ${qF.toFixed(2)}, exact ω = ${n}` : "not resolved: more elements");
+    ticks.push(t => {
+      const k = tg.value && mode ? Math.cos(2 * Math.PI * 0.15 * qF * t) : 1;
+      wave.attr("d", d3.line()(th.map(t2 => pt(t2, R + (mode ? A * k * femU(t2) : 0)))));
+    });
+  };
+  const drawOpen = () => {
+    svgR.selectAll("*").remove();
+    const a = kap(sL.value), b = kap(sR.value), m = sO.value, N = sN.value;
+    const x1 = 40, L = 260, y0 = 120, Amp = 44;
+    const X = s => x1 + s * L;
+    const modes = stringFEM(N, a, b);
+    const mode = modes[m - 1] || null;
+    const uN = mode ? mode.u : null;
+    const peak = uN ? (Math.max(...uN.map(Math.abs)) || 1) : 1;
+    const femU = s => {
+      const p = s * N, i = Math.min(Math.floor(p), N - 1), f = p - i;
+      return (uN[i] * (1 - f) + uN[i + 1] * f) / peak;
+    };
+    const qE = openRoots(a, b)[m - 1];
+    const raw = s => qE * Math.cos(2 * Math.PI * qE * s) + a * Math.sin(2 * Math.PI * qE * s);
+    const peakE = Math.max(...xs.map(s => Math.abs(raw(s)))) || 1;
+    const shapeE = s => raw(s) / peakE;
+    for (const [s, v] of [[0, sL.value], [1, sR.value]]) {
+      const x = X(s), dir = s === 0 ? -1 : 1;
+      if (v >= 100) svgR.append("rect").attr("x", x - 3).attr("y", y0 - 30).attr("width", 6).attr("height", 60).attr("fill", grey);
+      else if (v > 0) {
+        const pts = d3.range(0, 9).map(i => [x + dir * 22 * (1 - i / 8), y0 + (i === 0 || i === 8 ? 0 : (i % 2 ? -6 : 6))]);
+        svgR.append("path").attr("d", d3.line()(pts)).attr("fill", "none").attr("stroke", grey).attr("stroke-width", 1.4);
+      }
+    }
+    svgR.append("line").attr("x1", X(0)).attr("x2", X(1)).attr("y1", y0).attr("y2", y0).attr("stroke", line).attr("stroke-width", 1.2);
+    svgR.append("path").attr("d", d3.line().x(s => X(s)).y(s => y0 + Amp * shapeE(s))(xs)).attr("fill", "none")
+      .attr("stroke", grey).attr("stroke-dasharray", "4 3");
+    for (let i = 0; i <= N; i++) svgR.append("circle").attr("cx", X(i / N)).attr("cy", y0).attr("r", 2.4)
+      .attr("fill", "white").attr("stroke", teal).attr("stroke-width", 1.2);
+    const wave = svgR.append("path").attr("fill", "none").attr("stroke", deep).attr("stroke-width", 3);
+    const qF = mode ? Math.sqrt(Math.max(mode.lam, 0)) : NaN;
+    svgR.append("text").attr("x", W / 2).attr("y", 18).attr("text-anchor", "middle").attr("fill", deep)
+      .attr("font-size", 13).attr("font-weight", 600)
+      .text(mode ? `FEM ω = ${qF.toFixed(2)}, exact ω = ${qE.toFixed(2)}` : "not resolved: more elements");
+    ticks.push(t => {
+      const k = tg.value && mode ? Math.cos(2 * Math.PI * 0.15 * qF * t) : 1;
+      wave.attr("d", d3.line().x(s => X(s)).y(s => y0 - Amp * k * (mode ? femU(s) : 0))(xs));
+    });
+  };
+  const redraw = () => { ticks = []; drawClosed(); drawOpen(); };
+  for (const s of [sC, sO, sL, sR, sN]) s.addEventListener("input", redraw);
+  const loop = () => { const t = (performance.now() - t0) / 1000; for (const f of ticks) f(t); frame = requestAnimationFrame(loop); };
+  redraw();
+  loop();
+  invalidation.then(() => cancelAnimationFrame(frame));
+  return html`<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px 24px; align-items: start;">
+    <div style="min-width: 0;">${svgL.node()}</div>
+    <div style="min-width: 0;">${svgR.node()}</div>
+    <div style="min-width: 0;">${sC}</div>
+    <div style="min-width: 0;">${sO}${sL}${sR}</div>
+    <div style="grid-column: 1 / -1;">${sN}${tg}</div>
+  </div>`;
+}
+```
+
+The string of the first section, with the same two cases solved by finite elements. The solid curve is the computed mode and the dashed curve the exact one. As the number of elements grows the two curves and the frequencies come together. Where there are too few elements for a mode to be represented, the figure says so.
+:::
+
+The box below contains the explicit computation of the model matrices.
+
+:::: {.callout-note collapse="true" title="Explicit computation of K, M"}
+The weak form of the one-dimensional wave equation is the following.
+$$
+\int_0^{2\pi R}\tau\,\varphi'\psi'\,dx+k\,\big(\varphi\psi\big)\Big|_{\text{ends}}=\omega^2\int_0^{2\pi R}\mu\,\varphi\psi\,dx ,
+$$
+where $\mu$ is the mass per unit length and the sum at the ends is over the hooks.
+
+In the dimensionless variable $s=x/R$ the string is the interval $[0,2\pi]$. Cut it into $N$ elements of length $h=2\pi/N$, with nodes $s_j=jh$. On the element $[s_e,s_{e+1}]$ only two hat functions are non-zero: $N_e=(s_{e+1}-s)/h$ and $N_{e+1}=(s-s_e)/h$. Their derivatives are $\mp1/h$, so the element contributes
+$$
+K_e=\int_{s_e}^{s_{e+1}}\binom{N_e'}{N_{e+1}'}\begin{pmatrix}N_e'&N_{e+1}'\end{pmatrix}ds=\frac1h\begin{pmatrix}1&-1\\-1&1\end{pmatrix},\qquad M_e=\int_{s_e}^{s_{e+1}}\binom{N_e}{N_{e+1}}\begin{pmatrix}N_e&N_{e+1}\end{pmatrix}ds=\frac h6\begin{pmatrix}2&1\\1&2\end{pmatrix}.
+$$
+An interior node belongs to two elements, so its diagonal entries are $2/h$ in $K$ and $2h/3$ in $M$; an end node belongs to one element. The spring terms of the weak form, $a\,\varphi(0)\psi(0)+b\,\varphi(2\pi)\psi(2\pi)$, add $a$ to the first diagonal entry of $K$ and $b$ to the last one. For the **open string** with $N$ elements, the matrices are therefore
+$$
+K=\frac1h\begin{pmatrix}1+ah&-1&&\\-1&2&-1&\\&\ddots&\ddots&\ddots\\&&-1&1+bh\end{pmatrix},\qquad M=\frac h6\begin{pmatrix}2&1&&\\1&4&1&\\&\ddots&\ddots&\ddots\\&&1&2\end{pmatrix},
+$$
+with empty entries equal to zero. For $N=3$, where $h=2\pi/3$ and $1/h=3/(2\pi)$,
+$$
+K=\frac{3}{2\pi}\begin{pmatrix}1&-1&0&0\\-1&2&-1&0\\0&-1&2&-1\\0&0&-1&1\end{pmatrix}+\begin{pmatrix}a&0&0&0\\0&0&0&0\\0&0&0&0\\0&0&0&b\end{pmatrix},\qquad M=\frac{\pi}{9}\begin{pmatrix}2&1&0&0\\1&4&1&0\\0&1&4&1\\0&0&1&2\end{pmatrix}.
+$$
+The eigenproblem is $KU=\lambda MU$ with $\lambda=q^2$, and the figure's frequencies are $\sqrt\lambda$.
+
+For the **closed string** the last node is identified with the first, so the $N$ nodes form a ring, and there are no springs:
+$$
+K=\frac1h\begin{pmatrix}2&-1&&-1\\-1&2&-1&\\&\ddots&\ddots&\ddots\\-1&&-1&2\end{pmatrix},\qquad M=\frac h6\begin{pmatrix}4&1&&1\\1&4&1&\\&\ddots&\ddots&\ddots\\1&&1&4\end{pmatrix}.
+$$
+Both are circulant, so they are diagonalized by the vectors $U_j=\cos(n s_j)$ and $U_j=\sin(n s_j)$. Each gives
+$$
+\lambda=\frac{6}{h^2}\,\frac{1-\cos\theta}{2+\cos\theta},\qquad \theta=nh=\frac{2\pi n}{N}.
+$$
+As $h\to0$ it tends to $n^2$, the closed-form frequencies, and each value of $n\ge1$ appears twice, once for the cosine and once for the sine.
+::::
+
+### 3 strings knotted together
+The same procedure applies to a chain of strings joined at knots, each with its own tension. Let each string have the same mass per unit length $\mu$, and let the tension $\tau(x)$ be piecewise constant, one value per string. The equation of each string is $\mu\,\partial_t^2u=\partial_x\big(\tau(x)\,\partial_x u\big)$, which is the general one above in one dimension. At a knot the displacement is continuous, and the forces must balance, since a knot has no mass: $\sum\tau_i\,\partial_x u_i=0$. The wave speed on each string is $c_i=\sqrt{\tau_i/\mu}$, so changing the tension changes the frequencies of that string. The figure below has three strings of equal length, $2\pi R/3$ each, fixed at both extremes. Each tension can be changed, and the frequencies follow.
+
+::: {#fig-fem-chain}
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+{
+  const deep = "#1F6F5A", teal = "#4DB79A", mint = "#E2F4EE", line = "#C8C8C8", grey = "#5A5A5A";
+  const {chainFEM, chainRoots, chainShape} = linalg;
+  const W = 560, H = 230, x1 = 30, L = 500, y0 = 110, Amp = 40;
+  const X = y => x1 + (y / (2 * Math.PI)) * L;
+  const tauOf = v => 10 ** ((v - 50) / 25);
+  const slider = (label, min, max, value, text) => {
+    const input = html`<input type="range" min="${min}" max="${max}" step="1" value="${value}" style="width: 100px; max-width: 40%; min-width: 60px; accent-color: #4DB79A; vertical-align: middle;">`;
+    const shown = html`<span style="display: inline-block; min-width: 6em; font-variant-numeric: tabular-nums;"></span>`;
+    const form = html`<form style="display: flex; align-items: center; gap: 0.5em; margin: 0.2em 0;"><label style="min-width: 6.5em;">${label}</label>${input}${shown}</form>`;
+    const update = () => { form.value = +input.value; shown.textContent = text(form.value); };
+    update();
+    input.addEventListener("input", update);
+    return form;
+  };
+  const sT = [1, 2, 3].map(i => slider(`Tension ${i}`, 0, 100, 50, v => `τ = ${tauOf(v).toFixed(2)}`));
+  const sK = slider("Vibration mode", 1, 10, 3, v => `${v}`);
+  const sNs = slider("Elements per string", 2, 12, 5, v => `${v}`);
+  const tg = Inputs.toggle({label: "Animate", value: !window.matchMedia("(prefers-reduced-motion: reduce)").matches});
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", "100%")
+    .style("max-width", W + "px").style("font-family", "Inter, sans-serif");
+  const ys = d3.range(0, 2 * Math.PI + 1e-9, 2 * Math.PI / 600);
+  const t0 = performance.now();
+  let tick = () => {};
+  const draw = () => {
+    svg.selectAll("*").remove();
+    const tau = sT.map(s => tauOf(s.value));
+    const Ns = sNs.value;
+    const modes = chainFEM(Ns, tau);
+    const mode = modes[sK.value - 1] || null;
+    const roots = chainRoots(tau);
+    const qE = roots[sK.value - 1];
+    const shapeE = chainShape(qE, tau);
+    const peakE = Math.max(...ys.map(y => Math.abs(shapeE(y)))) || 1;
+    const uN = mode ? mode.u : null;
+    const peakF = uN ? (Math.max(...uN.map(Math.abs)) || 1) : 1;
+    const h = (2 * Math.PI / 3) / Ns;
+    const femU = y => {
+      const p = y / h, i = Math.min(Math.floor(p), 3 * Ns - 1), f = p - i;
+      return (uN[i] * (1 - f) + uN[i + 1] * f) / peakF;
+    };
+    const qF = mode ? Math.sqrt(Math.max(mode.lam, 0)) : NaN;
+    svg.append("line").attr("x1", X(0)).attr("x2", X(2 * Math.PI)).attr("y1", y0).attr("y2", y0).attr("stroke", line).attr("stroke-width", 1.2);
+    for (const y of [0, 2 * Math.PI]) svg.append("rect").attr("x", X(y) - 3).attr("y", y0 - 30).attr("width", 6).attr("height", 60).attr("fill", grey);
+    for (const y of [2 * Math.PI / 3, 4 * Math.PI / 3]) svg.append("circle").attr("cx", X(y)).attr("cy", y0).attr("r", 4).attr("fill", grey);
+    svg.append("path").attr("d", d3.line().x(y => X(y)).y(y => y0 + Amp * shapeE(y) / peakE)(ys)).attr("fill", "none")
+      .attr("stroke", grey).attr("stroke-dasharray", "4 3");
+    for (let i = 0; i <= 3 * Ns; i++) svg.append("circle").attr("cx", X(i * h)).attr("cy", y0).attr("r", 2.2)
+      .attr("fill", "white").attr("stroke", teal).attr("stroke-width", 1.1);
+    const wave = svg.append("path").attr("fill", "none").attr("stroke", deep).attr("stroke-width", 3);
+    svg.append("text").attr("x", W / 2).attr("y", 18).attr("text-anchor", "middle").attr("fill", deep)
+      .attr("font-size", 14).attr("font-weight", 600)
+      .text(mode ? `FEM ω = ${qF.toFixed(2)}, exact ω = ${qE.toFixed(2)}` : "not resolved: more elements");
+    tick = t => {
+      const k = tg.value && mode ? Math.cos(2 * Math.PI * 0.15 * qF * t) : 1;
+      wave.attr("d", d3.line().x(y => X(y)).y(y => y0 - Amp * k * (mode ? femU(y) : 0))(ys));
+    };
+  };
+  for (const s of [...sT, sK, sNs]) s.addEventListener("input", draw);
+  let frame;
+  const loop = () => { tick((performance.now() - t0) / 1000); frame = requestAnimationFrame(loop); };
+  draw();
+  loop();
+  invalidation.then(() => cancelAnimationFrame(frame));
+  return html`<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 4px 24px; align-items: start;">
+    <div style="grid-column: 1 / -1;">${svg.node()}</div>
+    <div>${sT[0]}</div>
+    <div>${sT[1]}</div>
+    <div>${sT[2]}</div>
+    <div>${sK}</div>
+    <div>${sNs}</div>
+    <div>${tg}</div>
+  </div>`;
+}
+```
+
+A system of three strings with different tensions, modelled with the finite element method, and compared with the exact solution.
+:::
+
+
+:::: {.callout-note collapse="true" title="Explicit computation of K, M"}
+
+Each string $\sigma=1,2,3$ occupies an interval of length $\ell=2\pi/3$, cut into $N_\sigma$ elements of length $h=\ell/N_\sigma$. With mass $1$ per unit length, its element matrices are those of the string above with the tension in place of the stiffness:
+$$
+K_e=\frac{\tau_\sigma}{h}\begin{pmatrix}1&-1\\-1&1\end{pmatrix},\qquad M_e=\frac h6\begin{pmatrix}2&1\\1&2\end{pmatrix}.
+$$
+Each knot gets its own displacement unknown, shared by the two strings. For one element per string ($h=2\pi/3$), the full matrices have one row per node: the left end, the two knots and the right end, in that order.
+$$
+K_{\text{full}}=\begin{pmatrix}\dfrac{\tau_1}{h}&-\dfrac{\tau_1}{h}&0&0\\[2mm]-\dfrac{\tau_1}{h}&\dfrac{\tau_1+\tau_2}{h}&-\dfrac{\tau_2}{h}&0\\[2mm]0&-\dfrac{\tau_2}{h}&\dfrac{\tau_2+\tau_3}{h}&-\dfrac{\tau_3}{h}\\[2mm]0&0&-\dfrac{\tau_3}{h}&\dfrac{\tau_3}{h}\end{pmatrix},\qquad M_{\text{full}}=\frac{\pi}{9}\begin{pmatrix}2&1&0&0\\1&4&1&0\\0&1&4&1\\0&0&1&2\end{pmatrix}.
+$$
+Each string adds its own $2\times2$ block to the rows and columns of its two nodes: the first string touches the left end and the first knot, the second touches the two knots, and the third touches the second knot and the right end. The ends are fixed, so their rows and columns are dropped, which leaves the reduced $2\times2$ matrices of the figure,
+$$
+K=\frac{3}{2\pi}\begin{pmatrix}\tau_1+\tau_2&-\tau_2\\-\tau_2&\tau_2+\tau_3\end{pmatrix},\qquad M=\frac{\pi}{9}\begin{pmatrix}4&1\\1&4\end{pmatrix}.
+$$
+The same pattern holds for any number of elements per string: the matrices are the strings' matrices, with a knot counted once. The tensions enter only $K$, because the mass per unit length is the same on every string. Changing a tension therefore changes the frequencies through $K$ alone.
+
+::::
+
+
+### A star-shaped plate
+
+For a first 3D example, consider a plate with the shape of a five-pointed star. It is 20 cm across and 2 cm thick, made of aluminium and clamped at its centre, as if bolted to a post. Its thickness is a tenth of its span, which is thin, so we use **shell** elements. These include the stretching of the surface, its bending, and the shear across the thickness, but the thickness itself is not meshed. We take a mesh made of five kites, one for each point of the star. Each is divided into a grid of quadrilateral shell elements with four nodes. The mesh density sets the number of elements, and you can change it below together with the mode.
+
+```{python}
+#| echo: false
+#| label: star-data
+import json
+from wavelib import shell
+with open("wave-modelling/star-modes.json", "w") as f:
+    json.dump({"meshes": shell.all_models()}, f)
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show, ojs_listing
+from wavelib import shell
+show(shell.model, shell.all_models)
+print(ojs_listing("wave-modelling/1-modes.qmd", "fig-star"))
+```
+
+```{=html}
+</details>
+```
+
+::: {#fig-star}
+```{ojs}
+//| echo: false
+{
+  const meshes = (await FileAttachment("star-modes.json").json()).meshes;
+  const deep = "#1F6F5A", teal = "#4DB79A", mint = "#E2F4EE", warm = "#D9793D";
+  const colour = d3.interpolateRgbBasis([mint, teal, warm]);
+  const W = 340, H = 300, S = 1300, cx = W / 2, cy = 165, thick = 0.02, amp = 0.012;
+  const slider = (label, min, max, value, text) => {
+    const input = html`<input type="range" min="${min}" max="${max}" step="1" value="${value}" style="width: 100px; max-width: 40%; min-width: 60px; accent-color: #4DB79A; vertical-align: middle;">`;
+    const shown = html`<span style="display: inline-block; min-width: 7em; font-variant-numeric: tabular-nums;"></span>`;
+    const form = html`<form style="display: flex; align-items: center; gap: 0.5em; margin: 0.2em 0;"><label style="min-width: 6.5em;">${label}</label>${input}${shown}</form>`;
+    const update = () => { form.value = +input.value; shown.textContent = text(form.value); };
+    update();
+    input.addEventListener("input", update);
+    return form;
+  };
+  const sD = slider("Mesh", 1, meshes.length, 2, v => `${meshes[v - 1].elements} elements`);
+  const sM = slider("Vibration mode", 1, 6, 1, v => `${v}`);
+  const tg = Inputs.toggle({label: "Animate", value: !window.matchMedia("(prefers-reduced-motion: reduce)").matches});
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", "100%")
+    .style("max-width", W + "px").style("font-family", "Inter, sans-serif")
+    .style("cursor", "grab").style("touch-action", "none");
+  let yaw = 0.7, pitch = 0.45, polys = [], label = null, frame;
+  // colour of each face: the mean displacement magnitude over its corners, for one mesh and one mode
+  const heatCache = {};
+  const heat = (d, m) => {
+    const key = `${d}-${m}`;
+    if (!heatCache[key]) {
+      const N = meshes[d].nodes.length;
+      const mg = meshes[d].modes[m].map(p => Math.hypot(p[0], p[1], p[2]));
+      heatCache[key] = meshes[d].faces.map(f => f.reduce((s, v) => s + mg[v % N], 0) / f.length);
+    }
+    return heatCache[key];
+  };
+  const build = () => {
+    svg.selectAll("*").remove();
+    const F = meshes[sD.value - 1].faces;
+    polys = F.map(() => svg.append("polygon").attr("stroke-width", 0.3));
+    label = svg.append("text").attr("x", W / 2).attr("y", 18).attr("text-anchor", "middle")
+      .attr("fill", deep).attr("font-size", 14).attr("font-weight", 600);
+    svg.append("text").attr("x", W / 2).attr("y", H - 8).attr("text-anchor", "middle")
+      .attr("fill", "#5A5A5A").attr("font-size", 11).text("drag to rotate");
+  };
+  const draw = time => {
+    const d = sD.value - 1, m = sM.value - 1, M = meshes[d], U = M.modes[m], F = M.faces, P = M.nodes, N = P.length;
+    // animation slowed down 10000 times
+    const a = tg.value ? Math.cos(2 * Math.PI * M.freq[m] * time / 10000) : 1;
+    const cw = Math.cos(yaw), sw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    // vertices: the top surface (first N) and the bottom surface (next N), displaced with the midsurface
+    const rx = new Float64Array(2 * N), ry = new Float64Array(2 * N), rz = new Float64Array(2 * N);
+    const sx = new Float64Array(2 * N), sy = new Float64Array(2 * N);
+    for (let i = 0; i < N; i++) {
+      const x = P[i][0] + amp * a * U[i][0], y = P[i][1] + amp * a * U[i][1], zm = amp * a * U[i][2];
+      for (const [k, dz] of [[i, thick / 2], [i + N, -thick / 2]]) {
+        const z = zm + dz;
+        const x1 = x * cw - y * sw, y1 = x * sw + y * cw;
+        rx[k] = x1; ry[k] = y1 * cp - z * sp; rz[k] = y1 * sp + z * cp;
+        sx[k] = cx + S * x1; sy[k] = cy - S * rz[k];
+      }
+    }
+    const hq = heat(d, m);
+    // painter's order: farthest first (larger ry is farther from the viewer)
+    const depth = F.map(f => f.reduce((s, v) => s + ry[v], 0) / f.length);
+    const order = F.map((_, k) => k).sort((p, q) => depth[q] - depth[p]);
+    for (const k of order) {
+      const f = F[k];
+      const ax = rx[f[1]] - rx[f[0]], ay = ry[f[1]] - ry[f[0]], az = rz[f[1]] - rz[f[0]];
+      const bx = rx[f[2]] - rx[f[0]], by = ry[f[2]] - ry[f[0]], bz = rz[f[2]] - rz[f[0]];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      const shade = 0.45 + 0.55 * Math.abs(nx * 0.3 - ny * 0.8 + nz * 0.5) / (nl * 0.99);
+      const c = d3.rgb(colour(hq[k]));
+      const fill = d3.rgb(c.r * shade, c.g * shade, c.b * shade).toString();
+      polys[k].attr("points", f.map(v => `${sx[v]},${sy[v]}`).join(" ")).attr("fill", fill).attr("stroke", fill);
+      svg.node().insertBefore(polys[k].node(), label.node());
+    }
+    label.text(`ω = ${Math.round(M.freq[m])} Hz`);
+  };
+  let dragging = false, x0 = 0, y0 = 0;
+  svg.on("pointerdown", e => { dragging = true; x0 = e.clientX; y0 = e.clientY; svg.node().setPointerCapture(e.pointerId); });
+  svg.on("pointermove", e => {
+    if (!dragging) return;
+    yaw += (e.clientX - x0) * 0.01;
+    pitch = Math.max(-0.3, Math.min(1.4, pitch + (e.clientY - y0) * 0.01));
+    x0 = e.clientX; y0 = e.clientY;
+    if (!tg.value) draw(0);
+  });
+  svg.on("pointerup pointercancel", () => { dragging = false; });
+  sD.addEventListener("input", () => { build(); draw(0); });
+  sM.addEventListener("input", () => draw(0));
+  tg.addEventListener("input", () => draw(0));
+  const t0 = performance.now();
+  const loop = () => {
+    if (tg.value) draw((performance.now() - t0) / 1000);
+    frame = requestAnimationFrame(loop);
+  };
+  build();
+  draw(0);
+  loop();
+  invalidation.then(() => cancelAnimationFrame(frame));
+  return html`<div style="display: grid; grid-template-columns: 1fr; gap: 6px; align-items: start; width: 360px; margin: 0 auto;">
+    <div style="min-width: 0;">${svg.node()}</div>
+    <div>${sD}</div>
+    <div>${sM}</div>
+    <div>${tg}</div>
+  </div>`;
+}
+```
+
+A five-pointed star plate clamped at its centre. Colour shows the size of the displacement, from mint (small) to orange (large). The star has five-fold symmetry, so most of its modes come in close pairs. The displacement is exaggerated, and the animation is slowed down 10000 times.
+:::
+
+:::: {.callout-note collapse="true" title="Explicit computation of K, M"}
+
+The midsurface has displacements $u$, $v$, $w$ in the directions $x$, $y$, $z$, and the normal to it rotates by $\psi_x$ and $\psi_y$. Through the thickness $z$ the in-plane displacement is $u+z\psi_x$, $v+z\psi_y$, and the strains are
+$$
+\varepsilon_{xx}=u_{,x}+z\,\psi_{x,x},\quad \varepsilon_{yy}=v_{,y}+z\,\psi_{y,y},\quad \gamma_{xy}=u_{,y}+v_{,x}+z\,(\psi_{x,y}+\psi_{y,x}),\quad \gamma_{xz}=w_{,x}+\psi_x,\quad \gamma_{yz}=w_{,y}+\psi_y .
+$$
+The first three are the **membrane** strains (the stretching of the midsurface) plus the **bending** strains (proportional to $z$), and the last two are the **transverse shear**. With Young's modulus $E$, Poisson's ratio $\nu$, thickness $t$ and shear modulus $G$, the membrane, bending and shear stiffnesses are
+$$
+\mathsf D_m=\frac{Et}{1-\nu^2}\begin{pmatrix}1&\nu&0\\\nu&1&0\\0&0&\frac{1-\nu}{2}\end{pmatrix},\qquad \mathsf D_b=\frac{t^2}{12}\,\mathsf D_m,\qquad \mathsf D_s=\frac56\,G\,t\,\mathsf I_2 ,
+$$
+where the factor $\frac56$ is the usual shear correction of the Reissner–Mindlin theory. The membrane and bending parts are integrated with $2\times2$ Gauss points on the element, as $\int \mathbf B_m^{\mathsf T}\mathsf D_m\mathbf B_m$ and $\int \mathbf B_b^{\mathsf T}\mathsf D_b\mathbf B_b$, where $\mathbf B_m$ and $\mathbf B_b$ are the derivatives of the bilinear shape functions arranged as in the strains above. The shear is the delicate part. If its strain were evaluated directly at the Gauss points, a thin element would become much too stiff in bending (shear locking). The fix is to interpolate the covariant shear strains from their values at the midpoints of the edges, and then to transform back to the physical directions. This is the MITC4 assumed-strain method. The consistent mass uses $\rho t$ for the translations and $\rho t^3/12$ for the rotations. The element matrices, of size $20\times20$ with five unknowns per node, are added to the global $K$ and $M$ exactly as before. The nodes near the centre are clamped, and the eigenproblem $KU=\omega^2MU$ gives the frequencies and the modes.
+::::
+
+## Mesh convergence
+
+As it is clear from the examples above, the result of a modal analysis with FEM depends on the mesh: the more elements, the more accurate the result is. To make sure that the number of elements has been chosen large enough to accurately represent the real modes, engineers perform a **convergence test**. This consists on computing quantities of interest (e.g. the frequencies) for succesively finer meshes, looking for the point at which the answer becomes stable. A stable answer is not necessarily a correct one but, if all relevant details of the structure are modelled, we usually consider stability a good sign to trust the model. 
+
+The figure shows the convergence test for the flowerpot of the previous sections. The meshes have 204, 1,632, 5,508, 13,056 and 25,500 elements, with the walls kept at the same thickness. Here we could conclude, for example, that the mesh with 1,632 elements is already fine enough.
+
+```{python}
+#| echo: false
+#| label: fig-pot-convergence
+#| fig-cap: "Mesh convergence of the flowerpot. Left: its first four frequencies against the number of elements. Right: the change of each frequency with respect to the finest mesh, which is the reference. The change falls steadily as elements are added, so the frequencies are stable."
+import matplotlib.pyplot as plt
+from wavelib import figs
+fig = figs.pot_convergence()
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs, pot
+show(figs.pot_convergence, pot.convergence)
+```
+
+```{=html}
+</details>
+```
+
+
+## Back to the wind turbine tower
+
+We can now answer the question of the beginning, with a model of the tower. The tower is a steel tube 80 m high, tapering from 4.2 m in outer diameter at its base to 2.8 m at the top, with 3 cm walls. A nacelle and rotor of 100 t sit on top, and the soil is replaced by springs at the foundation. The model has three kinds of element, each chosen for one part of the structure: **beam elements** for the tower, **lumped-mass elements** (points with mass and rotational inertia but no stiffness of their own) for the nacelle and rotor, and **spring elements** for the foundation. The soil is replaced by a lateral spring and a rocking spring at the base, with stiffness set here to $10^9$ N/m.
+
+The figure shows the first six modes of the tower. It is drawn three times wider than it is, so that the twist of the modes can be seen. The first two modes are the same **bending** in the two horizontal directions, sharing frequency due to symmetry. The fifth mode is a **torsion**, a twist about the vertical axis with no sideways motion of the centre line. The lowest frequencies depend on what holds the tower at its base, which is why the soil must be part of the model.
+
+```{python}
+#| echo: false
+#| label: tower-data
+import json
+from wavelib import tower
+with open("wave-modelling/tower-modes.json", "w") as f:
+    json.dump({"models": tower.all_models()}, f)
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show, ojs_listing
+from wavelib import tower
+show(tower.model, tower.all_models, tower.soil_table)
+print(ojs_listing("wave-modelling/1-modes.qmd", "fig-tower"))
+```
+
+```{=html}
+</details>
+```
+
+::: {#fig-tower}
+```{ojs}
+//| echo: false
+{
+  const models = (await FileAttachment("tower-modes.json").json()).models;
+  const mod = models[0];
+  const deep = "#1F6F5A", teal = "#4DB79A", mint = "#E2F4EE", warm = "#D9793D", grey = "#5A5A5A";
+  const colour = d3.interpolateRgbBasis([mint, teal, warm]);
+  const W = 340, H = 320, S = 3.0, cx = W / 2, cy = 160, zc = 40, amp = 10, rimAmp = 0.5, RING = 12;
+  const slider = (label, min, max, value, text) => {
+    const input = html`<input type="range" min="${min}" max="${max}" step="1" value="${value}" style="width: 100px; max-width: 40%; min-width: 60px; accent-color: #4DB79A; vertical-align: middle;">`;
+    const shown = html`<span style="display: inline-block; min-width: 6em; font-variant-numeric: tabular-nums;"></span>`;
+    const form = html`<form style="display: flex; align-items: center; gap: 0.5em; margin: 0.2em 0;"><label style="min-width: 6.5em;">${label}</label>${input}${shown}</form>`;
+    const update = () => { form.value = +input.value; shown.textContent = text(form.value); };
+    update();
+    input.addEventListener("input", update);
+    return form;
+  };
+  const sM = slider("Vibration mode", 1, 6, 1, v => `${v}`);
+  const tg = Inputs.toggle({label: "Animate", value: !window.matchMedia("(prefers-reduced-motion: reduce)").matches});
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", "100%")
+    .style("max-width", W + "px").style("font-family", "Inter, sans-serif")
+    .style("cursor", "grab").style("touch-action", "none");
+  let yaw = 0.6, pitch = 0.2, polys = [], label = null, frame;
+  // the faces of the tower: one ring of points per node, and the faces between consecutive rings
+  const nn = mod.z.length;
+  const F = [];
+  for (let i = 0; i < nn - 1; i++) for (let k = 0; k < RING; k++) {
+    const k2 = (k + 1) % RING;
+    F.push([i * RING + k, i * RING + k2, (i + 1) * RING + k2, (i + 1) * RING + k]);
+  }
+  const heatCache = {};
+  const build = () => {
+    svg.selectAll("*").remove();
+    polys = F.map(() => svg.append("polygon").attr("stroke-width", 0.3));
+    polys.nacelle = [0, 1, 2, 3, 4, 5].map(() => svg.append("polygon").attr("stroke-width", 0.3));
+    label = svg.append("text").attr("x", W / 2).attr("y", 18).attr("text-anchor", "middle")
+      .attr("fill", deep).attr("font-size", 14).attr("font-weight", 600);
+    svg.append("text").attr("x", W / 2).attr("y", H - 8).attr("text-anchor", "middle")
+      .attr("fill", grey).attr("font-size", 11).text("drag to rotate · tower width three times its real size");
+  };
+  const draw = time => {
+    const m = sM.value - 1, M = mod.modes[m], f = mod.freq[m];
+    const a = tg.value ? Math.cos(2 * Math.PI * f * time) : 1;   // real time
+    const cw = Math.cos(yaw), sw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const P = new Array(nn * RING), mag = new Float64Array(nn * RING);
+    for (let i = 0; i < nn; i++) {
+      const [lx, ly, rim] = M[i];
+      const cxw = a * amp * lx, cyw = a * amp * ly, zw = mod.z[i];
+      const r = mod.diam[i] / 2 * 3;   // drawn three times the real radius
+      for (let k = 0; k < RING; k++) {
+        const phi = 2 * Math.PI * k / RING;
+        const tx = -Math.sin(phi), ty = Math.cos(phi);
+        P[i * RING + k] = [cxw + r * Math.cos(phi) + a * rimAmp * rim * tx,
+                           cyw + r * Math.sin(phi) + a * rimAmp * rim * ty, zw];
+        mag[i * RING + k] = Math.hypot(lx, ly, rim);
+      }
+    }
+    const R = P.map(([x, y, z]) => {
+      const x1 = x * cw - y * sw, y1 = x * sw + y * cw, z1 = z - zc;
+      return [x1, y1 * cp - z1 * sp, y1 * sp + z1 * cp];
+    });
+    const sx = i => cx + S * R[i][0], sy = i => cy - S * R[i][2];
+    const key = `${m}`;
+    if (!heatCache[key]) heatCache[key] = F.map(f2 => f2.reduce((s, v) => s + mag[v], 0) / f2.length);
+    const hq = heatCache[key];
+    const mx = Math.max(...hq) || 1;
+    const depth = F.map(f2 => f2.reduce((s, v) => s + R[v][1], 0) / f2.length);
+    const order = F.map((_, k) => k).sort((p, q) => depth[q] - depth[p]);
+    const shadeOf = (f2) => {
+      const p0 = R[f2[0]], p1 = R[f2[1]], p2 = R[f2[2]];
+      const ax = p1[0] - p0[0], ay = p1[1] - p0[1], az = p1[2] - p0[2];
+      const bx = p2[0] - p0[0], by = p2[1] - p0[1], bz = p2[2] - p0[2];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      return 0.45 + 0.55 * Math.abs(nx * 0.3 - ny * 0.8 + nz * 0.5) / (nl * 0.99);
+    };
+    for (const k of order) {
+      const f2 = F[k];
+      const c = d3.rgb(colour(hq[k] / mx));
+      const shade = shadeOf(f2);
+      const fill = d3.rgb(c.r * shade, c.g * shade, c.b * shade).toString();
+      polys[k].attr("points", f2.map(v => `${sx(v)},${sy(v)}`).join(" ")).attr("fill", fill).attr("stroke", fill);
+      svg.node().insertBefore(polys[k].node(), label.node());
+    }
+    // the nacelle box, centred on the top of the tower
+    const top = nn - 1, ox = a * amp * M[top][0], oy = a * amp * M[top][1], zt = mod.z[top] + 2;
+    const hw = 3, hd = 2, hh = 2;
+    const corners = [[-hw, -hd, -hh], [hw, -hd, -hh], [hw, hd, -hh], [-hw, hd, -hh],
+                     [-hw, -hd, hh], [hw, -hd, hh], [hw, hd, hh], [-hw, hd, hh]].map(([x, y, z]) => {
+      const X = x + ox, Y = y + oy, Z = z + zt - zc;
+      const x1 = X * cw - Y * sw, y1 = X * sw + Y * cw;
+      return [x1, y1 * cp - Z * sp, y1 * sp + Z * cp];
+    });
+    const boxFaces = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
+    boxFaces.map((f2, k) => [f2.reduce((s, v) => s + corners[v][1], 0) / 4, k]).sort((p, q) => q[0] - p[0]).forEach(([, k]) => {
+      const f2 = boxFaces[k];
+      const p0 = corners[f2[0]], p1 = corners[f2[1]], p2 = corners[f2[2]];
+      const ax = p1[0] - p0[0], ay = p1[1] - p0[1], az = p1[2] - p0[2];
+      const bx = p2[0] - p0[0], by = p2[1] - p0[1], bz = p2[2] - p0[2];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      const shade = 0.45 + 0.55 * Math.abs(nx * 0.3 - ny * 0.8 + nz * 0.5) / (nl * 0.99);
+      const g = Math.round(90 * shade + 40);
+      const fill = `rgb(${g},${g},${g})`;
+      polys.nacelle[k].attr("points", f2.map(v => `${cx + S * corners[v][0]},${cy - S * corners[v][2]}`).join(" "))
+        .attr("fill", fill).attr("stroke", fill);
+      svg.node().insertBefore(polys.nacelle[k].node(), label.node());
+    });
+    const kind = Math.max(...M.map(p => Math.abs(p[2]))) > Math.max(...M.map(p => Math.hypot(p[0], p[1]))) ? "torsion" : "bending";
+    label.text(`ω = ${f.toFixed(2)} Hz, ${kind}`);
+  };
+  let dragging = false, x0 = 0, y0 = 0;
+  svg.on("pointerdown", e => { dragging = true; x0 = e.clientX; y0 = e.clientY; svg.node().setPointerCapture(e.pointerId); });
+  svg.on("pointermove", e => {
+    if (!dragging) return;
+    yaw += (e.clientX - x0) * 0.01;
+    pitch = Math.max(-0.3, Math.min(1.2, pitch + (e.clientY - y0) * 0.01));
+    x0 = e.clientX; y0 = e.clientY;
+    if (!tg.value) draw(0);
+  });
+  svg.on("pointerup pointercancel", () => { dragging = false; });
+  sM.addEventListener("input", () => draw(0));
+  tg.addEventListener("input", () => draw(0));
+  const t0 = performance.now();
+  const loop = () => {
+    if (tg.value) draw((performance.now() - t0) / 1000);
+    frame = requestAnimationFrame(loop);
+  };
+  build();
+  draw(0);
+  loop();
+  invalidation.then(() => cancelAnimationFrame(frame));
+  return html`<div style="display: grid; grid-template-columns: 1fr; gap: 6px; align-items: start; width: 360px; margin: 0 auto;">
+    <div style="min-width: 0;">${svg.node()}</div>
+    <div>${sM}</div>
+    <div>${tg}</div>
+  </div>`;
+}
+```
+
+The first six modes of the tower on a soil with stiffness $10^9$ N/m.
+:::
+
+Now the question can be answered. The rotor excites the tower at the frequency of its rotation (called 1P), and at the blade-passing frequency (called 3P for 3 blades). Suppose the design data give an operating range of 8 to 14 revolutions per minute. Then the rotor frequency lies between 0.13 and 0.23 Hz, and the blade-passing frequency between 0.40 and 0.70 Hz. All natural frequencies of the tower lie outside the range of excitation frequencies, but the first mode is only 10 % away from the lower limit of the 3P band. Therefore, for safety reasons, **the engineer should change the stiffness or the mass** of some part of the tower, trying to lower the frequency of the first mode. Deciding exactly which change to do can be the subject of a future entry.
+
+```{python}
+#| echo: false
+#| label: fig-tower-bands
+#| fig-cap: "The 1P band (rotor frequency) and the 3P band (blade passing) for an operating range of 8 to 14 revolutions per minute, against the first two sway frequencies of the tower on a soil of $10^9$ N/m. The first mode lies just below the 3P band."
+import matplotlib.pyplot as plt
+from wavelib import figs
+fig = figs.tower_bands()
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs, tower
+show(figs.tower_bands, tower.model)
+```
+
+```{=html}
+</details>
+```
+
+
+## Limits
+
+Some questions this entry leaves out, and what a real analysis needs beyond it:
+
+- **Damping.** The modes above assume no losses. Real structures lose energy in the material, at their joints and by radiating sound. With a damping ratio $\zeta_n$ for a mode, a free vibration decays like $e^{-\zeta_n\omega_n t}$, and the resonance peak is lower. In general damping couples the modes, and the frequencies become complex numbers.
+- **Large vibrations.** Contact, friction in bolted joints, gaps and large rotations make the stiffness depend on the motion. The eigenvalue problem no longer applies, and the response has to be computed in time.
+- **Air around the structure.** A vibrating surface pushes the air next to it, and the air pushes back, so the modes in air differ from those in vacuum.
+- **Validation.** Finite element models should always be validated against analytical models, reported data from similar structures or, if possible, a modal test on the real structure (although this is obviously not possible during the design stage).
+- **Simplifications in the tower model.** A rotor turns, and its centrifugal forces and gyroscopic effects change the frequencies. The weight of the nacelle also stiffens or softens the tower. And the blades have mass and bending modes of their own which couple with the tower through the hub. None of this is included in the mdoel above. Besides this, the soil stiffness in a real life scenario is usually uncertain, and so the engineer should compute the modes for a reasonable range of values for it.
+
+<!--
+## Where this leads
+
+Modes describe how a structure moves on its own. A vibrating surface also pushes the air next to it, and the air pushes back.  TO UNCOMMENT WHEN THE ENTRY IS PUBLISHED: [Transmission: vibrations to noise](2-transmission.qmd) couples the two, and finds that the frequencies we hear are not those of either part alone. -->
