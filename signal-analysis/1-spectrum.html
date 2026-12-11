@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-25">
+<meta name="description" content="A room full of machines shakes more than it should. The spectrum says which machine, and why.">
+
+<title>What a spectrum tells you – Roberto Téllez Domínguez</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../signal-analysis/2-spectrum-defects.html" rel="next">
+<link href="../signal-analysis/index.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-3a09cef2f9a40119762d3d08cb9cec3b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script type="module" src="../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&amp;family=JetBrains+Mono:wght@400&amp;family=Space+Mono:wght@400&amp;display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">ROBERTO —TÉLLEZ DOMÍNGUEZ</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-blog" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Blog</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-blog">    
+        <li>
+    <a class="dropdown-item" href="../signal-analysis/index.html">
+ <span class="dropdown-text">Signal Processing</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../wave-modelling/index.html">
+ <span class="dropdown-text">Wave Modelling</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../connect.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <a class="flex-grow-1 no-decor" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+          <h1 class="quarto-secondary-nav-title">What a <span class="accent">spectrum</span> tells you <span class="kind kind-theory"><svg class="kind-icon" width="11" height="11" viewbox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle></svg><span>Theory</span></span></h1>
+        </a>     
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../blog.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">All series</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../signal-analysis/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Signal Processing</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Signal Processing">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../signal-analysis/1-spectrum.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">What a <span class="accent">spectrum</span> tells you</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../signal-analysis/2-spectrum-defects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Automated identification of <span class="accent">unbalanced machinery</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../signal-analysis/4-beyond-spectrum.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="accent">Beyond</span> the spectrum</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../signal-analysis/5-advanced-defects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Automated identification of <span class="accent">bearing defects</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../wave-modelling/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Wave Modelling</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Wave Modelling">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../wave-modelling/1-modes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computing the <span class="accent">vibration modes</span> of a structure</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#superposition-of-waves" id="toc-superposition-of-waves" class="nav-link active" data-scroll-target="#superposition-of-waves">Superposition of waves</a></li>
+  <li><a href="#the-fourier-transform-splitting-the-waves" id="toc-the-fourier-transform-splitting-the-waves" class="nav-link" data-scroll-target="#the-fourier-transform-splitting-the-waves">The Fourier transform: Splitting the waves</a></li>
+  <li><a href="#from-a-line-in-the-spectrum-to-a-machine" id="toc-from-a-line-in-the-spectrum-to-a-machine" class="nav-link" data-scroll-target="#from-a-line-in-the-spectrum-to-a-machine">From a line in the spectrum to a machine</a></li>
+  <li><a href="#limits-and-where-this-leads" id="toc-limits-and-where-this-leads" class="nav-link" data-scroll-target="#limits-and-where-this-leads">Limits and where this leads</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title d-none d-lg-block">What a <span class="accent">spectrum</span> tells you <span class="kind kind-theory"><svg class="kind-icon" width="11" height="11" viewbox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle></svg><span>Theory</span></span></h1>
+<p class="subtitle lead"><a href="index.html">Signal Processing</a></p>
+  </div>
+
+<div>
+  <div class="description">
+    A room full of machines shakes more than it should. The spectrum says which machine, and why.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">25 November 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="meta">
+<p>Reading time: about 9 minutes</p>
+</div>
+<div class="question">
+<p>In a room full of rotating machinery, the floor is shaking more than usual. Something is wrong, but <strong>which machine</strong> is it, and <strong>what is wrong</strong> with it?</p>
+</div>
+<p>We place an accelerometer on the floor to record the vibrations. This is what we see:</p>
+<div id="cell-fig-main" class="cell" data-execution_count="1">
+<div class="cell-output cell-output-display">
+<div id="fig-main" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="1-spectrum_files/figure-html/fig-main-output-1.png" width="826" height="584" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Simulated vibration of a floor shared by a pump, a fan and a compressor. Top: the vibration signal as a function of time. Bottom: its spectrum. The triangles mark the frequencies corresponding to integer multiples of the speed of each machine.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<details class="code-fold"><summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> functools</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.colors <span class="im">import</span> LinearSegmentedColormap</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.linalg <span class="im">import</span> eig, eigh</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> minimize</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wavelib.style <span class="im">import</span> TEAL, DEEP, MINT, INK, GREY, LINE, WARM, CMAP</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>DEEP <span class="op">=</span> <span class="st">'#1F6F5A'</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>GREY <span class="op">=</span> <span class="st">'#5A5A5A'</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>INK <span class="op">=</span> <span class="st">'#1E1E1E'</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>LINE <span class="op">=</span> <span class="st">'#C8C8C8'</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>MACHINES <span class="op">=</span> {<span class="st">'pump'</span>: (<span class="dv">1480</span>, <span class="st">'#4DB79A'</span>), <span class="st">'fan'</span>: (<span class="dv">990</span>, <span class="st">'#D9793D'</span>), <span class="st">'compressor'</span>: (<span class="dv">2900</span>, <span class="st">'#5A5A5A'</span>)}</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>MINT <span class="op">=</span> <span class="st">'#E2F4EE'</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>TEAL <span class="op">=</span> <span class="st">'#4DB79A'</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>WARM <span class="op">=</span> <span class="st">'#D9793D'</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> amplitude_spectrum(x, fs):</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One-sided amplitude spectrum with a Hann window: a tone of amplitude A gives a peak A."""</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> signal.windows.hann(x.size, sym<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.fft.rfftfreq(x.size, <span class="dv">1</span> <span class="op">/</span> fs), <span class="dv">2</span> <span class="op">*</span> np.<span class="bu">abs</span>(np.fft.rfft(x <span class="op">*</span> w)) <span class="op">/</span> w.<span class="bu">sum</span>()</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> machine_room(fs<span class="op">=</span><span class="dv">2000</span>, T<span class="op">=</span><span class="fl">16.0</span>, seed<span class="op">=</span><span class="dv">4</span>):</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Floor vibration in a room with three machines; the fan is out of balance."""</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(seed)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.arange(<span class="bu">int</span>(T <span class="op">*</span> fs)) <span class="op">/</span> fs</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> np.zeros_like(t)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    parts <span class="op">=</span> [(<span class="st">"pump"</span>, <span class="dv">1</span>, <span class="fl">.10</span>), (<span class="st">"pump"</span>, <span class="dv">2</span>, <span class="fl">.06</span>), (<span class="st">"pump"</span>, <span class="dv">7</span>, <span class="fl">.08</span>),        <span class="co"># 7 vanes</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>             (<span class="st">"fan"</span>, <span class="dv">1</span>, <span class="fl">.55</span>), (<span class="st">"fan"</span>, <span class="dv">2</span>, <span class="fl">.05</span>), (<span class="st">"fan"</span>, <span class="dv">6</span>, <span class="fl">.07</span>),           <span class="co"># 6 blades</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>             (<span class="st">"compressor"</span>, <span class="dv">1</span>, <span class="fl">.08</span>), (<span class="st">"compressor"</span>, <span class="dv">2</span>, <span class="fl">.12</span>), (<span class="st">"compressor"</span>, <span class="dv">3</span>, <span class="fl">.04</span>)]</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name, n, a <span class="kw">in</span> parts:</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        x <span class="op">+=</span> a <span class="op">*</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> n <span class="op">*</span> MACHINES[name][<span class="dv">0</span>] <span class="op">/</span> <span class="dv">60</span> <span class="op">*</span> t <span class="op">+</span> rng.uniform(<span class="dv">0</span>, <span class="dv">2</span> <span class="op">*</span> np.pi))</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    x <span class="op">+=</span> rng.standard_normal(t.size)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    f, A <span class="op">=</span> amplitude_spectrum(x, fs)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="fl">7.4</span>, <span class="fl">5.2</span>), layout<span class="op">=</span><span class="st">"constrained"</span>,</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>                           gridspec_kw<span class="op">=</span><span class="bu">dict</span>(height_ratios<span class="op">=</span>[<span class="dv">1</span>, <span class="fl">1.6</span>]))</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> t <span class="op">&lt;</span> <span class="fl">0.5</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    ax[<span class="dv">0</span>].plot(t[m], x[m], lw<span class="op">=</span><span class="fl">.7</span>, color<span class="op">=</span>DEEP)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    ax[<span class="dv">0</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Vibration measured on the floor: it looks like noise"</span>,</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>              xlabel<span class="op">=</span><span class="st">"time (s)"</span>, ylabel<span class="op">=</span><span class="st">"acceleration"</span>)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> (f <span class="op">&gt;</span> <span class="dv">2</span>) <span class="op">&amp;</span> (f <span class="op">&lt;=</span> <span class="dv">200</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    ax[<span class="dv">1</span>].plot(f[m], A[m], lw<span class="op">=</span><span class="fl">1.1</span>, color<span class="op">=</span>DEEP)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    ax[<span class="dv">1</span>].fill_between(f[m], <span class="dv">0</span>, A[m], color<span class="op">=</span>TEAL, alpha<span class="op">=</span><span class="fl">.35</span>, lw<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    top <span class="op">=</span> A[m].<span class="bu">max</span>() <span class="op">*</span> <span class="fl">1.15</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j, (name, (rpm, col)) <span class="kw">in</span> <span class="bu">enumerate</span>(MACHINES.items()):</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>        f1 <span class="op">=</span> rpm <span class="op">/</span> <span class="dv">60</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>        ks <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="bu">int</span>(<span class="dv">200</span> <span class="op">/</span> f1) <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>        ax[<span class="dv">1</span>].plot(ks <span class="op">*</span> f1, np.full(ks.size, top <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> <span class="fl">.08</span> <span class="op">*</span> j)), <span class="st">"v"</span>, ms<span class="op">=</span><span class="dv">5</span>, color<span class="op">=</span>col, ls<span class="op">=</span><span class="st">"none"</span>,</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>                   label<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">, </span><span class="sc">{</span>rpm<span class="sc">}</span><span class="ss"> rpm: multiples of </span><span class="sc">{</span>f1<span class="sc">:.2f}</span><span class="ss"> Hz"</span>)</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    i <span class="op">=</span> np.argmax(A[m])</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    ax[<span class="dv">1</span>].<span class="bu">set</span>(ylim<span class="op">=</span>(<span class="dv">0</span>, top <span class="op">*</span> <span class="fl">1.3</span>), xlim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">200</span>), xlabel<span class="op">=</span><span class="st">"frequency (Hz)"</span>, ylabel<span class="op">=</span><span class="st">"amplitude"</span>,</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>              title<span class="op">=</span><span class="st">"Its spectrum: lines, each at a multiple of one machine's speed"</span>)</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    ax[<span class="dv">1</span>].legend(loc<span class="op">=</span><span class="st">"center right"</span>, fontsize<span class="op">=</span><span class="fl">8.5</span>)</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    second <span class="op">=</span> np.sort(A[m])[<span class="op">-</span><span class="dv">2</span>]</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fig, <span class="bu">dict</span>(peak<span class="op">=</span>f[m][i], fan<span class="op">=</span><span class="dv">990</span> <span class="op">/</span> <span class="dv">60</span>, resolution<span class="op">=</span><span class="dv">1</span> <span class="op">/</span> T, ratio<span class="op">=</span>A[m][i] <span class="op">/</span> second)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<p>By seeing the time signal, we do not know what is going on. But, by seeing the spectrum, we can conclude that the fan is likely <strong>unbalanced</strong>. This entry explains why.</p>
+<section id="superposition-of-waves" class="level2">
+<h2 data-anchor-id="superposition-of-waves">Superposition of waves</h2>
+<p>A shaft turning <span class="math inline">\(R\)</span> times per minute repeats everything it does <span class="math inline">\(R/60\)</span> times per second. An unbalanced rotor pulls on its bearings once per revolution, so it produces a vibrational wave at <strong>frequency</strong> <span class="math inline">\(f_r = R/60\)</span>. If we measure it with an accelerometer, we will see it has <strong>amplitude</strong> <span class="math inline">\(A_r\)</span> depending on the severity of the unbalance, and <strong>phase</strong> <span class="math inline">\(\varphi_r\)</span> depending on the exact moment of its cycle at which we start recording: <span class="math display">\[
+x_r(t) = A_r\cos(2\pi f_r t + \varphi_r) = \text{Re } e^{2 \pi i (f_r t + \varphi_r)}.
+\]</span></p>
+<p>Similarly, a fan rotating <span class="math inline">\(R_f\)</span> times per minute with <span class="math inline">\(6\)</span> blades hitting an obstacle every revolution produces a vibrational wave at frequency <span class="math inline">\(f_f = 6R_f/60\)</span>, and with amplitude <span class="math inline">\(A_f\)</span> and phase <span class="math inline">\(\varphi_f\)</span> depending again on severity and recording time, <span class="math inline">\(x_f(t) = A_f\cos(2\pi f_f t + \varphi_f)\)</span>. If both things are happening simultaneously, then the accelerometer will show the sum (<strong>superposition</strong>) of the two waves. As soon as a handful of waves superpose, the time signal becomes difficult to interpret. Choose what to see:</p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="59" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 58;"><span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>viewof shown <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"Unbalanced shaft"</span><span class="op">,</span> <span class="st">"Fan blades"</span><span class="op">,</span> <span class="st">"Both together"</span><span class="op">,</span> <span class="st">"Whole room"</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="st">"Unbalanced shaft"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Show"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" data-startfrom="66" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 65;"><span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> deep <span class="op">=</span> <span class="st">"#1F6F5A"</span><span class="op">,</span> warm <span class="op">=</span> <span class="st">"#D9793D"</span><span class="op">,</span> line <span class="op">=</span> <span class="st">"#C8C8C8"</span><span class="op">,</span> grey <span class="op">=</span> <span class="st">"#5A5A5A"</span><span class="op">;</span></span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> shaft <span class="op">=</span> {<span class="dt">A</span><span class="op">:</span> <span class="fl">1.0</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">16.5</span><span class="op">,</span> <span class="dt">ph</span><span class="op">:</span> <span class="op">-</span><span class="fl">1.0</span><span class="op">,</span> <span class="dt">name</span><span class="op">:</span> <span class="st">"r"</span>}<span class="op">;</span>    <span class="co">// 990 rpm, once per revolution</span></span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fan   <span class="op">=</span> {<span class="dt">A</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">99.0</span><span class="op">,</span> <span class="dt">ph</span><span class="op">:</span> <span class="op">-</span><span class="fl">3.0</span><span class="op">,</span> <span class="dt">name</span><span class="op">:</span> <span class="st">"f"</span>}<span class="op">;</span>    <span class="co">// the same speed, six blades</span></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> others <span class="op">=</span> [{<span class="dt">A</span><span class="op">:</span> <span class="op">.</span><span class="dv">30</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">24.67</span><span class="op">,</span> <span class="dt">ph</span><span class="op">:</span> <span class="op">.</span><span class="dv">4</span>}<span class="op">,</span> {<span class="dt">A</span><span class="op">:</span> <span class="op">.</span><span class="dv">25</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">48.33</span><span class="op">,</span> <span class="dt">ph</span><span class="op">:</span> <span class="fl">2.1</span>}<span class="op">,</span></span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>                  {<span class="dt">A</span><span class="op">:</span> <span class="op">.</span><span class="dv">35</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">96.67</span><span class="op">,</span> <span class="dt">ph</span><span class="op">:</span> <span class="op">-.</span><span class="dv">7</span>}<span class="op">,</span> {<span class="dt">A</span><span class="op">:</span> <span class="op">.</span><span class="dv">25</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">172.7</span><span class="op">,</span> <span class="dt">ph</span><span class="op">:</span> <span class="fl">1.3</span>}]<span class="op">;</span></span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> parts <span class="op">=</span> {<span class="st">"Unbalanced shaft"</span><span class="op">:</span> [shaft]<span class="op">,</span> <span class="st">"Fan blades"</span><span class="op">:</span> [fan]<span class="op">,</span></span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Both together"</span><span class="op">:</span> [shaft<span class="op">,</span> fan]<span class="op">,</span> <span class="st">"Whole room"</span><span class="op">:</span> [shaft<span class="op">,</span> fan<span class="op">,</span> <span class="op">...</span>others]}[shown]<span class="op">;</span></span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>  <span class="co">// the same axes in every view, so that the waves can be compared</span></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> span <span class="op">=</span> <span class="dv">200</span><span class="op">,</span> ymax <span class="op">=</span> <span class="fl">2.8</span><span class="op">;</span>                              <span class="co">// milliseconds; above the largest sum (2.65)</span></span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> ts <span class="op">=</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">0</span><span class="op">,</span> span <span class="op">+</span> <span class="fl">1e-9</span><span class="op">,</span> span <span class="op">/</span> <span class="dv">2000</span>)<span class="op">;</span></span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> value <span class="op">=</span> t <span class="kw">=&gt;</span> d3<span class="op">.</span><span class="fu">sum</span>(parts<span class="op">,</span> w <span class="kw">=&gt;</span> w<span class="op">.</span><span class="at">A</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">cos</span>(<span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> w<span class="op">.</span><span class="at">f</span> <span class="op">*</span> t <span class="op">/</span> <span class="dv">1000</span> <span class="op">+</span> w<span class="op">.</span><span class="at">ph</span>))<span class="op">;</span></span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> data <span class="op">=</span> ts<span class="op">.</span><span class="fu">map</span>(t <span class="kw">=&gt;</span> ({t<span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="fu">value</span>(t)}))<span class="op">;</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> marks <span class="op">=</span> [Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> line})<span class="op">,</span> Plot<span class="op">.</span><span class="fu">line</span>(data<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"t"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> deep<span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})]<span class="op">;</span></span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (parts<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">1</span>) {</span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> w <span class="op">=</span> parts[<span class="dv">0</span>]<span class="op">,</span> P <span class="op">=</span> <span class="dv">1000</span> <span class="op">/</span> w<span class="op">.</span><span class="at">f</span><span class="op">,</span> t0 <span class="op">=</span> <span class="op">-</span>w<span class="op">.</span><span class="at">ph</span> <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> w<span class="op">.</span><span class="at">f</span>) <span class="op">*</span> <span class="dv">1000</span><span class="op">;</span>   <span class="co">// period, first peak (ms)</span></span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> ref <span class="op">=</span> ts<span class="op">.</span><span class="fu">map</span>(t <span class="kw">=&gt;</span> ({t<span class="op">,</span> <span class="dt">x</span><span class="op">:</span> w<span class="op">.</span><span class="at">A</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">cos</span>(<span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> w<span class="op">.</span><span class="at">f</span> <span class="op">*</span> t <span class="op">/</span> <span class="dv">1000</span>)}))<span class="op">;</span></span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> yT <span class="op">=</span> <span class="fl">1.4</span> <span class="op">*</span> w<span class="op">.</span><span class="at">A</span><span class="op">,</span> mid <span class="op">=</span> t0 <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> P<span class="op">,</span> sub <span class="op">=</span> <span class="st">""</span><span class="op">;</span></span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> arrow <span class="op">=</span> (x1<span class="op">,</span> y1<span class="op">,</span> x2<span class="op">,</span> y2) <span class="kw">=&gt;</span> Plot<span class="op">.</span><span class="fu">arrow</span>([{x1<span class="op">,</span> y1<span class="op">,</span> x2<span class="op">,</span> y2}]<span class="op">,</span> {<span class="dt">x1</span><span class="op">:</span> <span class="st">"x1"</span><span class="op">,</span> <span class="dt">y1</span><span class="op">:</span> <span class="st">"y1"</span><span class="op">,</span> <span class="dt">x2</span><span class="op">:</span> <span class="st">"x2"</span><span class="op">,</span> <span class="dt">y2</span><span class="op">:</span> <span class="st">"y2"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> warm<span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">1.6</span><span class="op">,</span> <span class="dt">headLength</span><span class="op">:</span> <span class="dv">7</span>})<span class="op">;</span></span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> label <span class="op">=</span> (x<span class="op">,</span> y<span class="op">,</span> s<span class="op">,</span> opt <span class="op">=</span> {}) <span class="kw">=&gt;</span> Plot<span class="op">.</span><span class="fu">text</span>([{x<span class="op">,</span> y<span class="op">,</span> s}]<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> <span class="st">"s"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> warm<span class="op">,</span> <span class="dt">fontSize</span><span class="op">:</span> <span class="dv">13</span><span class="op">,</span> <span class="dt">fontWeight</span><span class="op">:</span> <span class="dv">600</span><span class="op">,</span> <span class="op">...</span>opt})<span class="op">;</span></span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>    marks<span class="op">.</span><span class="fu">unshift</span>(Plot<span class="op">.</span><span class="fu">line</span>(ref<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"t"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> line<span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"4 4"</span>}))<span class="op">;</span></span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a>    marks<span class="op">.</span><span class="fu">push</span>(</span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>      <span class="fu">arrow</span>(t0 <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> P<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> t0 <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> P<span class="op">,</span> w<span class="op">.</span><span class="at">A</span>)<span class="op">,</span> <span class="fu">label</span>(t0 <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> P<span class="op">,</span> w<span class="op">.</span><span class="at">A</span> <span class="op">/</span> <span class="dv">2</span><span class="op">,</span> <span class="vs">`A</span><span class="sc">${</span>sub<span class="sc">}</span><span class="vs">`</span><span class="op">,</span> {<span class="dt">dx</span><span class="op">:</span> <span class="dv">8</span><span class="op">,</span> <span class="dt">textAnchor</span><span class="op">:</span> <span class="st">"start"</span>})<span class="op">,</span></span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a>      <span class="fu">arrow</span>(mid<span class="op">,</span> yT<span class="op">,</span> t0 <span class="op">+</span> P<span class="op">,</span> yT)<span class="op">,</span> <span class="fu">arrow</span>(mid<span class="op">,</span> yT<span class="op">,</span> t0 <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> P<span class="op">,</span> yT)<span class="op">,</span></span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a>      <span class="fu">label</span>(t0 <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> P<span class="op">,</span> yT<span class="op">,</span> <span class="vs">`T = </span><span class="sc">${</span>P<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs"> ms,  f</span><span class="sc">${</span>sub<span class="sc">}</span><span class="vs"> = 1/T = </span><span class="sc">${</span>w<span class="op">.</span><span class="at">f</span><span class="sc">}</span><span class="vs"> Hz`</span><span class="op">,</span> {<span class="dt">dx</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">textAnchor</span><span class="op">:</span> <span class="st">"start"</span>})<span class="op">,</span></span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a>      <span class="fu">arrow</span>(<span class="dv">0</span><span class="op">,</span> <span class="op">-</span><span class="fl">1.4</span> <span class="op">*</span> w<span class="op">.</span><span class="at">A</span><span class="op">,</span> t0<span class="op">,</span> <span class="op">-</span><span class="fl">1.4</span> <span class="op">*</span> w<span class="op">.</span><span class="at">A</span>)<span class="op">,</span></span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a>      <span class="fu">label</span>(t0<span class="op">,</span> <span class="op">-</span><span class="fl">1.4</span> <span class="op">*</span> w<span class="op">.</span><span class="at">A</span><span class="op">,</span> <span class="vs">`φ</span><span class="sc">${</span>sub<span class="sc">}</span><span class="vs">: starts </span><span class="sc">${</span>t0<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs"> ms late`</span><span class="op">,</span> {<span class="dt">dx</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">textAnchor</span><span class="op">:</span> <span class="st">"start"</span>})</span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a>    )<span class="op">;</span></span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a>    <span class="dt">width</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(width<span class="op">,</span> <span class="dv">760</span>)<span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">280</span><span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">45</span><span class="op">,</span></span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a>    <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"time (ms)"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> span]}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"acceleration"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span>ymax<span class="op">,</span> ymax]<span class="op">,</span> <span class="dt">ticks</span><span class="op">:</span> <span class="dv">5</span>}<span class="op">,</span></span>
+<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a>    <span class="dt">style</span><span class="op">:</span> {<span class="dt">fontFamily</span><span class="op">:</span> <span class="st">"Inter, sans-serif"</span><span class="op">,</span> <span class="dt">fontSize</span><span class="op">:</span> <span class="dv">12</span>}<span class="op">,</span></span>
+<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a>    marks</span>
+<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="fig-waves" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-waves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell">
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-waves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The vibrations of the room. If there is a single wave, it is easy to read off its frequency <span class="math inline">\(f=1/T\)</span> from the time signal, and thus identify which machine is generating it. But, once there are superpositions, this is not possible anymore.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="the-fourier-transform-splitting-the-waves" class="level2">
+<h2 data-anchor-id="the-fourier-transform-splitting-the-waves">The Fourier transform: Splitting the waves</h2>
+<p>The <strong>Fourier transform</strong> is the mathematical tool that takes a messy signal and splits it into stationary, easy to interpret, waves. Therefore, it lets us see <strong>how much is each machine contributing to the joint vibrations</strong>. The mathematical theorem is the following: given a signal <span class="math inline">\(x(t)\)</span>, define the function <span class="math inline">\(X(f)\)</span> by <span class="math display">\[
+X(f):=\int_{-\infty}^{\infty} x(t)\,e^{-2\pi i f t}\,dt.
+\]</span> Then, we have <span class="math display">\[
+x(t)=\int_{-\infty}^{\infty} X(f)\,e^{2\pi i f t}\,df .
+\]</span> For a function <span class="math inline">\(X\)</span>, the right-hand side of the second equation is called the <strong>inverse Fourier transform</strong> of <span class="math inline">\(X\)</span>. The equation says that <span class="math inline">\(x\)</span> is recovered as the inverse Fourier transform of its Fourier transform <span class="math inline">\(X\)</span>; i.e., the signal <span class="math inline">\(x\)</span> can be split as the superposition of pure waves, with the wave of frequency <span class="math inline">\(f\)</span> contributing with amplitude <span class="math inline">\(X(f)\)</span>. In other words: <span class="math inline">\(X(f)\)</span> indicates the severity of the vibrations caused by some event happening <span class="math inline">\(f\)</span> times per second, and this is what is plotted in a spectrum. Choose one of the four signals:</p>
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="122" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 121;"><span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a>viewof specShown <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"Unbalanced shaft"</span><span class="op">,</span> <span class="st">"Fan blades"</span><span class="op">,</span> <span class="st">"Both together"</span><span class="op">,</span> <span class="st">"Whole room"</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="st">"Unbalanced shaft"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Show"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" data-startfrom="128" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 127;"><span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> deep <span class="op">=</span> <span class="st">"#1F6F5A"</span><span class="op">,</span> warm <span class="op">=</span> <span class="st">"#D9793D"</span><span class="op">,</span> line <span class="op">=</span> <span class="st">"#C8C8C8"</span><span class="op">;</span></span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> shaft <span class="op">=</span> {<span class="dt">A</span><span class="op">:</span> <span class="fl">1.0</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">16.5</span>}<span class="op">;</span>                          <span class="co">// 990 rpm, once per revolution</span></span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fan   <span class="op">=</span> {<span class="dt">A</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">99.0</span>}<span class="op">;</span>                          <span class="co">// the same speed, six blades</span></span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> others <span class="op">=</span> [{<span class="dt">A</span><span class="op">:</span> <span class="op">.</span><span class="dv">30</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">24.67</span>}<span class="op">,</span> {<span class="dt">A</span><span class="op">:</span> <span class="op">.</span><span class="dv">25</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">48.33</span>}<span class="op">,</span> {<span class="dt">A</span><span class="op">:</span> <span class="op">.</span><span class="dv">35</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">96.67</span>}<span class="op">,</span> {<span class="dt">A</span><span class="op">:</span> <span class="op">.</span><span class="dv">25</span><span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="fl">172.7</span>}]<span class="op">;</span></span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> parts <span class="op">=</span> {<span class="st">"Unbalanced shaft"</span><span class="op">:</span> [shaft]<span class="op">,</span> <span class="st">"Fan blades"</span><span class="op">:</span> [fan]<span class="op">,</span></span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Both together"</span><span class="op">:</span> [shaft<span class="op">,</span> fan]<span class="op">,</span> <span class="st">"Whole room"</span><span class="op">:</span> [shaft<span class="op">,</span> fan<span class="op">,</span> <span class="op">...</span>others]}[specShown]<span class="op">;</span></span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> sorted <span class="op">=</span> [<span class="op">...</span>parts]<span class="op">.</span><span class="fu">sort</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> a<span class="op">.</span><span class="at">f</span> <span class="op">-</span> b<span class="op">.</span><span class="at">f</span>)<span class="op">;</span>      <span class="co">// labels alternate rows in frequency order</span></span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>  <span class="co">// an amplitude arrow goes to the left of a line when another line follows within 10 Hz, otherwise to the right</span></span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> sideOf <span class="op">=</span> w <span class="kw">=&gt;</span> { <span class="kw">const</span> nxt <span class="op">=</span> sorted[sorted<span class="op">.</span><span class="fu">indexOf</span>(w) <span class="op">+</span> <span class="dv">1</span>]<span class="op">;</span> <span class="cf">return</span> nxt <span class="op">&amp;&amp;</span> nxt<span class="op">.</span><span class="at">f</span> <span class="op">-</span> w<span class="op">.</span><span class="at">f</span> <span class="op">&lt;</span> <span class="dv">10</span> <span class="op">?</span> <span class="op">-</span><span class="dv">1</span> <span class="op">:</span> <span class="dv">1</span><span class="op">;</span> }<span class="op">;</span></span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> marks <span class="op">=</span> [Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> line})<span class="op">,</span></span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a>                 Plot<span class="op">.</span><span class="fu">ruleX</span>(parts<span class="op">,</span>{<span class="dt">x</span><span class="op">:</span> <span class="st">"f"</span><span class="op">,</span> <span class="dt">y1</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">y2</span><span class="op">:</span> <span class="st">"A"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> deep<span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">3</span>})<span class="op">,</span></span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a>                 Plot<span class="op">.</span><span class="fu">arrow</span>(parts<span class="op">.</span><span class="fu">map</span>(w <span class="kw">=&gt;</span> ({<span class="dt">x1</span><span class="op">:</span> w<span class="op">.</span><span class="at">f</span> <span class="op">+</span> <span class="fu">sideOf</span>(w) <span class="op">*</span> <span class="dv">3</span><span class="op">,</span> <span class="dt">y1</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">x2</span><span class="op">:</span> w<span class="op">.</span><span class="at">f</span> <span class="op">+</span> <span class="fu">sideOf</span>(w) <span class="op">*</span> <span class="dv">3</span><span class="op">,</span> <span class="dt">y2</span><span class="op">:</span> w<span class="op">.</span><span class="at">A</span>}))<span class="op">,</span> {<span class="dt">x1</span><span class="op">:</span> <span class="st">"x1"</span><span class="op">,</span> <span class="dt">y1</span><span class="op">:</span> <span class="st">"y1"</span><span class="op">,</span> <span class="dt">x2</span><span class="op">:</span> <span class="st">"x2"</span><span class="op">,</span> <span class="dt">y2</span><span class="op">:</span> <span class="st">"y2"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> warm<span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">1.6</span><span class="op">,</span> <span class="dt">headLength</span><span class="op">:</span> <span class="dv">7</span>})<span class="op">,</span></span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a>                 Plot<span class="op">.</span><span class="fu">text</span>(parts<span class="op">.</span><span class="fu">filter</span>(w <span class="kw">=&gt;</span> <span class="fu">sideOf</span>(w) <span class="op">&gt;</span> <span class="dv">0</span>)<span class="op">.</span><span class="fu">map</span>(w <span class="kw">=&gt;</span> ({<span class="dt">x</span><span class="op">:</span> w<span class="op">.</span><span class="at">f</span> <span class="op">+</span> <span class="dv">3</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> w<span class="op">.</span><span class="at">A</span> <span class="op">/</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">s</span><span class="op">:</span> <span class="vs">`A = </span><span class="sc">${</span>w<span class="op">.</span><span class="at">A</span><span class="sc">}</span><span class="vs">`</span>}))<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> <span class="st">"s"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> warm<span class="op">,</span> <span class="dt">fontSize</span><span class="op">:</span> <span class="dv">13</span><span class="op">,</span> <span class="dt">fontWeight</span><span class="op">:</span> <span class="dv">600</span><span class="op">,</span> <span class="dt">dx</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">textAnchor</span><span class="op">:</span> <span class="st">"start"</span>})<span class="op">,</span></span>
+<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a>                 Plot<span class="op">.</span><span class="fu">text</span>(parts<span class="op">.</span><span class="fu">filter</span>(w <span class="kw">=&gt;</span> <span class="fu">sideOf</span>(w) <span class="op">&lt;</span> <span class="dv">0</span>)<span class="op">.</span><span class="fu">map</span>(w <span class="kw">=&gt;</span> ({<span class="dt">x</span><span class="op">:</span> w<span class="op">.</span><span class="at">f</span> <span class="op">-</span> <span class="dv">3</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> w<span class="op">.</span><span class="at">A</span> <span class="op">/</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">s</span><span class="op">:</span> <span class="vs">`A = </span><span class="sc">${</span>w<span class="op">.</span><span class="at">A</span><span class="sc">}</span><span class="vs">`</span>}))<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> <span class="st">"s"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> warm<span class="op">,</span> <span class="dt">fontSize</span><span class="op">:</span> <span class="dv">13</span><span class="op">,</span> <span class="dt">fontWeight</span><span class="op">:</span> <span class="dv">600</span><span class="op">,</span> <span class="dt">dx</span><span class="op">:</span> <span class="op">-</span><span class="dv">6</span><span class="op">,</span> <span class="dt">textAnchor</span><span class="op">:</span> <span class="st">"end"</span>})<span class="op">,</span></span>
+<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a>                 Plot<span class="op">.</span><span class="fu">dot</span>(parts<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"f"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">8</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> warm<span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">1.6</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"none"</span>})<span class="op">,</span></span>
+<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a>                 Plot<span class="op">.</span><span class="fu">text</span>(sorted<span class="op">.</span><span class="fu">filter</span>((w<span class="op">,</span> i) <span class="kw">=&gt;</span> i <span class="op">%</span> <span class="dv">2</span> <span class="op">===</span> <span class="dv">0</span>)<span class="op">.</span><span class="fu">map</span>(w <span class="kw">=&gt;</span> ({<span class="dt">x</span><span class="op">:</span> w<span class="op">.</span><span class="at">f</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">s</span><span class="op">:</span> <span class="vs">`f = </span><span class="sc">${</span>w<span class="op">.</span><span class="at">f</span><span class="sc">}</span><span class="vs"> Hz`</span>}))<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> <span class="st">"s"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> warm<span class="op">,</span> <span class="dt">fontSize</span><span class="op">:</span> <span class="dv">12</span><span class="op">,</span> <span class="dt">fontWeight</span><span class="op">:</span> <span class="dv">600</span><span class="op">,</span> <span class="dt">dy</span><span class="op">:</span> <span class="dv">16</span>})<span class="op">,</span></span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a>                 Plot<span class="op">.</span><span class="fu">text</span>(sorted<span class="op">.</span><span class="fu">filter</span>((w<span class="op">,</span> i) <span class="kw">=&gt;</span> i <span class="op">%</span> <span class="dv">2</span> <span class="op">===</span> <span class="dv">1</span>)<span class="op">.</span><span class="fu">map</span>(w <span class="kw">=&gt;</span> ({<span class="dt">x</span><span class="op">:</span> w<span class="op">.</span><span class="at">f</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">s</span><span class="op">:</span> <span class="vs">`f = </span><span class="sc">${</span>w<span class="op">.</span><span class="at">f</span><span class="sc">}</span><span class="vs"> Hz`</span>}))<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> <span class="st">"s"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> warm<span class="op">,</span> <span class="dt">fontSize</span><span class="op">:</span> <span class="dv">12</span><span class="op">,</span> <span class="dt">fontWeight</span><span class="op">:</span> <span class="dv">600</span><span class="op">,</span> <span class="dt">dy</span><span class="op">:</span> <span class="dv">32</span>})]<span class="op">;</span></span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a>    <span class="dt">width</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(width<span class="op">,</span> <span class="dv">760</span>)<span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">280</span><span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">45</span><span class="op">,</span></span>
+<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a>    <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"frequency (Hz)"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">200</span>]}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"acceleration"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="fl">0.3</span><span class="op">,</span> <span class="fl">1.2</span>]<span class="op">,</span> <span class="dt">ticks</span><span class="op">:</span> <span class="dv">4</span>}<span class="op">,</span></span>
+<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a>    <span class="dt">style</span><span class="op">:</span> {<span class="dt">fontFamily</span><span class="op">:</span> <span class="st">"Inter, sans-serif"</span><span class="op">,</span> <span class="dt">fontSize</span><span class="op">:</span> <span class="dv">12</span>}<span class="op">,</span></span>
+<span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a>    marks</span>
+<span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="fig-spectrum" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spectrum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell">
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-4" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spectrum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: The spectrum of the same four signals as in the figure above. Now <span class="math inline">\(A\)</span> and <span class="math inline">\(f\)</span> can be easily recovered, even when there is superposition.
+</figcaption>
+</figure>
+</div>
+<p>A computer cannot work with <span class="math inline">\(x(t)\)</span> exactly as above, and this has consequences for how a measurement must be planned. They are explained in the next box, which can be skipped on a first reading.</p>
+<p><span id="digital-signals"></span></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Digital signals: what changes on a computer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In practice, a computer does not work with a continuous, infinite, time signal <span class="math inline">\(x(t)\)</span>. It works with <strong>samples</strong> <span class="math inline">\(x_n\)</span>, <span class="math inline">\(n=0, ..., N\)</span> of a signal that was recorded for <span class="math inline">\(T\)</span> seconds, with a <strong>sampling frequency</strong> of <span class="math inline">\(f_s = N/T\)</span> samples per second. It then computes the discrete version of the Fourier Transform, usually called <strong>FFT</strong> because that is the name of the algorithm that computes it efficiently. <span class="math display">\[
+\begin{aligned}
+X_k &amp;:= \sum_{n=0}^{N-1} x_n\,e^{-2\pi i kn/N}, &amp;\qquad  k&amp;=0,\dots,N-1 \qquad \text{ implies that }\\
+x_n &amp;= \frac{1}{N}\sum_{k=0}^{N-1} X_k\,e^{2\pi i kn/N}, &amp;\qquad n&amp;=0,\dots,N-1.
+\end{aligned}
+\]</span> <span class="math inline">\(X_k\)</span> is to be understood as the amplitude corresponding to frequency <span class="math inline">\(f_k =\frac{k}{T}\)</span>. However, finiteness and sampling introduce some subtleties that are worth mentioning, since they show that <span class="math inline">\(T\)</span> and <span class="math inline">\(f_s\)</span> must be carefully chosen, and that <span class="math inline">\(X_k\)</span> may sometimes be misleading.</p>
+<p><strong>Resolution.</strong> A record of length <span class="math inline">\(T\)</span> seconds cannot separate frequencies closer than about <span class="math inline">\(1/T\)</span> hertz, the <strong>frequency resolution</strong> of the record: frequencies that are closer than that get added together in the FFT. This can be important in our example. Suppose the fan turns at 16.50 Hz; six times that is 99.0 Hz, while the compressor’s second multiple is 96.7 Hz. With one second of record they would blur into one bump and <strong>we would not be able to distinguish the two contributions</strong>. With sixteen seconds the spacing of the spectrum is 0.06 Hz and they are clearly apart.</p>
+<div id="cell-fig-resolution" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">7.4</span>, <span class="fl">2.7</span>), sharey<span class="op">=</span><span class="va">True</span>, layout<span class="op">=</span><span class="st">"constrained"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="dv">1000</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, T <span class="kw">in</span> <span class="bu">zip</span>(ax, (<span class="fl">1.0</span>, <span class="fl">16.0</span>)):</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.arange(<span class="bu">int</span>(T<span class="op">*</span>fs))<span class="op">/</span>fs</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> <span class="fl">0.07</span><span class="op">*</span>np.sin(<span class="dv">2</span><span class="op">*</span>np.pi<span class="op">*</span><span class="fl">99.0</span><span class="op">*</span>t) <span class="op">+</span> <span class="fl">0.12</span><span class="op">*</span>np.sin(<span class="dv">2</span><span class="op">*</span>np.pi<span class="op">*</span>(<span class="dv">2</span><span class="op">*</span><span class="dv">2900</span><span class="op">/</span><span class="dv">60</span>)<span class="op">*</span>t <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> signal.windows.hann(t.size, sym<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> <span class="dv">2</span><span class="op">*</span>np.<span class="bu">abs</span>(np.fft.rfft(x<span class="op">*</span>w, <span class="dv">2</span><span class="op">**</span><span class="dv">18</span>))<span class="op">/</span>w.<span class="bu">sum</span>()</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    a.plot(np.fft.rfftfreq(<span class="dv">2</span><span class="op">**</span><span class="dv">18</span>, <span class="dv">1</span><span class="op">/</span>fs), X, color<span class="op">=</span>DEEP)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> f0 <span class="kw">in</span> (<span class="fl">99.0</span>, <span class="dv">2</span><span class="op">*</span><span class="dv">2900</span><span class="op">/</span><span class="dv">60</span>):</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        a.axvline(f0, color<span class="op">=</span>WARM, ls<span class="op">=</span><span class="st">":"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    a.<span class="bu">set</span>(xlim<span class="op">=</span>(<span class="dv">92</span>, <span class="dv">104</span>), title<span class="op">=</span><span class="ss">f"record of </span><span class="sc">{</span>T<span class="sc">:g}</span><span class="ss"> s"</span>, xlabel<span class="op">=</span><span class="st">"frequency (Hz)"</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">"amplitude"</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-resolution" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-resolution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="1-spectrum_files/figure-html/fig-resolution-output-1.png" width="826" height="309" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-resolution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: The two lines of the room that are closest together: the blade pass of the fan (99.0 Hz) and the second multiple of the compressor (96.7 Hz). With one second of record they merge into a single bump; with sixteen seconds they are two clear lines.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Aliasing.</strong> No frequency above <span class="math inline">\(f_s/2\)</span> can be reliably observed. Namely, a tone above <span class="math inline">\(f_s/2\)</span> is indistinguishable from one below it. Move the slider past 5 Hz.</p>
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb7" data-startfrom="195" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 194;"><span id="cb7-195"><a href="#cb7-195" aria-hidden="true" tabindex="-1"></a>viewof tone <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">20</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Tone (Hz)"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8" data-startfrom="201" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 200;"><span id="cb8-201"><a href="#cb8-201" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb8-202"><a href="#cb8-202" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fs <span class="op">=</span> <span class="dv">10</span><span class="op">,</span> T <span class="op">=</span> <span class="fl">1.5</span><span class="op">;</span></span>
+<span id="cb8-203"><a href="#cb8-203" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> alias <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(tone <span class="op">-</span> fs <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">round</span>(tone <span class="op">/</span> fs))<span class="op">;</span></span>
+<span id="cb8-204"><a href="#cb8-204" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> t <span class="op">=</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">0</span><span class="op">,</span> T<span class="op">,</span> <span class="fl">0.002</span>)<span class="op">;</span></span>
+<span id="cb8-205"><a href="#cb8-205" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> real <span class="op">=</span> t<span class="op">.</span><span class="fu">map</span>(x <span class="kw">=&gt;</span> ({x<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">cos</span>(<span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> tone <span class="op">*</span> x)}))<span class="op">;</span></span>
+<span id="cb8-206"><a href="#cb8-206" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> ali <span class="op">=</span> t<span class="op">.</span><span class="fu">map</span>(x <span class="kw">=&gt;</span> ({x<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">cos</span>(<span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> alias <span class="op">*</span> x)}))<span class="op">;</span></span>
+<span id="cb8-207"><a href="#cb8-207" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> samp <span class="op">=</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">0</span><span class="op">,</span> T<span class="op">,</span> <span class="dv">1</span> <span class="op">/</span> fs)<span class="op">.</span><span class="fu">map</span>(x <span class="kw">=&gt;</span> ({x<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">cos</span>(<span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> tone <span class="op">*</span> x)}))<span class="op">;</span></span>
+<span id="cb8-208"><a href="#cb8-208" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;div style="display:flex;flex-direction:column;align-items:center;text-align:center"&gt;</span><span class="sc">${</span>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb8-209"><a href="#cb8-209" aria-hidden="true" tabindex="-1"></a>    <span class="dt">width</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(width<span class="op">,</span> <span class="dv">760</span>)<span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">220</span><span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">45</span><span class="op">,</span></span>
+<span id="cb8-210"><a href="#cb8-210" aria-hidden="true" tabindex="-1"></a>    <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"time (s)"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="kw">null</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="fl">1.1</span><span class="op">,</span> <span class="fl">1.1</span>]<span class="op">,</span> <span class="dt">ticks</span><span class="op">:</span> <span class="dv">3</span>}<span class="op">,</span></span>
+<span id="cb8-211"><a href="#cb8-211" aria-hidden="true" tabindex="-1"></a>    <span class="dt">style</span><span class="op">:</span> {<span class="dt">fontFamily</span><span class="op">:</span> <span class="st">"Inter, sans-serif"</span><span class="op">,</span> <span class="dt">fontSize</span><span class="op">:</span> <span class="dv">12</span>}<span class="op">,</span></span>
+<span id="cb8-212"><a href="#cb8-212" aria-hidden="true" tabindex="-1"></a>    <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb8-213"><a href="#cb8-213" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">line</span>(real<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#C8C8C8"</span>})<span class="op">,</span></span>
+<span id="cb8-214"><a href="#cb8-214" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">line</span>(ali<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#4DB79A"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})<span class="op">,</span></span>
+<span id="cb8-215"><a href="#cb8-215" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">dot</span>(samp<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#1F6F5A"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">4</span>})</span>
+<span id="cb8-216"><a href="#cb8-216" aria-hidden="true" tabindex="-1"></a>    ]})<span class="sc">}</span><span class="vs">&lt;p style="font-size:.9rem;margin:0"&gt;Tone </span><span class="sc">${</span>tone<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs"> Hz, looks like </span><span class="sc">${</span>alias<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs"> Hz.&lt;/p&gt;&lt;/div&gt;`</span></span>
+<span id="cb8-217"><a href="#cb8-217" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="fig-aliasing" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-aliasing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell">
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-6" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aliasing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Sampled 10 times per second, a tone (grey) and the tone it looks like (teal) pass through the same samples (dark dots). Move the slider to change the tone.
+</figcaption>
+</figure>
+</div>
+<p>This means that naively computing the discrete Fourier transform of a sampled signal would result in values <span class="math inline">\(X_k\)</span> which are actually adding the contributions of frequencies below and above <span class="math inline">\(f_s/2\)</span>. Again, this would mean that contributions of different machines may get blurred together. To prevent this from happening, we apply an analogue filter to the time signal that removes everything above <span class="math inline">\(f_s/2\)</span> before we sample it for the FFT, therefore resigning ourselves to the fact that <strong>we will not measure frequencies above <span class="math inline">\(f_s/2\)</span></strong>.</p>
+<p><strong>Leakage.</strong> Interpreting <span class="math inline">\(X_k\)</span> as the contribution of frequency <span class="math inline">\(k/T\)</span> relies on assuming that the actual vibration is an infinite repetition in loop of our finite record. Therefore, a tone that does not fit a whole number of times into <span class="math inline">\(T\)</span> appears to jump at the joins. Since those jumps are not in the real signal, they introduce artifacts in the spectrum that have no physical meaning, <strong>hiding a weak line next to a strong one</strong>. The remedy is to multiply the record by a <strong>window</strong>, a function that rises smoothly from zero at the start and falls back to zero at the end (the Hann window, <span class="math inline">\(w(t)=\sin^2(\pi t/T)\)</span>, is the usual choice), so that there are no jumps. The price is a slightly wider line, as the figure below shows.</p>
+<div id="cell-fig-window" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">7.4</span>, <span class="fl">2.7</span>), sharey<span class="op">=</span><span class="va">True</span>, layout<span class="op">=</span><span class="st">"constrained"</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="dv">1000</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, T <span class="kw">in</span> <span class="bu">zip</span>(ax, (<span class="fl">0.25</span>, <span class="fl">2.0</span>)):</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.arange(<span class="bu">int</span>(T<span class="op">*</span>fs))<span class="op">/</span>fs</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> np.sin(<span class="dv">2</span><span class="op">*</span>np.pi<span class="op">*</span><span class="dv">50</span><span class="op">*</span>t) <span class="op">+</span> np.sin(<span class="dv">2</span><span class="op">*</span>np.pi<span class="op">*</span><span class="dv">52</span><span class="op">*</span>t <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name, w <span class="kw">in</span> ((<span class="st">"no window"</span>, np.ones_like(t)), (<span class="st">"Hann window"</span>, signal.windows.hann(t.size, sym<span class="op">=</span><span class="va">False</span>))):</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> <span class="dv">2</span><span class="op">*</span>np.<span class="bu">abs</span>(np.fft.rfft(x<span class="op">*</span>w, <span class="dv">2</span><span class="op">**</span><span class="dv">16</span>))<span class="op">/</span>w.<span class="bu">sum</span>()</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        a.plot(np.fft.rfftfreq(<span class="dv">2</span><span class="op">**</span><span class="dv">16</span>, <span class="dv">1</span><span class="op">/</span>fs), X, label<span class="op">=</span>name)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    a.<span class="bu">set</span>(xlim<span class="op">=</span>(<span class="dv">38</span>, <span class="dv">64</span>), title<span class="op">=</span><span class="ss">f"record of </span><span class="sc">{</span>T<span class="sc">:g}</span><span class="ss"> s"</span>, xlabel<span class="op">=</span><span class="st">"frequency (Hz)"</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">"amplitude"</span>)<span class="op">;</span> ax[<span class="dv">1</span>].legend()</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-window" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-window-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="1-spectrum_files/figure-html/fig-window-output-1.png" width="826" height="309" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-window-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Two tones, 50 and 52 Hz, without a window (dark) and with a Hann window (light). Without a window, each line spreads far into its neighbours, and with a short record the two cannot be told apart; the Hann window keeps the spread close to each line, at the cost of a slightly wider peak.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="from-a-line-in-the-spectrum-to-a-machine" class="level2">
+<h2 data-anchor-id="from-a-line-in-the-spectrum-to-a-machine">From a line in the spectrum to a machine</h2>
+<p>Once we have computed the spectrum, we check the frequencies where we see <strong>tall lines</strong>; i.e.&nbsp;high amplitudes. If the frequency of a line is a <strong>multiple of the speed of some machine</strong>, then it very probably comes from it. In the figure:</p>
+<table class="table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Line (Hz)</th>
+<th>Order</th>
+<th>Machine</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>16.50</td>
+<td>1× fan</td>
+<td>fan, 990 rpm</td>
+<td>the rotor pulls once per revolution</td>
+</tr>
+<tr class="even">
+<td>24.67</td>
+<td>1× pump</td>
+<td>pump, 1480 rpm</td>
+<td>the same, much weaker</td>
+</tr>
+<tr class="odd">
+<td>48.33, 96.7</td>
+<td>1×, 2× compressor</td>
+<td>compressor, 2900 rpm</td>
+<td>normal running</td>
+</tr>
+<tr class="even">
+<td>99.0</td>
+<td>6× fan</td>
+<td>fan, six blades</td>
+<td>blade pass</td>
+</tr>
+<tr class="odd">
+<td>172.7</td>
+<td>7× pump</td>
+<td>pump, seven vanes</td>
+<td>vane pass</td>
+</tr>
+</tbody>
+</table>
+<p>Decades of practice have produced charts that relate each common defect to the lines it produces <span class="citation" data-cites="randall2011">(<a href="#ref-randall2011" role="doc-biblioref">Randall 2011</a>)</span>. These are starting points for a diagnosis, not proofs, and a good analyst always checks them against the machine. Here are some of the usual defects:</p>
+<table class="bearing-table table">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Defect</th>
+<th data-quarto-table-cell-role="th">Part</th>
+<th data-quarto-table-cell-role="th">Typical lines</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unbalance</td>
+<td></td>
+<td>strong 1×, mainly in the radial direction, steady phase</td>
+</tr>
+<tr class="even">
+<td>Misalignment</td>
+<td></td>
+<td>large 2× (often with 1× and 3×), strong in the axial direction</td>
+</tr>
+<tr class="odd">
+<td>Mechanical looseness</td>
+<td></td>
+<td>many multiples of 1×, sometimes half orders such as 1.5× and 2.5×</td>
+</tr>
+<tr class="even">
+<td>Bent shaft</td>
+<td></td>
+<td>1× and 2× in the axial direction</td>
+</tr>
+<tr class="odd">
+<td>Blades and vanes</td>
+<td></td>
+<td>number of blades × speed; grows when the flow is disturbed</td>
+</tr>
+<tr class="even">
+<td>Gears</td>
+<td></td>
+<td>number of teeth × speed (gear mesh), with sidebands spaced by the speed of the damaged gear</td>
+</tr>
+<tr class="odd">
+<td>Induction motors (electrical)</td>
+<td></td>
+<td>twice the mains frequency; sidebands around 1× for broken rotor bars</td>
+</tr>
+<tr class="even">
+<td rowspan="4">Rolling bearing</td>
+<td>Outer race</td>
+<td>\(\frac{n}{2}\left(1-\frac{d}{D}\cos\theta\right)\)</td>
+</tr>
+<tr class="odd">
+<td>Inner race</td>
+<td>\(\frac{n}{2}\left(1+\frac{d}{D}\cos\theta\right)\)</td>
+</tr>
+<tr class="even">
+<td>Ball</td>
+<td>\(\frac{D}{2d}\left(1-\left(\frac{d}{D}\cos\theta\right)^2\right)\)</td>
+</tr>
+<tr class="odd">
+<td>Cage</td>
+<td>\(\frac{1}{2}\left(1-\frac{d}{D}\cos\theta\right)\)</td>
+</tr>
+</tbody>
+</table>
+<p>In the case of bearings, which we discuss in more detail in <a href="../signal-analysis/5-advanced-defects.html">Automated identification of bearing defects</a>, the parameters <span class="math inline">\(d\)</span>, <span class="math inline">\(D\)</span>, <span class="math inline">\(\theta\)</span> depend on the geometry of the bearing and are usually provided by the manufacturer.</p>
+<p>In light of this, our first diagnosis in the example should be that the <strong>fan is unbalanced</strong>, since the tallest line by far is the fan at 1×. In this case, two checks would make such a conclusion safer. Firstly, if the speed of the fan can be changed, then its lines must move with it (it the peak stays where it was, then it most likely belongs to a resonance of the structure, the subject of <a href="../wave-modelling/1-modes.html">the entry on vibration modes</a>). Secondly, the phase of the 1× line, measured against a mark on the shaft, should be steady for an unbalance.</p>
+</section>
+<section id="limits-and-where-this-leads" class="level2">
+<h2 data-anchor-id="limits-and-where-this-leads">Limits and where this leads</h2>
+<ul>
+<li>We assumed that we only use <strong>one sensor, in one direction</strong>. In practice, appropriate diagnosis for several of the signatures above need both axial and radial directions, measured at different points.</li>
+<li>Other defects, such as rolling bearings, produce lines at <strong>non-whole multiples</strong> of the rotational speed which depend on the geometry of the bearing. Thus, the vibration analyst needs to know more technical details to detect them.</li>
+<li>The charts describe typical cases. <strong>Two defects</strong> at once, or a <strong>resonance</strong> close to an order, can make a line look like something it is not.</li>
+<li>We assumed machines run at <strong>constant speed</strong> and the noise is white. Real speeds wander, which widens the lines, and real noise has its own peaks.</li>
+</ul>
+<p>In <a href="../signal-analysis/4-beyond-spectrum.html">Beyond the spectrum</a> we explain more advanced processing techniques that can be used when some of these assumptions fail. The case study <a href="../signal-analysis/2-spectrum-defects.html">Automated identification of unbalanced machinery</a> applies the reading of this entry to real measurements of an unbalanced shaft, with a rule written by hand. <!-- TO UNCOMMENT WHEN THE ENTRY IS PUBLISHED: and the case study [Automatically identifying defects from the spectrum with machine learning](3-spectrum-ml.qmd) asks whether a learner can do the same reading without being told the geometry. --></p>
+
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-randall2011" class="csl-entry" role="listitem">
+Randall, Robert B. 2011. <em>Vibration-Based Condition Monitoring: Industrial, Aerospace and Automotive Applications</em>. Wiley. <a href="https://doi.org/10.1002/9780470977668">https://doi.org/10.1002/9780470977668</a>.
+</div>
+</div></section></div></main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBzaG93biA9IElucHV0cy5yYWRpbyhbXCJVbmJhbGFuY2VkIHNoYWZ0XCIsIFwiRmFuIGJsYWRlc1wiLCBcIkJvdGggdG9nZXRoZXJcIiwgXCJXaG9sZSByb29tXCJdLCB7dmFsdWU6IFwiVW5iYWxhbmNlZCBzaGFmdFwiLCBsYWJlbDogXCJTaG93XCJ9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoie1xuICBjb25zdCBkZWVwID0gXCIjMUY2RjVBXCIsIHdhcm0gPSBcIiNEOTc5M0RcIiwgbGluZSA9IFwiI0M4QzhDOFwiLCBncmV5ID0gXCIjNUE1QTVBXCI7XG4gIGNvbnN0IHNoYWZ0ID0ge0E6IDEuMCwgZjogMTYuNSwgcGg6IC0xLjAsIG5hbWU6IFwiclwifTsgICAgLy8gOTkwIHJwbSwgb25jZSBwZXIgcmV2b2x1dGlvblxuICBjb25zdCBmYW4gICA9IHtBOiAwLjUsIGY6IDk5LjAsIHBoOiAtMy4wLCBuYW1lOiBcImZcIn07ICAgIC8vIHRoZSBzYW1lIHNwZWVkLCBzaXggYmxhZGVzXG4gIGNvbnN0IG90aGVycyA9IFt7QTogLjMwLCBmOiAyNC42NywgcGg6IC40fSwge0E6IC4yNSwgZjogNDguMzMsIHBoOiAyLjF9LFxuICAgICAgICAgICAgICAgICAge0E6IC4zNSwgZjogOTYuNjcsIHBoOiAtLjd9LCB7QTogLjI1LCBmOiAxNzIuNywgcGg6IDEuM31dO1xuICBjb25zdCBwYXJ0cyA9IHtcIlVuYmFsYW5jZWQgc2hhZnRcIjogW3NoYWZ0XSwgXCJGYW4gYmxhZGVzXCI6IFtmYW5dLFxuICAgICAgICAgICAgICAgICBcIkJvdGggdG9nZXRoZXJcIjogW3NoYWZ0LCBmYW5dLCBcIldob2xlIHJvb21cIjogW3NoYWZ0LCBmYW4sIC4uLm90aGVyc119W3Nob3duXTtcbiAgLy8gdGhlIHNhbWUgYXhlcyBpbiBldmVyeSB2aWV3LCBzbyB0aGF0IHRoZSB3YXZlcyBjYW4gYmUgY29tcGFyZWRcbiAgY29uc3Qgc3BhbiA9IDIwMCwgeW1heCA9IDIuODsgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAvLyBtaWxsaXNlY29uZHM7IGFib3ZlIHRoZSBsYXJnZXN0IHN1bSAoMi42NSlcbiAgY29uc3QgdHMgPSBkMy5yYW5nZSgwLCBzcGFuICsgMWUtOSwgc3BhbiAvIDIwMDApO1xuICBjb25zdCB2YWx1ZSA9IHQgPT4gZDMuc3VtKHBhcnRzLCB3ID0+IHcuQSAqIE1hdGguY29zKDIgKiBNYXRoLlBJICogdy5mICogdCAvIDEwMDAgKyB3LnBoKSk7XG4gIGNvbnN0IGRhdGEgPSB0cy5tYXAodCA9PiAoe3QsIHg6IHZhbHVlKHQpfSkpO1xuICBjb25zdCBtYXJrcyA9IFtQbG90LnJ1bGVZKFswXSwge3N0cm9rZTogbGluZX0pLCBQbG90LmxpbmUoZGF0YSwge3g6IFwidFwiLCB5OiBcInhcIiwgc3Ryb2tlOiBkZWVwLCBzdHJva2VXaWR0aDogMn0pXTtcbiAgaWYgKHBhcnRzLmxlbmd0aCA9PT0gMSkge1xuICAgIGNvbnN0IHcgPSBwYXJ0c1swXSwgUCA9IDEwMDAgLyB3LmYsIHQwID0gLXcucGggLyAoMiAqIE1hdGguUEkgKiB3LmYpICogMTAwMDsgICAvLyBwZXJpb2QsIGZpcnN0IHBlYWsgKG1zKVxuICAgIGNvbnN0IHJlZiA9IHRzLm1hcCh0ID0+ICh7dCwgeDogdy5BICogTWF0aC5jb3MoMiAqIE1hdGguUEkgKiB3LmYgKiB0IC8gMTAwMCl9KSk7XG4gICAgY29uc3QgeVQgPSAxLjQgKiB3LkEsIG1pZCA9IHQwICsgMS41ICogUCwgc3ViID0gXCJcIjtcbiAgICBjb25zdCBhcnJvdyA9ICh4MSwgeTEsIHgyLCB5MikgPT4gUGxvdC5hcnJvdyhbe3gxLCB5MSwgeDIsIHkyfV0sIHt4MTogXCJ4MVwiLCB5MTogXCJ5MVwiLCB4MjogXCJ4MlwiLCB5MjogXCJ5MlwiLCBzdHJva2U6IHdhcm0sIHN0cm9rZVdpZHRoOiAxLjYsIGhlYWRMZW5ndGg6IDd9KTtcbiAgICBjb25zdCBsYWJlbCA9ICh4LCB5LCBzLCBvcHQgPSB7fSkgPT4gUGxvdC50ZXh0KFt7eCwgeSwgc31dLCB7eDogXCJ4XCIsIHk6IFwieVwiLCB0ZXh0OiBcInNcIiwgZmlsbDogd2FybSwgZm9udFNpemU6IDEzLCBmb250V2VpZ2h0OiA2MDAsIC4uLm9wdH0pO1xuICAgIG1hcmtzLnVuc2hpZnQoUGxvdC5saW5lKHJlZiwge3g6IFwidFwiLCB5OiBcInhcIiwgc3Ryb2tlOiBsaW5lLCBzdHJva2VEYXNoYXJyYXk6IFwiNCA0XCJ9KSk7XG4gICAgbWFya3MucHVzaChcbiAgICAgIGFycm93KHQwICsgMiAqIFAsIDAsIHQwICsgMiAqIFAsIHcuQSksIGxhYmVsKHQwICsgMiAqIFAsIHcuQSAvIDIsIGBBJHtzdWJ9YCwge2R4OiA4LCB0ZXh0QW5jaG9yOiBcInN0YXJ0XCJ9KSxcbiAgICAgIGFycm93KG1pZCwgeVQsIHQwICsgUCwgeVQpLCBhcnJvdyhtaWQsIHlULCB0MCArIDIgKiBQLCB5VCksXG4gICAgICBsYWJlbCh0MCArIDIgKiBQLCB5VCwgYFQgPSAke1AudG9GaXhlZCgxKX0gbXMsICBmJHtzdWJ9ID0gMS9UID0gJHt3LmZ9IEh6YCwge2R4OiA2LCB0ZXh0QW5jaG9yOiBcInN0YXJ0XCJ9KSxcbiAgICAgIGFycm93KDAsIC0xLjQgKiB3LkEsIHQwLCAtMS40ICogdy5BKSxcbiAgICAgIGxhYmVsKHQwLCAtMS40ICogdy5BLCBgz4Yke3N1Yn06IHN0YXJ0cyAke3QwLnRvRml4ZWQoMSl9IG1zIGxhdGVgLCB7ZHg6IDYsIHRleHRBbmNob3I6IFwic3RhcnRcIn0pXG4gICAgKTtcbiAgfVxuICByZXR1cm4gUGxvdC5wbG90KHtcbiAgICB3aWR0aDogTWF0aC5taW4od2lkdGgsIDc2MCksIGhlaWdodDogMjgwLCBtYXJnaW5MZWZ0OiA0NSxcbiAgICB4OiB7bGFiZWw6IFwidGltZSAobXMpXCIsIGRvbWFpbjogWzAsIHNwYW5dfSwgeToge2xhYmVsOiBcImFjY2VsZXJhdGlvblwiLCBkb21haW46IFsteW1heCwgeW1heF0sIHRpY2tzOiA1fSxcbiAgICBzdHlsZToge2ZvbnRGYW1pbHk6IFwiSW50ZXIsIHNhbnMtc2VyaWZcIiwgZm9udFNpemU6IDEyfSxcbiAgICBtYXJrc1xuICB9KTtcbn1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBzcGVjU2hvd24gPSBJbnB1dHMucmFkaW8oW1wiVW5iYWxhbmNlZCBzaGFmdFwiLCBcIkZhbiBibGFkZXNcIiwgXCJCb3RoIHRvZ2V0aGVyXCIsIFwiV2hvbGUgcm9vbVwiXSwge3ZhbHVlOiBcIlVuYmFsYW5jZWQgc2hhZnRcIiwgbGFiZWw6IFwiU2hvd1wifSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IntcbiAgY29uc3QgZGVlcCA9IFwiIzFGNkY1QVwiLCB3YXJtID0gXCIjRDk3OTNEXCIsIGxpbmUgPSBcIiNDOEM4QzhcIjtcbiAgY29uc3Qgc2hhZnQgPSB7QTogMS4wLCBmOiAxNi41fTsgICAgICAgICAgICAgICAgICAgICAgICAgIC8vIDk5MCBycG0sIG9uY2UgcGVyIHJldm9sdXRpb25cbiAgY29uc3QgZmFuICAgPSB7QTogMC41LCBmOiA5OS4wfTsgICAgICAgICAgICAgICAgICAgICAgICAgIC8vIHRoZSBzYW1lIHNwZWVkLCBzaXggYmxhZGVzXG4gIGNvbnN0IG90aGVycyA9IFt7QTogLjMwLCBmOiAyNC42N30sIHtBOiAuMjUsIGY6IDQ4LjMzfSwge0E6IC4zNSwgZjogOTYuNjd9LCB7QTogLjI1LCBmOiAxNzIuN31dO1xuICBjb25zdCBwYXJ0cyA9IHtcIlVuYmFsYW5jZWQgc2hhZnRcIjogW3NoYWZ0XSwgXCJGYW4gYmxhZGVzXCI6IFtmYW5dLFxuICAgICAgICAgICAgICAgICBcIkJvdGggdG9nZXRoZXJcIjogW3NoYWZ0LCBmYW5dLCBcIldob2xlIHJvb21cIjogW3NoYWZ0LCBmYW4sIC4uLm90aGVyc119W3NwZWNTaG93bl07XG4gIGNvbnN0IHNvcnRlZCA9IFsuLi5wYXJ0c10uc29ydCgoYSwgYikgPT4gYS5mIC0gYi5mKTsgICAgICAvLyBsYWJlbHMgYWx0ZXJuYXRlIHJvd3MgaW4gZnJlcXVlbmN5IG9yZGVyXG4gIC8vIGFuIGFtcGxpdHVkZSBhcnJvdyBnb2VzIHRvIHRoZSBsZWZ0IG9mIGEgbGluZSB3aGVuIGFub3RoZXIgbGluZSBmb2xsb3dzIHdpdGhpbiAxMCBIeiwgb3RoZXJ3aXNlIHRvIHRoZSByaWdodFxuICBjb25zdCBzaWRlT2YgPSB3ID0+IHsgY29uc3Qgbnh0ID0gc29ydGVkW3NvcnRlZC5pbmRleE9mKHcpICsgMV07IHJldHVybiBueHQgJiYgbnh0LmYgLSB3LmYgPCAxMCA/IC0xIDogMTsgfTtcbiAgY29uc3QgbWFya3MgPSBbUGxvdC5ydWxlWShbMF0sIHtzdHJva2U6IGxpbmV9KSxcbiAgICAgICAgICAgICAgICAgUGxvdC5ydWxlWChwYXJ0cyx7eDogXCJmXCIsIHkxOiAwLCB5MjogXCJBXCIsIHN0cm9rZTogZGVlcCwgc3Ryb2tlV2lkdGg6IDN9KSxcbiAgICAgICAgICAgICAgICAgUGxvdC5hcnJvdyhwYXJ0cy5tYXAodyA9PiAoe3gxOiB3LmYgKyBzaWRlT2YodykgKiAzLCB5MTogMCwgeDI6IHcuZiArIHNpZGVPZih3KSAqIDMsIHkyOiB3LkF9KSksIHt4MTogXCJ4MVwiLCB5MTogXCJ5MVwiLCB4MjogXCJ4MlwiLCB5MjogXCJ5MlwiLCBzdHJva2U6IHdhcm0sIHN0cm9rZVdpZHRoOiAxLjYsIGhlYWRMZW5ndGg6IDd9KSxcbiAgICAgICAgICAgICAgICAgUGxvdC50ZXh0KHBhcnRzLmZpbHRlcih3ID0+IHNpZGVPZih3KSA+IDApLm1hcCh3ID0+ICh7eDogdy5mICsgMywgeTogdy5BIC8gMiwgczogYEEgPSAke3cuQX1gfSkpLCB7eDogXCJ4XCIsIHk6IFwieVwiLCB0ZXh0OiBcInNcIiwgZmlsbDogd2FybSwgZm9udFNpemU6IDEzLCBmb250V2VpZ2h0OiA2MDAsIGR4OiA2LCB0ZXh0QW5jaG9yOiBcInN0YXJ0XCJ9KSxcbiAgICAgICAgICAgICAgICAgUGxvdC50ZXh0KHBhcnRzLmZpbHRlcih3ID0+IHNpZGVPZih3KSA8IDApLm1hcCh3ID0+ICh7eDogdy5mIC0gMywgeTogdy5BIC8gMiwgczogYEEgPSAke3cuQX1gfSkpLCB7eDogXCJ4XCIsIHk6IFwieVwiLCB0ZXh0OiBcInNcIiwgZmlsbDogd2FybSwgZm9udFNpemU6IDEzLCBmb250V2VpZ2h0OiA2MDAsIGR4OiAtNiwgdGV4dEFuY2hvcjogXCJlbmRcIn0pLFxuICAgICAgICAgICAgICAgICBQbG90LmRvdChwYXJ0cywge3g6IFwiZlwiLCB5OiAwLCByOiA4LCBzdHJva2U6IHdhcm0sIHN0cm9rZVdpZHRoOiAxLjYsIGZpbGw6IFwibm9uZVwifSksXG4gICAgICAgICAgICAgICAgIFBsb3QudGV4dChzb3J0ZWQuZmlsdGVyKCh3LCBpKSA9PiBpICUgMiA9PT0gMCkubWFwKHcgPT4gKHt4OiB3LmYsIHk6IDAsIHM6IGBmID0gJHt3LmZ9IEh6YH0pKSwge3g6IFwieFwiLCB5OiBcInlcIiwgdGV4dDogXCJzXCIsIGZpbGw6IHdhcm0sIGZvbnRTaXplOiAxMiwgZm9udFdlaWdodDogNjAwLCBkeTogMTZ9KSxcbiAgICAgICAgICAgICAgICAgUGxvdC50ZXh0KHNvcnRlZC5maWx0ZXIoKHcsIGkpID0+IGkgJSAyID09PSAxKS5tYXAodyA9PiAoe3g6IHcuZiwgeTogMCwgczogYGYgPSAke3cuZn0gSHpgfSkpLCB7eDogXCJ4XCIsIHk6IFwieVwiLCB0ZXh0OiBcInNcIiwgZmlsbDogd2FybSwgZm9udFNpemU6IDEyLCBmb250V2VpZ2h0OiA2MDAsIGR5OiAzMn0pXTtcbiAgcmV0dXJuIFBsb3QucGxvdCh7XG4gICAgd2lkdGg6IE1hdGgubWluKHdpZHRoLCA3NjApLCBoZWlnaHQ6IDI4MCwgbWFyZ2luTGVmdDogNDUsXG4gICAgeDoge2xhYmVsOiBcImZyZXF1ZW5jeSAoSHopXCIsIGRvbWFpbjogWzAsIDIwMF19LCB5OiB7bGFiZWw6IFwiYWNjZWxlcmF0aW9uXCIsIGRvbWFpbjogWy0wLjMsIDEuMl0sIHRpY2tzOiA0fSxcbiAgICBzdHlsZToge2ZvbnRGYW1pbHk6IFwiSW50ZXIsIHNhbnMtc2VyaWZcIiwgZm9udFNpemU6IDEyfSxcbiAgICBtYXJrc1xuICB9KTtcbn1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiB0b25lID0gSW5wdXRzLnJhbmdlKFswLCAyMF0sIHt2YWx1ZTogMiwgc3RlcDogMC4xLCBsYWJlbDogXCJUb25lIChIeilcIn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTYiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ7XG4gIGNvbnN0IGZzID0gMTAsIFQgPSAxLjU7XG4gIGNvbnN0IGFsaWFzID0gTWF0aC5hYnModG9uZSAtIGZzICogTWF0aC5yb3VuZCh0b25lIC8gZnMpKTtcbiAgY29uc3QgdCA9IGQzLnJhbmdlKDAsIFQsIDAuMDAyKTtcbiAgY29uc3QgcmVhbCA9IHQubWFwKHggPT4gKHt4LCB5OiBNYXRoLmNvcygyICogTWF0aC5QSSAqIHRvbmUgKiB4KX0pKTtcbiAgY29uc3QgYWxpID0gdC5tYXAoeCA9PiAoe3gsIHk6IE1hdGguY29zKDIgKiBNYXRoLlBJICogYWxpYXMgKiB4KX0pKTtcbiAgY29uc3Qgc2FtcCA9IGQzLnJhbmdlKDAsIFQsIDEgLyBmcykubWFwKHggPT4gKHt4LCB5OiBNYXRoLmNvcygyICogTWF0aC5QSSAqIHRvbmUgKiB4KX0pKTtcbiAgcmV0dXJuIGh0bWxgPGRpdiBzdHlsZT1cImRpc3BsYXk6ZmxleDtmbGV4LWRpcmVjdGlvbjpjb2x1bW47YWxpZ24taXRlbXM6Y2VudGVyO3RleHQtYWxpZ246Y2VudGVyXCI+JHtQbG90LnBsb3Qoe1xuICAgIHdpZHRoOiBNYXRoLm1pbih3aWR0aCwgNzYwKSwgaGVpZ2h0OiAyMjAsIG1hcmdpbkxlZnQ6IDQ1LFxuICAgIHg6IHtsYWJlbDogXCJ0aW1lIChzKVwifSwgeToge2xhYmVsOiBudWxsLCBkb21haW46IFstMS4xLCAxLjFdLCB0aWNrczogM30sXG4gICAgc3R5bGU6IHtmb250RmFtaWx5OiBcIkludGVyLCBzYW5zLXNlcmlmXCIsIGZvbnRTaXplOiAxMn0sXG4gICAgbWFya3M6IFtcbiAgICAgIFBsb3QubGluZShyZWFsLCB7eDogXCJ4XCIsIHk6IFwieVwiLCBzdHJva2U6IFwiI0M4QzhDOFwifSksXG4gICAgICBQbG90LmxpbmUoYWxpLCB7eDogXCJ4XCIsIHk6IFwieVwiLCBzdHJva2U6IFwiIzREQjc5QVwiLCBzdHJva2VXaWR0aDogMn0pLFxuICAgICAgUGxvdC5kb3Qoc2FtcCwge3g6IFwieFwiLCB5OiBcInlcIiwgZmlsbDogXCIjMUY2RjVBXCIsIHI6IDR9KVxuICAgIF19KX08cCBzdHlsZT1cImZvbnQtc2l6ZTouOXJlbTttYXJnaW46MFwiPlRvbmUgJHt0b25lLnRvRml4ZWQoMSl9IEh6LCBsb29rcyBsaWtlICR7YWxpYXMudG9GaXhlZCgxKX0gSHouPC9wPjwvZGl2PmBcbn1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnc2hvd24nKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnc3BlY1Nob3duJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3RvbmUnKSJ9XX0=
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../signal-analysis";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../signal-analysis/index.html" class="pagination-link" aria-label="Signal Processing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Signal Processing</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../signal-analysis/2-spectrum-defects.html" class="pagination-link" aria-label="Automated identification of [unbalanced machinery]{.accent}">
+        <span class="nav-page-text">Automated identification of <span class="accent">unbalanced machinery</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p><span class="foot-name">ROBERTO<br>— TÉLLEZ DOMÍNGUEZ</span></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><a href="mailto:rtellezd46@gmail.com">Email</a> &nbsp;·&nbsp; <a href="https://es.linkedin.com/in/roberto-tellez-dominguez">LinkedIn</a> &nbsp;·&nbsp; <a href="https://scholar.google.es/citations?hl=es&amp;user=Xlg1JDwAAAAJ">Scholar</a> &nbsp;·&nbsp; <a href="https://arxiv.org/search/math-ph?searchtype=author&amp;query=Tellez-Dominguez,+R">arXiv</a> &nbsp;·&nbsp; <a href="https://orcid.org/0000-0002-8348-253X">ORCID</a> &nbsp;·&nbsp; <a href="https://ncatlab.org/nlab/show/Roberto+T%C3%A9llez+Dom%C3%ADnguez">nLab</a></p>
+</div>
+  </div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Blog pages: a button that shows or hides the side menus (hidden by
+  // default; the choice is remembered from page to page).
+  var main = document.querySelector('body.nav-sidebar main.content');
+  if (main) {
+    var root = document.documentElement, b = document.createElement('button');
+    b.type = 'button'; b.className = 'menu-toggle';
+    var draw = function () {
+      var on = root.classList.contains('menus-on'), t = on ? 'Hide menus' : 'Show menus';
+      b.innerHTML = '<span class="bars" aria-hidden="true"></span><span class="slide"><span>' + t + '</span><span aria-hidden="true">' + t + '</span></span>';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
+    b.addEventListener('click', function () {
+      root.classList.toggle('menus-on');
+      try { localStorage.setItem('menus-on', root.classList.contains('menus-on') ? '1' : '0'); } catch (e) {}
+      draw();
+    });
+    // The choice is kept from entry to entry while the reader stays in the blog.
+    try { if (localStorage.getItem('menus-on') === '1') root.classList.add('menus-on'); } catch (e) {}
+    draw(); main.insertBefore(b, main.firstChild);
+  } else if (!document.getElementById('quarto-sidebar') && !/blog\.html$/.test(location.pathname)) {
+    // Outside the blog (the home page, CV, publications, contact): the menus
+    // are hidden again, so that the next visit to the blog starts closed.
+    try { localStorage.setItem('menus-on', '0'); } catch (e) {}
+  }
+  // "Blog" in the header: a click opens All entries (blog.html, found from the
+  // link to the publications page, so that it works from any folder); the
+  // submenu opens on hover, as before.
+  var pubLink = document.querySelector('.navbar a[href$="publications.html"]');
+  document.querySelectorAll('.navbar .nav-item.dropdown > .dropdown-toggle').forEach(function (t) {
+    if (pubLink && t.textContent.indexOf('Blog') >= 0) {
+      t.setAttribute('href', pubLink.getAttribute('href').replace(/publications\.html$/, 'blog.html'));
+      // Bootstrap's dropdown would stop the click; the hover in the stylesheet opens the submenu.
+      t.removeAttribute('data-bs-toggle');
+    }
+  });
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.navbar-nav .nav-link > .menu-text').forEach(function (el) {
+    var label = el.textContent;
+    el.classList.add('slide');
+    el.textContent = '';
+    for (var i = 0; i < 2; i++) {
+      var s = document.createElement('span');
+      s.textContent = label;
+      if (i === 1) s.setAttribute('aria-hidden', 'true');
+      el.appendChild(s);
+    }
+  });
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Theory and case-study labels on the cards get their own colours.
+  document.querySelectorAll('.quarto-listing .listing-category').forEach(function (el) {
+    var t = el.textContent.trim();
+    if (t === 'Theory') el.classList.add('kind-theory');
+    if (t === 'Case study') el.classList.add('kind-case-study');
+  });
+  // The side menu numbers the entries of each series by their place in the menu
+  // (the titles come from the entries' own files, so they never go stale).
+  document.querySelectorAll('#quarto-sidebar ul.sidebar-section').forEach(function (ul) {
+    var k = 0;
+    ul.querySelectorAll('a.sidebar-link').forEach(function (a) {
+      k++;
+      var t = a.querySelector('.menu-text') || a;
+      if (!/^\d+ · /.test(t.textContent.trim())) t.textContent = k + ' · ' + t.textContent.trim();
+    });
+  });
+  // Each card shows the number of its entry, as in the side menu.
+  var num = {};
+  document.querySelectorAll('#quarto-sidebar a.sidebar-link').forEach(function (a) {
+    var m = /^(\d+)\s/.exec(a.textContent.trim());
+    if (m) num[(a.getAttribute('href') || '').split('/').pop()] = m[1];
+  });
+  document.querySelectorAll('.quarto-listing .quarto-grid-link').forEach(function (a) {
+    var n = num[(a.getAttribute('href') || '').split('/').pop()];
+    var t = a.querySelector('.card-title');
+    if (n && t && !t.querySelector('.entry-num')) {
+      var s = document.createElement('span');
+      s.className = 'entry-num'; s.textContent = n;
+      t.insertBefore(s, t.firstChild);
+    }
+  });
+  // In a series, the menu opens only the series of the page: the others show their title.
+  document.querySelectorAll('#quarto-sidebar ul.sidebar-section').forEach(function (ul) {
+    if (ul.querySelector('.sidebar-link.active')) return;
+    ul.classList.remove('show');
+    var t = ul.parentElement.querySelector('.sidebar-item-toggle');
+    if (t) t.setAttribute('aria-expanded', 'false');
+  });
+  // Pages of a series: All entries / Theory entries / Case studies.
+  // The entries that stay are moved up, so that no space is left between them.
+  var bar = document.getElementById('kind-filter');
+  if (!bar) return;
+  // the grid cells of the listing are its direct children (one per entry)
+  var box = document.querySelector('#listing-entries .list');
+  var cells = box ? Array.prototype.slice.call(box.children) : [];
+  var buttons = bar.querySelectorAll('button');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var want = b.getAttribute('data-kind');
+      buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      var shown = [], hidden = [];
+      cells.forEach(function (cell) {
+        var cats = Array.prototype.map.call(cell.querySelectorAll('.listing-category'), function (c) { return c.textContent.trim(); });
+        var ok = want === 'all' || (want === 'theory' && cats.indexOf('Theory') >= 0) || (want === 'case-study' && cats.indexOf('Case study') >= 0);
+        (ok ? shown : hidden).push(cell);
+      });
+      shown.concat(hidden).forEach(function (item) { box.appendChild(item); });
+      shown.forEach(function (item) { item.style.display = ''; });
+      hidden.forEach(function (item) { item.style.display = 'none'; });
+    });
+  });
+});
+</script>
+
+
+
+
+</body></html>

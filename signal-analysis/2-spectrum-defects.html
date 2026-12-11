@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-25">
+<meta name="description" content="A program that determines whether a rotating shaft is unbalanced. Tested on recordings of a real shaft with four unbalance strengths.">
+
+<title>Automated identification of unbalanced machinery – Roberto Téllez Domínguez</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../signal-analysis/4-beyond-spectrum.html" rel="next">
+<link href="../signal-analysis/1-spectrum.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-3a09cef2f9a40119762d3d08cb9cec3b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&amp;family=JetBrains+Mono:wght@400&amp;family=Space+Mono:wght@400&amp;display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">ROBERTO —TÉLLEZ DOMÍNGUEZ</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-blog" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Blog</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-blog">    
+        <li>
+    <a class="dropdown-item" href="../signal-analysis/index.html">
+ <span class="dropdown-text">Signal Processing</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../wave-modelling/index.html">
+ <span class="dropdown-text">Wave Modelling</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../connect.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <a class="flex-grow-1 no-decor" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+          <h1 class="quarto-secondary-nav-title">Automated identification of <span class="accent">unbalanced machinery</span> <span class="kind kind-case-study"><svg class="kind-icon" width="11" height="11" viewbox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="currentColor"></rect></svg><span>Case study</span></span></h1>
+        </a>     
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../blog.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">All series</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../signal-analysis/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Signal Processing</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Signal Processing">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../signal-analysis/1-spectrum.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What a <span class="accent">spectrum</span> tells you</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../signal-analysis/2-spectrum-defects.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Automated identification of <span class="accent">unbalanced machinery</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../signal-analysis/4-beyond-spectrum.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="accent">Beyond</span> the spectrum</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../signal-analysis/5-advanced-defects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Automated identification of <span class="accent">bearing defects</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../wave-modelling/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Wave Modelling</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Wave Modelling">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../wave-modelling/1-modes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computing the <span class="accent">vibration modes</span> of a structure</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#what-an-analyst-looks-for" id="toc-what-an-analyst-looks-for" class="nav-link active" data-scroll-target="#what-an-analyst-looks-for">What an analyst looks for</a></li>
+  <li><a href="#what-the-computer-looks-for" id="toc-what-the-computer-looks-for" class="nav-link" data-scroll-target="#what-the-computer-looks-for">What the computer looks for</a></li>
+  <li><a href="#the-result" id="toc-the-result" class="nav-link" data-scroll-target="#the-result">The result</a></li>
+  <li><a href="#reading-the-result" id="toc-reading-the-result" class="nav-link" data-scroll-target="#reading-the-result">Reading the result</a></li>
+  <li><a href="#limits-and-where-this-leads" id="toc-limits-and-where-this-leads" class="nav-link" data-scroll-target="#limits-and-where-this-leads">Limits and where this leads</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title d-none d-lg-block">Automated identification of <span class="accent">unbalanced machinery</span> <span class="kind kind-case-study"><svg class="kind-icon" width="11" height="11" viewbox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="currentColor"></rect></svg><span>Case study</span></span></h1>
+<p class="subtitle lead"><a href="index.html">Signal Processing</a></p>
+  </div>
+
+<div>
+  <div class="description">
+    A program that determines whether a rotating shaft is unbalanced. Tested on recordings of a real shaft with four unbalance strengths.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">25 November 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="meta">
+<p>Reading time: about 5 minutes</p>
+</div>
+<div class="question">
+<p>Is it possible for a computer program to <strong>identify unbalance</strong> in a rotating machine, assuming the rotational speed is known?</p>
+</div>
+<p>This is the case study for what we learned in <a href="../signal-analysis/1-spectrum.html">What a spectrum tells you</a>. It uses <strong>real measurements</strong> of a shaft driven by a DC motor, which passes through a roller bearing, from the Fraunhofer IIS/EAS unbalance dataset <span class="citation" data-cites="fraunhofer">(<a href="#ref-fraunhofer" role="doc-biblioref">Mey et al. 2020</a>)</span>. Unbalance masses of two sizes were attached to the shaft at three radii, with a 3D-printed holder, giving four unbalance strengths. The shaft without masses is the healthy case. The vibration is sampled at 4096 values per second, and the speed of the shaft is measured along with it.</p>
+<div id="tbl-data" class="cell quarto-float quarto-figure quarto-figure-center" data-execution_count="2">
+<figure class="quarto-float quarto-float-tbl figure">
+<div aria-describedby="tbl-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="cell table table-sm table-striped small">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Condition</th>
+<th>Mass (g)</th>
+<th>Radius (mm)</th>
+<th>Strength (g mm)</th>
+<th>Development speeds</th>
+<th>Evaluation speeds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>healthy</td>
+<td>none</td>
+<td>none</td>
+<td>0</td>
+<td>630 to 2330 rpm</td>
+<td>1060 to 1900 rpm</td>
+</tr>
+<tr class="even">
+<td>unbalance 1</td>
+<td>3.281</td>
+<td>14</td>
+<td>46</td>
+<td>630 to 2330 rpm</td>
+<td>1060 to 1900 rpm</td>
+</tr>
+<tr class="odd">
+<td>unbalance 2</td>
+<td>3.281</td>
+<td>18.5</td>
+<td>61</td>
+<td>630 to 2330 rpm</td>
+<td>1060 to 1900 rpm</td>
+</tr>
+<tr class="even">
+<td>unbalance 3</td>
+<td>3.281</td>
+<td>23</td>
+<td>75</td>
+<td>630 to 2330 rpm</td>
+<td>1060 to 1900 rpm</td>
+</tr>
+<tr class="odd">
+<td>unbalance 4</td>
+<td>6.614</td>
+<td>23</td>
+<td>152</td>
+<td>630 to 2330 rpm</td>
+<td>1060 to 1900 rpm</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: The conditions of the shaft. Each condition has development recordings (D) and evaluation recordings (E).
+</figcaption>
+</figure>
+</div>
+<p>We split each recording into blocks of one second. The blocks from the development recordings will be used to determine some parameters of our program, while the blocks from the evaluation recordings will be used to test it.</p>
+<section id="what-an-analyst-looks-for" class="level2">
+<h2 data-anchor-id="what-an-analyst-looks-for">What an analyst looks for</h2>
+<p>An unbalance pulls on the shaft <strong>once per revolution</strong>. It therefore produces a line in the spectrum at the rotation frequency <span class="math inline">\(f_r\)</span>. The following figure shows the spectra of one block per condition, at about 1200 rpm. The line at the rotation frequency is clear, and it grows with the strength of the unbalance. We see that a line at the rotation frequency is present even without masses, so the question is how much larger it must be to call a shaft unbalanced.</p>
+<div id="cell-fig-samples" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div id="fig-samples" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-samples-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="2-spectrum-defects_files/figure-html/fig-samples-output-1.png" width="826" height="562" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-samples-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The spectrum of one block of one second from each condition, at about 1200 rpm. Triangles mark the rotation frequency.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<details class="code-fold"><summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>FS <span class="op">=</span> <span class="dv">4096</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path(<span class="st">'C:</span><span class="ch">\\</span><span class="st">Users</span><span class="ch">\\</span><span class="st">rtell</span><span class="ch">\\</span><span class="st">Desktop</span><span class="ch">\\</span><span class="st">Matemáticas</span><span class="ch">\\</span><span class="st">Hermann-Weyl</span><span class="ch">\\</span><span class="st">Portfolio_Waves</span><span class="ch">\\</span><span class="st">site</span><span class="ch">\\</span><span class="st">data</span><span class="ch">\\</span><span class="st">fraunhofer'</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> blocks():</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Dictionary: file name ('0D', ..., '4E') -&gt; (blocks of 4096 samples, measured rpm per block)."""</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> np.load(ROOT <span class="op">/</span> <span class="st">"fraunhofer_blocks.npz"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    names <span class="op">=</span> [<span class="st">"0D"</span>, <span class="st">"1D"</span>, <span class="st">"2D"</span>, <span class="st">"3D"</span>, <span class="st">"4D"</span>, <span class="st">"0E"</span>, <span class="st">"1E"</span>, <span class="st">"2E"</span>, <span class="st">"3E"</span>, <span class="st">"4E"</span>]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {n: (d[n <span class="op">+</span> <span class="st">"_x"</span>], d[n <span class="op">+</span> <span class="st">"_rpm"</span>]) <span class="cf">for</span> n <span class="kw">in</span> names}</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> spectrum(x):</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> np.fft.rfftfreq(x.size, <span class="dv">1</span> <span class="op">/</span> FS)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> signal.windows.hann(x.size, sym<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> f, <span class="dv">2</span> <span class="op">*</span> np.<span class="bu">abs</span>(np.fft.rfft((x <span class="op">-</span> x.mean()) <span class="op">*</span> w)) <span class="op">/</span> w.<span class="bu">sum</span>()</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sample_spectra(block<span class="op">=</span><span class="dv">3</span>):</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Spectrum of one block of each of four conditions (no unbalance, 1, 3 and 4), at about</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co">    1200 rpm, with a triangle at the rotation frequency."""</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> wavelib.style <span class="im">import</span> DEEP, TEAL, WARM, GREY</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> blocks()</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    picks <span class="op">=</span> [(<span class="st">"0E"</span>, <span class="st">"no unbalance"</span>), (<span class="st">"1E"</span>, <span class="st">"strength 1"</span>), (<span class="st">"3E"</span>, <span class="st">"strength 3"</span>), (<span class="st">"4E"</span>, <span class="st">"strength 4"</span>)]</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">7.4</span>, <span class="fl">5.0</span>), layout<span class="op">=</span><span class="st">"constrained"</span>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    ymax <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    spectra <span class="op">=</span> []</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name, label <span class="kw">in</span> picks:</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        x, rpm <span class="op">=</span> data[name][<span class="dv">0</span>][block], data[name][<span class="dv">1</span>][block]</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        f, A <span class="op">=</span> spectrum(x)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        spectra.append((f, A, rpm, label))</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        ymax <span class="op">=</span> <span class="bu">max</span>(ymax, A[(f <span class="op">&gt;</span> <span class="dv">2</span>) <span class="op">&amp;</span> (f <span class="op">&lt;=</span> <span class="dv">300</span>)].<span class="bu">max</span>())</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> ax, (f, A, rpm, label) <span class="kw">in</span> <span class="bu">zip</span>(axes.ravel(), spectra):</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>        m <span class="op">=</span> (f <span class="op">&gt;</span> <span class="dv">2</span>) <span class="op">&amp;</span> (f <span class="op">&lt;=</span> <span class="dv">300</span>)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>        ax.plot(f[m], A[m], lw<span class="op">=</span><span class="fl">.9</span>, color<span class="op">=</span>DEEP)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>        ax.fill_between(f[m], <span class="dv">0</span>, A[m], color<span class="op">=</span>TEAL, alpha<span class="op">=</span><span class="fl">.3</span>, lw<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>        fr <span class="op">=</span> rpm <span class="op">/</span> <span class="fl">60.0</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>        ax.plot([fr], [ymax <span class="op">*</span> <span class="fl">1.08</span>], <span class="st">"v"</span>, color<span class="op">=</span>WARM, ms<span class="op">=</span><span class="dv">6</span>, ls<span class="op">=</span><span class="st">"none"</span>)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>        ax.<span class="bu">set</span>(xlim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">300</span>), ylim<span class="op">=</span>(<span class="dv">0</span>, ymax <span class="op">*</span> <span class="fl">1.2</span>), xlabel<span class="op">=</span><span class="st">"frequency (Hz)"</span>, ylabel<span class="op">=</span><span class="st">"amplitude"</span>,</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>               title<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">, </span><span class="sc">{</span>rpm<span class="sc">:.0f}</span><span class="ss"> rpm (</span><span class="sc">{</span>fr<span class="sc">:.2f}</span><span class="ss"> Hz)"</span>)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fig</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</section>
+<section id="what-the-computer-looks-for" class="level2">
+<h2 data-anchor-id="what-the-computer-looks-for">What the computer looks for</h2>
+<p>We want to design a <strong>rule</strong> that allows a computer program to find out whether a spectrum <span class="math inline">\(X(f)\)</span> has a line at <span class="math inline">\(f=f_r\)</span>. More precisely, it should identify whether the maximum value of <span class="math inline">\(X(f)\)</span> within a small interval around <span class="math inline">\(f_r\)</span> (which accounts for noise, leakage and small variations in rotational speed) is big compared to the typical value of <span class="math inline">\(X(f)\)</span> away, but not far, from <span class="math inline">\(f_r\)</span>. In formulas, we may define <span class="math display">\[
+P(f_r)=\max_{|f-f_r|\le \tau(f_r)} X(f),\qquad
+M(f_r)=\operatorname{median}\{X(f):\ s&lt;|f-f_r|\le h\},
+\]</span> <span class="math display">\[
+S(f_r)=\log_{10}\!\Big(\frac{P(f_r)}{M(f_r)}+10^{-3}\Big).
+\]</span> Here the tolerance is <span class="math inline">\(\tau(f_r)=\max \{a\,\Delta f,\ b\,f_r\}\)</span>, with <span class="math inline">\(a=\)</span> 3.91 and <span class="math inline">\(b=\)</span> 0.0249, and <span class="math inline">\(\Delta f = 1/1\text{ s} = 1\text{ Hz}\)</span> the frequency resolution of a block. The surroundings are the frequencies between <span class="math inline">\(s=\)</span> 54.5 Hz and <span class="math inline">\(h=\)</span> 96.4 Hz away from <span class="math inline">\(f_r\)</span>. Then <span class="math inline">\(S(f_r)=0\)</span> means the peak is as high as its surroundings, and <span class="math inline">\(S(f_r)=\theta=\)</span> 2.53 means it is about 340 times higher.</p>
+<p>The final rule is that the shaft is considered unbalanced if <span class="math inline">\(S(f_r) &gt; \theta\)</span>, where the threshold is <span class="math inline">\(\theta=\)</span> 2.53.</p>
+<p>The parameters <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>, <span class="math inline">\(s\)</span>, <span class="math inline">\(h\)</span> and <span class="math inline">\(\theta\)</span> are not chosen by hand. They are the result of performing <strong>Bayesian optimisation</strong> with SMAC3 for the balanced accuracy of the rule, using the development recordings. The optimisation code is shown below.</p>
+<details class="code-fold"><summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>FS <span class="op">=</span> <span class="dv">4096</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path(<span class="st">'C:</span><span class="ch">\\</span><span class="st">Users</span><span class="ch">\\</span><span class="st">rtell</span><span class="ch">\\</span><span class="st">Desktop</span><span class="ch">\\</span><span class="st">Matemáticas</span><span class="ch">\\</span><span class="st">Hermann-Weyl</span><span class="ch">\\</span><span class="st">Portfolio_Waves</span><span class="ch">\\</span><span class="st">site</span><span class="ch">\\</span><span class="st">data</span><span class="ch">\\</span><span class="st">fraunhofer'</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> blocks():</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Dictionary: file name ('0D', ..., '4E') -&gt; (blocks of 4096 samples, measured rpm per block)."""</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> np.load(ROOT <span class="op">/</span> <span class="st">"fraunhofer_blocks.npz"</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    names <span class="op">=</span> [<span class="st">"0D"</span>, <span class="st">"1D"</span>, <span class="st">"2D"</span>, <span class="st">"3D"</span>, <span class="st">"4D"</span>, <span class="st">"0E"</span>, <span class="st">"1E"</span>, <span class="st">"2E"</span>, <span class="st">"3E"</span>, <span class="st">"4E"</span>]</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {n: (d[n <span class="op">+</span> <span class="st">"_x"</span>], d[n <span class="op">+</span> <span class="st">"_rpm"</span>]) <span class="cf">for</span> n <span class="kw">in</span> names}</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> spectrum(x):</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> np.fft.rfftfreq(x.size, <span class="dv">1</span> <span class="op">/</span> FS)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> signal.windows.hann(x.size, sym<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> f, <span class="dv">2</span> <span class="op">*</span> np.<span class="bu">abs</span>(np.fft.rfft((x <span class="op">-</span> x.mean()) <span class="op">*</span> w)) <span class="op">/</span> w.<span class="bu">sum</span>()</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> spectra_of(names):</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Spectra (one row per block), rotation frequencies and classes of the given files."""</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> blocks()</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    A, R, C <span class="op">=</span> [], [], []</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> names:</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        X, RP <span class="op">=</span> data[n]</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> x, r <span class="kw">in</span> <span class="bu">zip</span>(X, RP):</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>            A.append(spectrum(x)[<span class="dv">1</span>])<span class="op">;</span> R.append(r <span class="op">/</span> <span class="fl">60.0</span>)<span class="op">;</span> C.append(n[<span class="dv">0</span>])</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array(A), np.array(R), np.array(C)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> line_scores(A, fr, p):</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Score S of the rotation-frequency line of every block, for parameters p."""</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> np.fft.rfftfreq(FS, <span class="dv">1</span> <span class="op">/</span> FS)</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> f[<span class="dv">1</span>] <span class="op">-</span> f[<span class="dv">0</span>]</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> np.empty(A.shape[<span class="dv">0</span>])</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(A.shape[<span class="dv">0</span>]):</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>        q <span class="op">=</span> fr[i]</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>        tol <span class="op">=</span> <span class="bu">max</span>(p[<span class="st">"tol_bins"</span>] <span class="op">*</span> df, p[<span class="st">"tol_frac"</span>] <span class="op">*</span> q)</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>        near <span class="op">=</span> np.<span class="bu">abs</span>(f <span class="op">-</span> q)</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>        pk <span class="op">=</span> A[i][near <span class="op">&lt;=</span> tol].<span class="bu">max</span>()</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>        loc <span class="op">=</span> (near <span class="op">&lt;=</span> p[<span class="st">"half"</span>]) <span class="op">&amp;</span> (near <span class="op">&gt;</span> p[<span class="st">"skip"</span>])</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>        out[i] <span class="op">=</span> np.log10(pk <span class="op">/</span> (np.median(A[i][loc]) <span class="op">+</span> <span class="fl">1e-12</span>) <span class="op">+</span> <span class="fl">1e-3</span>)</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> balanced_for(S, C, thr):</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    pred <span class="op">=</span> S <span class="op">&gt;</span> thr</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>    present <span class="op">=</span> C <span class="op">!=</span> <span class="st">"0"</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">0.5</span> <span class="op">*</span> (pred[present].mean() <span class="op">+</span> (<span class="op">~</span>pred[<span class="op">~</span>present]).mean())</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. the parameters, by Bayesian optimisation (SMAC3) on the development recordings only</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ConfigSpace <span class="im">import</span> ConfigurationSpace, Float</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> smac <span class="im">import</span> HyperparameterOptimizationFacade, Scenario</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>Ad, Rd, Cd <span class="op">=</span> F.spectra_of([<span class="st">"0D"</span>, <span class="st">"1D"</span>, <span class="st">"2D"</span>, <span class="st">"3D"</span>, <span class="st">"4D"</span>])</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>cs <span class="op">=</span> ConfigurationSpace(seed<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>cs.add([Float(<span class="st">"tol_bins"</span>, (<span class="fl">0.5</span>, <span class="fl">4.0</span>), default<span class="op">=</span><span class="fl">1.5</span>), Float(<span class="st">"tol_frac"</span>, (<span class="fl">0.0</span>, <span class="fl">0.05</span>), default<span class="op">=</span><span class="fl">0.02</span>),</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>        Float(<span class="st">"skip"</span>, (<span class="fl">0.0</span>, <span class="fl">60.0</span>), default<span class="op">=</span><span class="fl">20.0</span>), Float(<span class="st">"width"</span>, (<span class="fl">40.0</span>, <span class="fl">400.0</span>), default<span class="op">=</span><span class="fl">130.0</span>),</span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>        Float(<span class="st">"thr"</span>, (<span class="fl">0.0</span>, <span class="fl">5.0</span>), default<span class="op">=</span><span class="fl">0.7</span>)])</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> to_p(c):</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">dict</span>(tol_bins<span class="op">=</span>c[<span class="st">"tol_bins"</span>], tol_frac<span class="op">=</span>c[<span class="st">"tol_frac"</span>], skip<span class="op">=</span>c[<span class="st">"skip"</span>],</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>                half<span class="op">=</span>c[<span class="st">"skip"</span>] <span class="op">+</span> c[<span class="st">"width"</span>]), c[<span class="st">"thr"</span>]</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> objective(cfg, seed<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>    p, thr <span class="op">=</span> to_p(<span class="bu">dict</span>(cfg))</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">1.0</span> <span class="op">-</span> F.balanced_for(F.line_scores(Ad, Rd, p), Cd, thr)</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>scenario <span class="op">=</span> Scenario(cs, deterministic<span class="op">=</span><span class="va">True</span>, n_trials<span class="op">=</span><span class="dv">150</span>, seed<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> HyperparameterOptimizationFacade(scenario, objective, overwrite<span class="op">=</span><span class="va">True</span>).optimize()</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. the rule on the development and the evaluation recordings</span></span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>Ad, Rd, Cd <span class="op">=</span> F.spectra_of([<span class="st">"0D"</span>, <span class="st">"1D"</span>, <span class="st">"2D"</span>, <span class="st">"3D"</span>, <span class="st">"4D"</span>])</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>Ae, Re, Ce <span class="op">=</span> F.spectra_of([<span class="st">"0E"</span>, <span class="st">"1E"</span>, <span class="st">"2E"</span>, <span class="st">"3E"</span>, <span class="st">"4E"</span>])</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> <span class="bu">dict</span>(tol_bins<span class="op">=</span>TOL_BINS, tol_frac<span class="op">=</span>TOL_FRAC, skip<span class="op">=</span>SKIP, half<span class="op">=</span>HALF)</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>Sd <span class="op">=</span> F.line_scores(Ad, Rd, p)</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>Se <span class="op">=</span> F.line_scores(Ae, Re, p)</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>bd, be <span class="op">=</span> F.balanced_for(Sd, Cd, THETA), F.balanced_for(Se, Ce, THETA)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</section>
+<section id="the-result" class="level2">
+<h2 data-anchor-id="the-result">The result</h2>
+<p>We evaluate every block of the evaluation recordings with our rule. The figure below shows the results predicted by the rule, against the ground truth: each row is what the rule said, and each column is the true condition of the shaft.</p>
+<div id="cell-fig-cm" class="cell" data-execution_count="8">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>called <span class="op">=</span> np.column_stack([Se <span class="op">&lt;=</span> THETA, Se <span class="op">&gt;</span> THETA])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>cm <span class="op">=</span> np.array([[np.<span class="bu">sum</span>((Ce <span class="op">==</span> c) <span class="op">&amp;</span> called[:, k]) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>)] <span class="cf">for</span> c <span class="kw">in</span> <span class="st">"01234"</span>]).T</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.2</span>, <span class="fl">3.0</span>), layout<span class="op">=</span><span class="st">"constrained"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.colors <span class="im">import</span> LinearSegmentedColormap</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>light <span class="op">=</span> LinearSegmentedColormap.from_list(<span class="st">"light"</span>, [<span class="st">"#FFFFFF"</span>, <span class="st">"#B9E3D5"</span>, <span class="st">"#4DB79A"</span>, <span class="st">"#1F6F5A"</span>])</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>im <span class="op">=</span> ax.imshow(cm, cmap<span class="op">=</span>light, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span>cm.<span class="bu">max</span>())</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>):</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>):</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        dark <span class="op">=</span> im.norm(cm[i, j]) <span class="op">&gt;</span> <span class="fl">0.6</span>                     <span class="co"># white numbers on the dark squares only</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        ax.text(j, i, <span class="ss">f"</span><span class="sc">{</span>cm[i, j]<span class="sc">}</span><span class="ss">"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>                color<span class="op">=</span><span class="st">"white"</span> <span class="cf">if</span> dark <span class="cf">else</span> INK, fontweight<span class="op">=</span><span class="st">"semibold"</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(<span class="bu">range</span>(<span class="dv">2</span>), [<span class="st">"balanced"</span>, <span class="st">"unbalanced"</span>])</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(<span class="bu">range</span>(<span class="dv">5</span>), [<span class="st">"none"</span>, <span class="st">"1"</span>, <span class="st">"2"</span>, <span class="st">"3"</span>, <span class="st">"4"</span>])</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"true strength"</span>, ylabel<span class="op">=</span><span class="st">"said by the rule"</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>cb <span class="op">=</span> fig.colorbar(im, ax<span class="op">=</span>ax, shrink<span class="op">=</span><span class="fl">0.85</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-cm" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="2-spectrum-defects_files/figure-html/fig-cm-output-1.png" width="693" height="309" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Results of the rule on the evaluation recordings. Rows: what the rule said; columns: the true strength of the unbalance.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="tbl-result" class="cell quarto-float quarto-figure quarto-figure-center" data-execution_count="9">
+<figure class="quarto-float quarto-float-tbl figure">
+<div aria-describedby="tbl-result-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="cell table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th>Recordings</th>
+<th>Balanced accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>development</td>
+<td>75.6%</td>
+</tr>
+<tr class="even">
+<td>evaluation</td>
+<td>75.0%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-result-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Balanced accuracy of the rule, with the parameters chosen on the development recordings.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="reading-the-result" class="level2">
+<h2 data-anchor-id="reading-the-result">Reading the result</h2>
+<p>The rule <strong>recognises the strong unbalances</strong> almost every time: the strengths 3 and 4 are called unbalanced in most blocks. It <strong>misses the weakest unbalance</strong>: strength 1 is called balanced in most blocks. Only <span class="math inline">\(13\%\)</span> of balanced blocks are called unbalanced. For comparison, a rule answering at random would get <span class="math inline">\(50 \%\)</span> balanced accuracy.</p>
+</section>
+<section id="limits-and-where-this-leads" class="level2">
+<h2 data-anchor-id="limits-and-where-this-leads">Limits and where this leads</h2>
+<ul>
+<li>We have <strong>one shaft, one motor and one bearing, and one defect</strong>.</li>
+<li>The <strong>speed is known</strong> in every block here. Otherwise, we would have to estimate it.</li>
+<li>Parameters were chosen using <strong>recordings with unbalance</strong>. Relying on previously measured data in faulty conditions is undesirable in practice, which leads to methods in which only healthy data is used for this.</li>
+</ul>
+<p>Unbalance is the easiest case, since it is just a line at a known frequency. The next entry discusses more subtle situations: <a href="../signal-analysis/4-beyond-spectrum.html">Beyond the spectrum</a>.</p>
+
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-fraunhofer" class="csl-entry" role="listitem">
+Mey, Oliver, Willi Neudeck, André Schneider, and Olaf Enge-Rosenblatt. 2020. <em>Vibration Measurements on a Rotating Shaft at Different Unbalance Strengths</em>. Fraunhofer IIS/EAS. <a href="https://doi.org/10.24406/fordatis/65">https://doi.org/10.24406/fordatis/65</a>.
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../signal-analysis/1-spectrum.html" class="pagination-link" aria-label="What a [spectrum]{.accent} tells you">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">What a <span class="accent">spectrum</span> tells you</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../signal-analysis/4-beyond-spectrum.html" class="pagination-link" aria-label="[Beyond]{.accent} the spectrum">
+        <span class="nav-page-text"><span class="accent">Beyond</span> the spectrum</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p><span class="foot-name">ROBERTO<br>— TÉLLEZ DOMÍNGUEZ</span></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><a href="mailto:rtellezd46@gmail.com">Email</a> &nbsp;·&nbsp; <a href="https://es.linkedin.com/in/roberto-tellez-dominguez">LinkedIn</a> &nbsp;·&nbsp; <a href="https://scholar.google.es/citations?hl=es&amp;user=Xlg1JDwAAAAJ">Scholar</a> &nbsp;·&nbsp; <a href="https://arxiv.org/search/math-ph?searchtype=author&amp;query=Tellez-Dominguez,+R">arXiv</a> &nbsp;·&nbsp; <a href="https://orcid.org/0000-0002-8348-253X">ORCID</a> &nbsp;·&nbsp; <a href="https://ncatlab.org/nlab/show/Roberto+T%C3%A9llez+Dom%C3%ADnguez">nLab</a></p>
+</div>
+  </div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Blog pages: a button that shows or hides the side menus (hidden by
+  // default; the choice is remembered from page to page).
+  var main = document.querySelector('body.nav-sidebar main.content');
+  if (main) {
+    var root = document.documentElement, b = document.createElement('button');
+    b.type = 'button'; b.className = 'menu-toggle';
+    var draw = function () {
+      var on = root.classList.contains('menus-on'), t = on ? 'Hide menus' : 'Show menus';
+      b.innerHTML = '<span class="bars" aria-hidden="true"></span><span class="slide"><span>' + t + '</span><span aria-hidden="true">' + t + '</span></span>';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
+    b.addEventListener('click', function () {
+      root.classList.toggle('menus-on');
+      try { localStorage.setItem('menus-on', root.classList.contains('menus-on') ? '1' : '0'); } catch (e) {}
+      draw();
+    });
+    // The choice is kept from entry to entry while the reader stays in the blog.
+    try { if (localStorage.getItem('menus-on') === '1') root.classList.add('menus-on'); } catch (e) {}
+    draw(); main.insertBefore(b, main.firstChild);
+  } else if (!document.getElementById('quarto-sidebar') && !/blog\.html$/.test(location.pathname)) {
+    // Outside the blog (the home page, CV, publications, contact): the menus
+    // are hidden again, so that the next visit to the blog starts closed.
+    try { localStorage.setItem('menus-on', '0'); } catch (e) {}
+  }
+  // "Blog" in the header: a click opens All entries (blog.html, found from the
+  // link to the publications page, so that it works from any folder); the
+  // submenu opens on hover, as before.
+  var pubLink = document.querySelector('.navbar a[href$="publications.html"]');
+  document.querySelectorAll('.navbar .nav-item.dropdown > .dropdown-toggle').forEach(function (t) {
+    if (pubLink && t.textContent.indexOf('Blog') >= 0) {
+      t.setAttribute('href', pubLink.getAttribute('href').replace(/publications\.html$/, 'blog.html'));
+      // Bootstrap's dropdown would stop the click; the hover in the stylesheet opens the submenu.
+      t.removeAttribute('data-bs-toggle');
+    }
+  });
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.navbar-nav .nav-link > .menu-text').forEach(function (el) {
+    var label = el.textContent;
+    el.classList.add('slide');
+    el.textContent = '';
+    for (var i = 0; i < 2; i++) {
+      var s = document.createElement('span');
+      s.textContent = label;
+      if (i === 1) s.setAttribute('aria-hidden', 'true');
+      el.appendChild(s);
+    }
+  });
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Theory and case-study labels on the cards get their own colours.
+  document.querySelectorAll('.quarto-listing .listing-category').forEach(function (el) {
+    var t = el.textContent.trim();
+    if (t === 'Theory') el.classList.add('kind-theory');
+    if (t === 'Case study') el.classList.add('kind-case-study');
+  });
+  // The side menu numbers the entries of each series by their place in the menu
+  // (the titles come from the entries' own files, so they never go stale).
+  document.querySelectorAll('#quarto-sidebar ul.sidebar-section').forEach(function (ul) {
+    var k = 0;
+    ul.querySelectorAll('a.sidebar-link').forEach(function (a) {
+      k++;
+      var t = a.querySelector('.menu-text') || a;
+      if (!/^\d+ · /.test(t.textContent.trim())) t.textContent = k + ' · ' + t.textContent.trim();
+    });
+  });
+  // Each card shows the number of its entry, as in the side menu.
+  var num = {};
+  document.querySelectorAll('#quarto-sidebar a.sidebar-link').forEach(function (a) {
+    var m = /^(\d+)\s/.exec(a.textContent.trim());
+    if (m) num[(a.getAttribute('href') || '').split('/').pop()] = m[1];
+  });
+  document.querySelectorAll('.quarto-listing .quarto-grid-link').forEach(function (a) {
+    var n = num[(a.getAttribute('href') || '').split('/').pop()];
+    var t = a.querySelector('.card-title');
+    if (n && t && !t.querySelector('.entry-num')) {
+      var s = document.createElement('span');
+      s.className = 'entry-num'; s.textContent = n;
+      t.insertBefore(s, t.firstChild);
+    }
+  });
+  // In a series, the menu opens only the series of the page: the others show their title.
+  document.querySelectorAll('#quarto-sidebar ul.sidebar-section').forEach(function (ul) {
+    if (ul.querySelector('.sidebar-link.active')) return;
+    ul.classList.remove('show');
+    var t = ul.parentElement.querySelector('.sidebar-item-toggle');
+    if (t) t.setAttribute('aria-expanded', 'false');
+  });
+  // Pages of a series: All entries / Theory entries / Case studies.
+  // The entries that stay are moved up, so that no space is left between them.
+  var bar = document.getElementById('kind-filter');
+  if (!bar) return;
+  // the grid cells of the listing are its direct children (one per entry)
+  var box = document.querySelector('#listing-entries .list');
+  var cells = box ? Array.prototype.slice.call(box.children) : [];
+  var buttons = bar.querySelectorAll('button');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var want = b.getAttribute('data-kind');
+      buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      var shown = [], hidden = [];
+      cells.forEach(function (cell) {
+        var cats = Array.prototype.map.call(cell.querySelectorAll('.listing-category'), function (c) { return c.textContent.trim(); });
+        var ok = want === 'all' || (want === 'theory' && cats.indexOf('Theory') >= 0) || (want === 'case-study' && cats.indexOf('Case study') >= 0);
+        (ok ? shown : hidden).push(cell);
+      });
+      shown.concat(hidden).forEach(function (item) { box.appendChild(item); });
+      shown.forEach(function (item) { item.style.display = ''; });
+      hidden.forEach(function (item) { item.style.display = 'none'; });
+    });
+  });
+});
+</script>
+
+
+
+
+</body></html>

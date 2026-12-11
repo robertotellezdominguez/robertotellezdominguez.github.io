@@ -1,0 +1,29 @@
+[
+  {
+    "listing": "/signal-analysis/index.html",
+    "items": [
+      "/signal-analysis/1-spectrum.html",
+      "/signal-analysis/2-spectrum-defects.html",
+      "/signal-analysis/4-beyond-spectrum.html",
+      "/signal-analysis/5-advanced-defects.html"
+    ]
+  },
+  {
+    "listing": "/blog.html",
+    "items": [
+      "/signal-analysis/index.html",
+      "/wave-modelling/index.html",
+      "/signal-analysis/5-advanced-defects.html",
+      "/signal-analysis/2-spectrum-defects.html",
+      "/wave-modelling/1-modes.html",
+      "/signal-analysis/1-spectrum.html",
+      "/signal-analysis/4-beyond-spectrum.html"
+    ]
+  },
+  {
+    "listing": "/wave-modelling/index.html",
+    "items": [
+      "/wave-modelling/1-modes.html"
+    ]
+  }
+]
