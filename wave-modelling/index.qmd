@@ -1,0 +1,35 @@
+---
+title: "Wave Modelling"
+subtitle: "Blog"
+description: "Sound, vibration and light share the same mathematics. Here I model their behaviour in different platforms, with applications to condition monitoring and industrial design."
+image: ../images/series-waves.png
+order: 2
+toc: false
+body-classes: series-page
+# each series stands on its own: no arrows to the pages around it
+page-navigation: false
+listing:
+  id: entries
+  contents:
+    - 1-modes.qmd
+    # - 1b-column-modes.qmd   (hidden for now)
+  type: grid
+  grid-columns: 3
+  fields: [image, categories, title, description]
+  sort: "order"
+  sort-ui: false
+  filter-ui: false
+---
+
+## Entries
+
+```{=html}
+<div class="kind-filter" id="kind-filter" role="group" aria-label="Choose the entries to show">
+  <button type="button" data-kind="all" aria-pressed="true">All entries</button>
+  <button type="button" data-kind="theory" aria-pressed="false">Theory entries</button>
+  <button type="button" data-kind="case-study" aria-pressed="false">Case studies</button>
+</div>
+```
+
+::: {#entries}
+:::

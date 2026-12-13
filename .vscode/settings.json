@@ -1,0 +1,31 @@
+{
+  // Python environment with all the project libraries
+  "python.defaultInterpreterPath": "C:\\Users\\rtell\\venvs\\waves\\Scripts\\python.exe",
+  "python.terminal.activateEnvironment": true,
+  "jupyter.interactiveWindow.textEditor.executeSelection": true,
+  "jupyter.notebookFileRoot": "${workspaceFolder}",
+
+  // Terminal: lets scripts of this folder run, only inside VS Code and only for that terminal
+  "terminal.integrated.profiles.windows": {
+    "Portfolio": { "path": "powershell.exe", "args": ["-NoLogo", "-ExecutionPolicy", "Bypass"] }
+  },
+  "terminal.integrated.defaultProfile.windows": "Portfolio",
+  "terminal.integrated.env.windows": {
+    "QUARTO_PYTHON": "C:\\Users\\rtell\\venvs\\waves\\Scripts\\python.exe",
+    "PYTHONUTF8": "1",
+    "PYTHONPATH": "${workspaceFolder}"
+  },
+
+  // Comfortable editing
+  "files.autoSave": "off",
+  "files.encoding": "utf8",
+  "editor.wordWrap": "on",
+  "editor.minimap.enabled": false,
+  "workbench.startupEditor": "none",
+  "files.exclude": {
+    "**/__pycache__": true,
+    ".quarto": true,
+    "_freeze": true,
+    "**/*.quarto_ipynb": true
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "stats": {
+    "submitted": 3,
+    "finished": 3,
+    "running": 0
+  },
+  "data": [
+    {
+      "config_id": 1,
+      "instance": null,
+      "seed": 218175338,
+      "budget": null,
+      "cost": 0.5601815122009857,
+      "time": 0.5003421306610107,
+      "cpu_time": 0.484375,
+      "status": 1,
+      "starttime": 1796608987.697424,
+      "endtime": 1796608988.197766,
+      "additional_info": {}
+    },
+    {
+      "config_id": 2,
+      "instance": null,
+      "seed": 218175338,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.5202016830444336,
+      "cpu_time": 0.5,
+      "status": 1,
+      "starttime": 1796608990.3555827,
+      "endtime": 1796608990.8757844,
+      "additional_info": {}
+    },
+    {
+      "config_id": 3,
+      "instance": null,
+      "seed": 218175338,
+      "budget": null,
+      "cost": 0.5128366307289918,
+      "time": 0.4865858554840088,
+      "cpu_time": 0.453125,
+      "status": 1,
+      "starttime": 1796608990.882626,
+      "endtime": 1796608991.3712513,
+      "additional_info": {}
+    }
+  ],
+  "configs": {
+    "1": {
+      "skip": 44.6184420213103,
+      "thr": 0.5159952091053,
+      "tol_bins": 1.6141009884886,
+      "tol_frac": 0.0224844743498,
+      "width": 146.1252323910594
+    },
+    "2": {
+      "skip": 57.0560825154646,
+      "thr": 0.2682442187695,
+      "tol_bins": 1.6967611248489,
+      "tol_frac": 0.0160237295747,
+      "width": 194.7330874120918
+    },
+    "3": {
+      "skip": 3.4401844930679,
+      "thr": 0.5513546244674,
+      "tol_bins": 2.9774316213467,
+      "tol_frac": 0.0211802366736,
+      "width": 57.8374099114618
+    }
+  },
+  "config_origins": {
+    "1": "Initial Design: Sobol",
+    "2": "Acquisition Function Maximizer: Local Search",
+    "3": "Acquisition Function Maximizer: Local Search"
+  }
+}

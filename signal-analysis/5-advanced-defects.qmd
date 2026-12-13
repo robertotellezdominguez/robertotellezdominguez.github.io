@@ -1,0 +1,242 @@
+---
+title: "Automated identification of [bearing defects]{.accent}"
+subtitle: "Signal Processing"
+description: "A program that finds and classifies bearing defects. Tested on real data from a Reliance Electric motor."
+image: ../images/thumb-uc5.png
+order: 4
+date: 2026-11-25
+categories: [Case study]
+---
+
+::: {.meta}
+[Reading time: about 9 minutes]{}
+:::
+
+::: {.question}
+**Bearing defects** do not always produce a line in the spectrum, but rather excite resonances of the room with every impact. Can a program **automatically detect** this in vibration measurements?
+:::
+
+This is the case study of [Beyond the spectrum](4-beyond-spectrum.qmd), with bearing recordings of the largest faults (0.021 inch) of the Case Western Reserve Data Center [@cwru], in the same format as the [Automated identification of unbalanced machinery](2-spectrum-defects.qmd) case study. The program **knows the speed of the motor and the geometry of the bearing**. The method has three steps: find a frequency band which may contain resonances using spectral kurtosis; compute the envelope of the signal in that band using Hilbert transform; look for lines in its spectrum at the defect frequencies using Fourier transform. 
+
+```{python}
+#| label: setup
+#| echo: false
+import numpy as np, matplotlib.pyplot as plt
+from wavelib import cwru
+from wavelib import figs
+from wavelib.style import *
+cwru.FILES = cwru.FILES_LARGE          # the recordings of the largest faults (0.021 inch)
+```
+
+## Why the spectrum is not enough
+
+Rolling bearings have tabulated frequencies for their rotational components (see [What a spectrum tells you](1-spectrum.qmd#from-a-line-in-the-spectrum-to-a-machine)), which are usually provided by the manufacturer. In this case, the model is SKF 6205 with 9 balls, and it has the following associated frequencies.
+
+```{python}
+#| label: tbl-frequencies
+#| tbl-cap: "Defect frequencies of the SKF 6205-2RS bearing, as multiples of the shaft speed and in hertz at 1 hp (shaft speed 29.53 Hz). The rule looks for these lines and their harmonics."
+#| echo: false
+#| output: asis
+parts = {"BPFO": "outer race", "BPFI": "inner race", "BSF": "ball", "FTF": "cage"}
+fr = cwru.SHAFT_HZ[1]
+print("| Part | Defect frequency | Multiple of shaft speed | Lines at 1 hp (Hz) |\n|---|---|---|---|")
+for key, part in parts.items():
+    lines = ", ".join(f"{k * cwru.FAULT_ORDERS[key] * fr:.1f}" for k in cwru.HARMONICS[key])
+    print(f"| {part} | {key} | {cwru.FAULT_ORDERS[key]:.3f} | {lines} |")
+```
+
+However, defects in a bearing do not usually produce a line in the spectrum at these frequencies. This is because nothing is being moved up and down as the component does a cycle. As an illustration, see the following spectra taken at random from the database and compare with the characterising frequencies of bearing defects.
+
+```{python}
+#| label: fig-samples
+#| echo: false
+#| fig-cap: "The spectrum of one segment of 0.34 seconds from each condition, at 1 hp, for the largest faults. The triangles mark the defect frequencies of the rule and their harmonics. The lines are hard to tell from their surroundings."
+fig = figs.sample_segments(load=1)
+plt.show()
+```
+
+In fact, these are the results of applying the same **line rule** as in [Automated identification of unbalanced machinery](2-spectrum-defects.qmd) to detect bearing defects by checking the spectrum . They are **not better than random choice**. 
+
+```{python}
+#| label: clean
+#| echo: false
+spec_accs, spec_cm = cwru.run_program(0.0)
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import cwru
+show(cwru.run_program)
+```
+
+```{=html}
+</details>
+```
+
+```{python}
+#| label: tbl-spec
+#| tbl-cap: "Balanced accuracy of the line rule of the previous case study on the largest faults. Chance is 25 %."
+#| echo: false
+#| output: asis
+print("| Load | Balanced accuracy |\n|---|---|")
+for l in range(4):
+    print(f"| {l} hp | {spec_accs[l]:.1%} |")
+print(f"| **mean** | **{spec_accs.mean():.1%}** |")
+```
+
+Instead, what happens is that the rotational component of the bearing hits the defect, exciting a wide range of frequencies in the room, and therefore producing a visible resonance in the spectrum. The frequency of the resonance cannot be known in advance, as we do not know exactly which object is resonating, but **the rate at which the object resonates must coincide with the frequency of the rotational component exciting it**. This is the situation explained with simulated data in [Beyond the spectrum](4-beyond-spectrum.qmd). We proceed to show that the methodology explained there to find the bearing frequency in the measured signal can be automated, and that it works with real data.
+
+## Step 1: find the resonance band
+
+The **kurtosis** of the signal, filtered in a given frequency band, is high when the signal is impulsive in that band. This program computes it for every band of a grid of centres and widths, and keeps the band giving the largest kurtosis.
+
+```{python}
+#| label: tbl-bands
+#| tbl-cap: "The band chosen by kurtosis for each recording: its centre and its width."
+#| echo: false
+#| output: asis
+print("| Condition | 0 hp | 1 hp | 2 hp | 3 hp |\n|---|---|---|---|---|")
+for cl in cwru.CLASSES:
+    cells = []
+    for l in range(4):
+        fc, bw = cwru.best_band(cwru.FILES[cl][l])
+        cells.append(f"{fc:.0f} Hz, {bw:.0f} Hz wide")
+    print(f"| {cl} | " + " | ".join(cells) + " |")
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import cwru
+show(cwru.best_band)
+```
+
+```{=html}
+</details>
+```
+
+The band **moves from one recording to the next**. This does not mean that there is necessarily a resonance in each signal at the given band: a healthy bearing has no impacts to find, and it gets a band all the same, where its largest kurtosis happens to be.
+
+## Step 2: envelope of the filtered signal
+
+Upon the presence of a defect, we expect the signal (already filtered in the chosen band) to have its amplitude **modulated by the impacts**. Thus we compute its **envelope** using the Hilbert transform. 
+
+```{python}
+#| label: fig-env-segments
+#| echo: false
+#| fig-cap: "Fragments of 40 ms of the same four segments as in the spectrum figure, at 1 hp, each centred on the largest peak of its envelope. The signal is filtered in the band chosen by kurtosis (orange), and the envelope (dark green, with its mirror image dotted) follows its bursts."
+fig = figs.envelope_segments(load=1)
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+show(figs.envelope_segments)
+```
+
+```{=html}
+</details>
+```
+
+## Step 3: The line rule on the envelope
+
+The **spectrum of the envelope** is expected to have **lines at the rate of the impacts**. We check that this is indeed the case in the randomly chosen signals. 
+
+```{python}
+#| label: fig-env-spectra
+#| echo: false
+#| fig-cap: "The spectrum of the envelope of the same four segments, with triangles at the defect frequencies and their harmonics. For the inner and outer races, the lines sit on the triangles of the defect that is present; the ball gives no clear lines in this segment."
+fig = figs.envelope_spectra(load=1)
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+show(figs.envelope_spectra)
+```
+
+```{=html}
+</details>
+```
+
+We may then apply the same line rule from the previous case study, but for the envelopes of the filtered signals instead of for the original signals. We do this for one-second segments, using the same threshold as before so that nothing is learned from the data. The following confusion matrices show the results of applying both methods.
+
+```{python}
+#| label: clean-env
+#| echo: false
+env_accs, env_cm = cwru.run_envelope_program(0.0)
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import cwru
+show(cwru.run_envelope_program)
+```
+
+```{=html}
+</details>
+```
+
+```{python}
+#| label: fig-confusion
+#| echo: false
+#| fig-cap: "Confusion matrices for both methods. Each row indicates the share of the segments of one condition classified as each category; the diagonal represents the well-classified samples."
+fig = figs.confusion_pair(spec_cm, env_cm)
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+show(figs.confusion_pair)
+```
+
+```{=html}
+</details>
+```
+
+The conclusion is that **the envelope rule finds with perfect accuracy the inner and outer race defects**, which the original line rule misses. However, the **ball is never found**. This is not an error at the programming level: visual inspection of the signal's envelope spectra shows that indeed the ball pass is often absent or difficult to identify. It is unclear to us why this happens, but we plan to conduct further analysis to find it out.
+
+
+## Limits
+- We did not manage to identify **ball defects**.
+- The **rotational speed and the geometry of the bearings** are assumed to be **known**.
+- The band is chosen by kurtosis, which measures impulsiveness and not the defect. A **strong disturbance** that is impulsive, such as a loose part, **could be picked** up as well.
+- The envelope uses one-second segments. Those are long enough for the lines, but a **defect whose rate changes during a run-up** would blur them, which is what order tracking is for.

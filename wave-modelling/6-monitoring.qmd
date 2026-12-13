@@ -1,0 +1,78 @@
+---
+title: "Inverse models for [condition monitoring]{.accent}"
+subtitle: "Wave Modelling"
+description: "Estimating what no sensor measures, and finding where a structure has weakened, from a few sensors and a model."
+image: ../images/thumb-wm6.png
+order: 10
+date: 2026-11-25
+categories: [Theory]
+---
+
+::: {.question}
+A structure carries a few accelerometers, but what matters happens elsewhere: at a point where no sensor fits, or in a part that may have weakened. Can a model fill in what the sensors miss?
+:::
+
+The [case study](6b-monitoring-beam.qmd) runs virtual sensing and model updating on a cantilever beam, and the holography of a source line, computing each one and testing how much it depends on the sensors and the noise.
+
+## The idea
+
+A model predicts measurements from the state of a structure: its motion, its stiffness, the forces on it. **Monitoring needs the opposite**: the state from the measurements. That is an inverse problem, like [design](5-design.qmd), with one difference: here there is a true answer, and the method has to say how close it got.
+
+| Problem | Unknown | Example |
+|---|---|---|
+| virtual sensing | the motion of points without sensors | the stress at a weld on a beam |
+| model updating | parameters of the model | stiffness from measured frequencies |
+| source identification | the forces or sources | acoustic holography |
+| [design](5-design.qmd) | a geometry | grating, mask |
+
+## Virtual sensing
+
+[Computing the vibration modes of a structure](1-modes.qmd) showed that any motion is **a sum of mode shapes**, $u(x,t)=\sum_n q_n(t)\,\varphi_n(x)$, and that **at low frequencies** a few modes a few modes are enough. If the model gives the shapes, the sensors only have to find the few numbers $q_n(t)$. With sensors at points $x_1,\dots,x_s$ and the first $r$ modes,
+$$
+\begin{bmatrix}u(x_1,t)\\ \vdots\\ u(x_s,t)\end{bmatrix}\approx\Phi_s\,q(t),
+\qquad
+\hat q(t)=\Phi_s^{+}\,u_s(t),
+\qquad
+\hat u(x,t)=\sum_{n\le r}\hat q_n(t)\,\varphi_n(x),
+$$
+where $\Phi_s^{+}$ is the least-squares inverse of the $s\times r$ matrix of mode shapes at the sensors. In the [case study](6b-monitoring-beam.qmd), **four sensors and three modes** give the motion of the unmeasured point to within a few percent.
+
+Two conditions make it work. There must be **at least as many sensors as modes**, placed where the modes differ (not all at points that do not move in some mode). And **the modes left out must be small**, which is true when the excitation does not reach them. When they are not small, or the model is uncertain, **a Kalman filter** combines the model's prediction of how $q$ evolves with the measurements as they arrive, and says at every instant how uncertain the estimate is.
+
+## Model updating
+
+A part that weakens changes the stiffness of the structure, and the **stiffness changes its frequencies**. Can we go back from measured frequencies to where the stiffness changed?
+
+The model has one **stiffness factor** $\theta_z$ per zone, and the method adjusts them until the computed frequencies match the measured ones. It needs to know how each frequency reacts to each factor. For mass-normalised mode shapes $\varphi_j$ and $K=\sum_z\theta_zK_z$, differentiating $K\varphi_j=\lambda_jM\varphi_j$ gives
+$$
+\frac{\partial\lambda_j}{\partial\theta_z}=\varphi_j^{T}K_z\,\varphi_j ,
+$$
+the strain energy of mode $j$ in zone $z$. A mode that does not bend a zone does not feel it. Each step solves a small least-squares problem for the change in $\theta$, with a penalty that keeps $\theta$ close to its nominal value where the data say nothing.
+
+## Why the penalty is needed
+
+**Inverse problems amplify errors.** Few frequencies are asked to fix many factors, and some combinations of factors **change no frequency at all**. Without a penalty the solution follows the noise.
+
+The clearest example is acoustic holography: microphones measure the sound near a vibrating surface, and we want the vibration itself.
+
+An unknown $x$ produces data $d=Gx+\text{noise}$. On its way from the surface to the microphones, fine detail travels as **evanescent components** that decay like $e^{-\kappa z}$ ([Propagation and transfer functions](../signal-analysis/7-transfer-functions.qmd#its-assumptions)), so recovering them multiplies by $e^{+\kappa z}$, noise included. **Regularization trades detail for stability**,
+$$
+\min_x\; \|Gx-d\|^2+\alpha\,\|x\|^2,
+$$
+and in probabilistic terms it is the most likely $x$ under **Gaussian noise and a Gaussian prior**. In the [case study](6b-monitoring-beam.qmd), $\alpha$ is chosen so that the misfit equals the expected size of the noise. The penalty in model updating is the same idea, with $\|\theta-1\|^2$ in the place of $\|x\|^2$.
+
+## What this entry will still contain
+
+- A common language for inverse problems; why inversion is hard, in terms of singular values
+- Virtual sensing on a beam with 15 accelerometers [@wolniak2022]: modal expansion, then a Kalman filter
+- Model updating on the same beam: locating the part that was exchanged
+- Acoustic holography with data from another solver [@olivieri2021]
+- How far to trust each answer: uncertainty from the noise and from the model
+
+## Limits
+
+In the preview the same model generates and inverts the data, so it is optimistic: a real structure never matches its model exactly, and that mismatch is often larger than the noise. The case studies will use measured data.
+
+## Where this leads
+
+When the model itself is incomplete, data can fill in what the physics leaves out: [Transfer functions with machine learning](../signal-analysis/9-transfer-ml.qmd). Back to the [blog](../blog.qmd).

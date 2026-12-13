@@ -1,0 +1,151 @@
+---
+title: "Designing a [mask]{.accent}, computed"
+subtitle: "Wave Modelling"
+description: "An optimised mask for a blurred imaging system: the gradient checked against finite differences, the convergence of the optimiser, and what the result does and does not show."
+image: ../images/thumb-wm5.png
+order: 9
+date: 2026-11-25
+categories: [Case study]
+---
+
+::: {.meta}
+[Reading time: about 8 minutes]{}
+:::
+
+::: {.question}
+An optical system blurs everything it prints. Which mask gives the pattern we want, how do we know the optimiser has finished, and how far does the answer depend on the choices made?
+:::
+
+This is the case study of [Inverse models for design](5-design.qmd). The theory gives the objective and its gradient; here the gradient is checked, the optimiser is run to a stop, and the result is compared with the plain mask.
+
+```{python}
+#| echo: false
+#| label: setup
+import numpy as np, matplotlib.pyplot as plt
+from wavelib import figs
+from wavelib.style import *
+```
+
+## The result
+
+A mask of 96 by 96 grey-scale pixels, with 9216 unknowns, is optimised so that its image through a band-limited system **matches a target**: a letter-like pattern made of three bars. The figure shows the target, the image of the plain pattern printed as it is, the optimised mask and its image.
+
+```{python}
+#| echo: false
+#| label: fig-main
+#| fig-cap: "A pattern is imaged by a system that only transmits low spatial frequencies. Printing the pattern as it is rounds the corners and shortens the lines. The optimised mask compensates for part of the blur. Orange: the wanted outline."
+fig, numbers = figs.mask_design()
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+show(figs.mask_design)
+```
+
+```{=html}
+</details>
+```
+
+## Checking the gradient
+
+The gradient was **derived by hand** in the theory. Before it is used, it is compared with a finite difference in a random direction: the two must agree to the accuracy of the step.
+
+```{python}
+#| echo: false
+#| label: grad
+_, num = figs.mask_design()
+grad_err = num["grad_error"]
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+CODE_60 = r'''
+_, num = figs.mask_design()
+grad_err = num["grad_error"]
+'''
+show(figs.mask_design, extra=CODE_60)
+```
+
+```{=html}
+</details>
+```
+
+The relative difference between the derived gradient and the finite difference is `{python} f"{grad_err:.1e}"`, which is the level expected from the step used. A wrong sign or a missing factor would show up here at the first order, and it does not.
+
+## Convergence of the optimiser
+
+The optimiser **stops after a number of iterations**. Its answer is only useful when it has stopped moving, so the objective is recorded for a series of iteration limits.
+
+```{python}
+#| echo: false
+#| label: conv
+rows = []
+for it in (5, 20, 50, 200):
+    _, n = figs.mask_design(iters=it)
+    rows.append((it, n["after"], n["before"]))
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+CODE_90 = r'''
+rows = []
+for it in (5, 20, 50, 200):
+    _, n = figs.mask_design(iters=it)
+    rows.append((it, n["after"], n["before"]))
+'''
+show(figs.mask_design, extra=CODE_90)
+```
+
+```{=html}
+</details>
+```
+
+```{python}
+#| echo: false
+#| label: tbl-conv
+#| tbl-cap: "The objective after an increasing number of iterations, against the plain mask."
+#| output: asis
+print("| Iterations allowed | Objective at the end | Objective of the plain mask |\n|---|---|---|")
+for it, after, before in rows:
+    print(f"| {it} | {after:.1f} | {before:.1f} |")
+```
+
+The objective falls quickly over the first twenty iterations and then changes only a little: between fifty and two hundred iterations it moves by about a tenth of a per cent, and the result is taken as converged. A stop at a fixed number of iterations **is always a choice**: the table is the evidence for it.
+
+## What the result shows, and what it does not
+
+The optimised mask lowers the squared error of the image by about 45 %, against the plain pattern. That is a mathematical statement about this model. It does not say that the mask can be printed: the optimiser works with grey levels between zero and one, and real masks are binary, so an actual mask needs a second step that rounds the grey levels and checks that the lines are not too thin to manufacture.
+
+The number of unknowns is **fixed by the pixel grid**. A finer grid gives the optimiser more freedom and a longer run, and the same objective with the same blur can then be lowered further, at a higher cost in time and in manufacturing.
+
+## Limits
+
+- **Coherent, scalar imaging with a grey-scale mask and a single wavelength.**
+- The blur is a fixed band-limited kernel; the optimiser is not told about its uncertainty or about defocus.
+- The gradient is the only derivative used. Methods that need no gradient, such as the Bayesian and the evolutionary ones of the theory, are not compared here.
+
+## Where this leads
+
+The same kind of objective, with a physical solver in place of the blur, is the design problem of [Gratings and RCWA](4-gratings.qmd): there the number of parameters is small and each evaluation is expensive, and the choice of method changes.

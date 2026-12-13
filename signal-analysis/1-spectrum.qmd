@@ -1,0 +1,292 @@
+---
+title: "What a [spectrum]{.accent} tells you"
+subtitle: "Signal Processing"
+description: "A room full of machines shakes more than it should. The spectrum says which machine, and why."
+image: ../images/thumb-sa1.png
+order: 1
+date: 2026-11-25
+categories: [Theory]
+---
+
+::: {.meta}
+[Reading time: about 12 minutes]{}
+:::
+
+::: question
+In a room full of rotating machinery, the floor is shaking more than usual. Something is wrong, but **which machine** is it, and **what is wrong** with it?
+:::
+
+We place an accelerometer on the floor to record the vibrations. This is what we see:
+```{python}
+#| echo: false
+#| label: fig-main
+#| fig-cap: "Simulated vibration of a floor shared by a pump, a fan and a compressor. Top: the vibration signal as a function of time. Bottom: its spectrum. The triangles mark the frequencies corresponding to integer multiples of the speed of each machine."
+from wavelib import figs
+import numpy as np, matplotlib.pyplot as plt
+from scipy import signal
+from wavelib.style import *
+fig, room = figs.machine_room()
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+show(figs.machine_room)
+```
+
+```{=html}
+</details>
+```
+By seeing the time signal, we do not know what is going on. But, by seeing the spectrum, we can conclude that the fan is likely **unbalanced**. This entry explains why.
+
+## Superposition of waves
+
+A shaft turning $R$ times per minute repeats everything it does $R/60$ times per second. An unbalanced rotor pulls on its bearings once per revolution, so it produces a vibrational wave at **frequency** $f_r = R/60$. If we measure it with an accelerometer, we will see it has **amplitude** $A_r$ depending on the severity of the unbalance, and **phase** $\varphi_r$ depending on the exact moment of its cycle at which we start recording:
+$$
+x_r(t) = A_r\cos(2\pi f_r t + \varphi_r) = \text{Re } e^{2 \pi i (f_r t + \varphi_r)}.
+$$
+
+Similarly, a fan rotating $R_f$ times per minute with $6$ blades hitting an obstacle every revolution produces a vibrational wave at frequency $f_f = 6R_f/60$, and with amplitude $A_f$ and phase $\varphi_f$ depending again on severity and recording time, $x_f(t) = A_f\cos(2\pi f_f t + \varphi_f)$. If both things are happening simultaneously, then the accelerometer will show the sum (**superposition**) of the two waves. As soon as a handful of waves superpose, the time signal becomes difficult to interpret. Choose what to see:
+
+```{ojs}
+//| echo: false
+viewof shown = Inputs.radio(["Unbalanced shaft", "Fan blades", "Both together", "Whole room"], {value: "Unbalanced shaft", label: "Show"})
+```
+
+::: {#fig-waves}
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+{
+  const deep = "#1F6F5A", warm = "#D9793D", line = "#C8C8C8", grey = "#5A5A5A";
+  const shaft = {A: 1.0, f: 16.5, ph: -1.0, name: "r"};    // 990 rpm, once per revolution
+  const fan   = {A: 0.5, f: 99.0, ph: -3.0, name: "f"};    // the same speed, six blades
+  const others = [{A: .30, f: 24.67, ph: .4}, {A: .25, f: 48.33, ph: 2.1},
+                  {A: .35, f: 96.67, ph: -.7}, {A: .25, f: 172.7, ph: 1.3}];
+  const parts = {"Unbalanced shaft": [shaft], "Fan blades": [fan],
+                 "Both together": [shaft, fan], "Whole room": [shaft, fan, ...others]}[shown];
+  // the same axes in every view, so that the waves can be compared
+  const span = 200, ymax = 2.8;                              // milliseconds; above the largest sum (2.65)
+  const ts = d3.range(0, span + 1e-9, span / 2000);
+  const value = t => d3.sum(parts, w => w.A * Math.cos(2 * Math.PI * w.f * t / 1000 + w.ph));
+  const data = ts.map(t => ({t, x: value(t)}));
+  const marks = [Plot.ruleY([0], {stroke: line}), Plot.line(data, {x: "t", y: "x", stroke: deep, strokeWidth: 2})];
+  if (parts.length === 1) {
+    const w = parts[0], P = 1000 / w.f, t0 = -w.ph / (2 * Math.PI * w.f) * 1000;   // period, first peak (ms)
+    const ref = ts.map(t => ({t, x: w.A * Math.cos(2 * Math.PI * w.f * t / 1000)}));
+    const yT = 1.4 * w.A, mid = t0 + 1.5 * P, sub = "";
+    const arrow = (x1, y1, x2, y2) => Plot.arrow([{x1, y1, x2, y2}], {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: warm, strokeWidth: 1.6, headLength: 7});
+    const label = (x, y, s, opt = {}) => Plot.text([{x, y, s}], {x: "x", y: "y", text: "s", fill: warm, fontSize: 13, fontWeight: 600, ...opt});
+    marks.unshift(Plot.line(ref, {x: "t", y: "x", stroke: line, strokeDasharray: "4 4"}));
+    marks.push(
+      arrow(t0 + 2 * P, 0, t0 + 2 * P, w.A), label(t0 + 2 * P, w.A / 2, `A${sub}`, {dx: 8, textAnchor: "start"}),
+      arrow(mid, yT, t0 + P, yT), arrow(mid, yT, t0 + 2 * P, yT),
+      label(t0 + 2 * P, yT, `T = ${P.toFixed(1)} ms,  f${sub} = 1/T = ${w.f} Hz`, {dx: 6, textAnchor: "start"}),
+      arrow(0, -1.4 * w.A, t0, -1.4 * w.A),
+      label(t0, -1.4 * w.A, `φ${sub}: starts ${t0.toFixed(1)} ms late`, {dx: 6, textAnchor: "start"})
+    );
+  }
+  return Plot.plot({
+    width: Math.min(width, 760), height: 280, marginLeft: 45,
+    x: {label: "time (ms)", domain: [0, span]}, y: {label: "acceleration", domain: [-ymax, ymax], ticks: 5},
+    style: {fontFamily: "Inter, sans-serif", fontSize: 12},
+    marks
+  });
+}
+```
+
+The vibrations of the room. If there is a single wave, it is easy to read off its frequency $f=1/T$ from the time signal, and thus identify which machine is generating it. But, once there are superpositions, this is not possible anymore.
+:::
+
+## The Fourier transform: Splitting the waves
+
+The **Fourier transform** is the mathematical tool that takes a messy signal and splits it into stationary, easy to interpret, waves. Therefore, it lets us see **how much is each machine contributing to the joint vibrations**. The mathematical theorem is the following: given a signal $x(t)$, define the function $X(f)$ by
+$$
+X(f):=\int_{-\infty}^{\infty} x(t)\,e^{-2\pi i f t}\,dt.
+$$
+Then, we have
+$$
+x(t)=\int_{-\infty}^{\infty} X(f)\,e^{2\pi i f t}\,df .
+$$
+For a function $X$, the right-hand side of the second equation is called the **inverse Fourier transform** of $X$. The equation says that $x$ is recovered as the inverse Fourier transform of its Fourier transform $X$; i.e., the signal $x$ can be split as the superposition of pure waves, with the wave of frequency $f$ contributing with amplitude $X(f)$. In other words: $X(f)$ indicates the severity of the vibrations caused by some event happening $f$ times per second, and this is what is plotted in a spectrum. Choose one of the four signals:
+
+::: {#fig-spectrum fig-cap="The spectrum of the same four signals as in the figure above. Now $A$ and $f$ can be easily recovered, even when there is superposition."}
+```{ojs}
+//| echo: false
+viewof specShown = Inputs.radio(["Unbalanced shaft", "Fan blades", "Both together", "Whole room"], {value: "Unbalanced shaft", label: "Show"})
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+{
+  const deep = "#1F6F5A", warm = "#D9793D", line = "#C8C8C8";
+  const shaft = {A: 1.0, f: 16.5};                          // 990 rpm, once per revolution
+  const fan   = {A: 0.5, f: 99.0};                          // the same speed, six blades
+  const others = [{A: .30, f: 24.67}, {A: .25, f: 48.33}, {A: .35, f: 96.67}, {A: .25, f: 172.7}];
+  const parts = {"Unbalanced shaft": [shaft], "Fan blades": [fan],
+                 "Both together": [shaft, fan], "Whole room": [shaft, fan, ...others]}[specShown];
+  const sorted = [...parts].sort((a, b) => a.f - b.f);      // labels alternate rows in frequency order
+  // an amplitude arrow goes to the left of a line when another line follows within 10 Hz, otherwise to the right
+  const sideOf = w => { const nxt = sorted[sorted.indexOf(w) + 1]; return nxt && nxt.f - w.f < 10 ? -1 : 1; };
+  const marks = [Plot.ruleY([0], {stroke: line}),
+                 Plot.ruleX(parts,{x: "f", y1: 0, y2: "A", stroke: deep, strokeWidth: 3}),
+                 Plot.arrow(parts.map(w => ({x1: w.f + sideOf(w) * 3, y1: 0, x2: w.f + sideOf(w) * 3, y2: w.A})), {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: warm, strokeWidth: 1.6, headLength: 7}),
+                 Plot.text(parts.filter(w => sideOf(w) > 0).map(w => ({x: w.f + 3, y: w.A / 2, s: `A = ${w.A}`})), {x: "x", y: "y", text: "s", fill: warm, fontSize: 13, fontWeight: 600, dx: 6, textAnchor: "start"}),
+                 Plot.text(parts.filter(w => sideOf(w) < 0).map(w => ({x: w.f - 3, y: w.A / 2, s: `A = ${w.A}`})), {x: "x", y: "y", text: "s", fill: warm, fontSize: 13, fontWeight: 600, dx: -6, textAnchor: "end"}),
+                 Plot.dot(parts, {x: "f", y: 0, r: 8, stroke: warm, strokeWidth: 1.6, fill: "none"}),
+                 Plot.text(sorted.filter((w, i) => i % 2 === 0).map(w => ({x: w.f, y: 0, s: `f = ${w.f} Hz`})), {x: "x", y: "y", text: "s", fill: warm, fontSize: 12, fontWeight: 600, dy: 16}),
+                 Plot.text(sorted.filter((w, i) => i % 2 === 1).map(w => ({x: w.f, y: 0, s: `f = ${w.f} Hz`})), {x: "x", y: "y", text: "s", fill: warm, fontSize: 12, fontWeight: 600, dy: 32})];
+  return Plot.plot({
+    width: Math.min(width, 760), height: 280, marginLeft: 45,
+    x: {label: "frequency (Hz)", domain: [0, 200]}, y: {label: "acceleration", domain: [-0.3, 1.2], ticks: 4},
+    style: {fontFamily: "Inter, sans-serif", fontSize: 12},
+    marks
+  });
+}
+```
+:::
+
+A computer cannot work with $x(t)$ exactly as above, and this has consequences for how a measurement must be planned. They are explained in the next box, which can be skipped on a first reading.
+
+[]{#digital-signals}
+
+:::: {.callout-note collapse="true" title="Digital signals: what changes on a computer"}
+In practice, a computer does not work with a continuous, infinite, time signal $x(t)$. It works with **samples** $x_n$, $n=0, ..., N$ of a signal that was recorded for $T$ seconds, with a **sampling frequency** of $f_s = N/T$ samples per second. It then computes the discrete version of the Fourier Transform, usually called **FFT** because that is the name of the algorithm that computes it efficiently.
+$$
+\begin{aligned}
+X_k &:= \sum_{n=0}^{N-1} x_n\,e^{-2\pi i kn/N}, &\qquad  k&=0,\dots,N-1 \qquad \text{ implies that }\\
+x_n &= \frac{1}{N}\sum_{k=0}^{N-1} X_k\,e^{2\pi i kn/N}, &\qquad n&=0,\dots,N-1.
+\end{aligned}
+$$
+$X_k$ is to be understood as the amplitude corresponding to frequency $f_k =\frac{k}{T}$. However, finiteness and sampling introduce some subtleties that are worth mentioning, since they show that $T$ and $f_s$ must be carefully chosen, and that $X_k$ may sometimes be misleading. 
+
+**Resolution.** A record of length $T$ seconds cannot separate frequencies closer than about $1/T$ hertz, the **frequency resolution** of the record: frequencies that are closer than that get added together in the FFT. This can be important in our example. Suppose the fan turns at 16.50 Hz; six times that is 99.0 Hz, while the compressor's second multiple is 96.7 Hz. With one second of record they would blur into one bump and **we would not be able to distinguish the two contributions**. With sixteen seconds the spacing of the spectrum is 0.06 Hz and they are clearly apart.
+
+```{python}
+#| label: fig-resolution
+#| fig-cap: "The two lines of the room that are closest together: the blade pass of the fan (99.0 Hz) and the second multiple of the compressor (96.7 Hz). With one second of record they merge into a single bump; with sixteen seconds they are two clear lines."
+fig, ax = plt.subplots(1, 2, figsize=(7.4, 2.7), sharey=True, layout="constrained")
+fs = 1000
+for a, T in zip(ax, (1.0, 16.0)):
+    t = np.arange(int(T*fs))/fs
+    x = 0.07*np.sin(2*np.pi*99.0*t) + 0.12*np.sin(2*np.pi*(2*2900/60)*t + 1)
+    w = signal.windows.hann(t.size, sym=False)
+    X = 2*np.abs(np.fft.rfft(x*w, 2**18))/w.sum()
+    a.plot(np.fft.rfftfreq(2**18, 1/fs), X, color=DEEP)
+    for f0 in (99.0, 2*2900/60):
+        a.axvline(f0, color=WARM, ls=":", lw=1)
+    a.set(xlim=(92, 104), title=f"record of {T:g} s", xlabel="frequency (Hz)")
+ax[0].set_ylabel("amplitude")
+plt.show()
+```
+
+**Aliasing.** No frequency above $f_s/2$ can be reliably observed. Namely, a tone above $f_s/2$ is indistinguishable from one below it. Move the slider past 5 Hz.
+
+::: {#fig-aliasing}
+```{ojs}
+//| echo: false
+viewof tone = Inputs.range([0, 20], {value: 2, step: 0.1, label: "Tone (Hz)"})
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+{
+  const fs = 10, T = 1.5;
+  const alias = Math.abs(tone - fs * Math.round(tone / fs));
+  const t = d3.range(0, T, 0.002);
+  const real = t.map(x => ({x, y: Math.cos(2 * Math.PI * tone * x)}));
+  const ali = t.map(x => ({x, y: Math.cos(2 * Math.PI * alias * x)}));
+  const samp = d3.range(0, T, 1 / fs).map(x => ({x, y: Math.cos(2 * Math.PI * tone * x)}));
+  return html`<div style="display:flex;flex-direction:column;align-items:center;text-align:center">${Plot.plot({
+    width: Math.min(width, 760), height: 220, marginLeft: 45,
+    x: {label: "time (s)"}, y: {label: null, domain: [-1.1, 1.1], ticks: 3},
+    style: {fontFamily: "Inter, sans-serif", fontSize: 12},
+    marks: [
+      Plot.line(real, {x: "x", y: "y", stroke: "#C8C8C8"}),
+      Plot.line(ali, {x: "x", y: "y", stroke: "#4DB79A", strokeWidth: 2}),
+      Plot.dot(samp, {x: "x", y: "y", fill: "#1F6F5A", r: 4})
+    ]})}<p style="font-size:.9rem;margin:0">Tone ${tone.toFixed(1)} Hz, looks like ${alias.toFixed(1)} Hz.</p></div>`
+}
+```
+
+Sampled 10 times per second, a tone (grey) and the tone it looks like (teal) pass through the same samples (dark dots). Move the slider to change the tone.
+:::
+
+This means that naively computing the discrete Fourier transform of a sampled signal would result in values $X_k$ which are actually adding the contributions of frequencies below and above $f_s/2$. Again, this would mean that contributions of different machines may get blurred together. To prevent this from happening, we apply an analogue filter to the time signal that removes everything above $f_s/2$ before we sample it for the FFT, therefore resigning ourselves to the fact that **we will not measure frequencies above $f_s/2$**.
+
+**Leakage.** Interpreting $X_k$ as the contribution of frequency $k/T$ relies on assuming that the actual vibration is an infinite repetition in loop of our finite record. Therefore, a tone that does not fit a whole number of times into $T$ appears to jump at the joins. Since those jumps are not in the real signal, they introduce artifacts in the spectrum that have no physical meaning, **hiding a weak line next to a strong one**. The remedy is to multiply the record by a **window**, a function that rises smoothly from zero at the start and falls back to zero at the end (the Hann window, $w(t)=\sin^2(\pi t/T)$, is the usual choice), so that there are no jumps. The price is a slightly wider line, as the figure below shows.
+```{python}
+#| label: fig-window
+#| fig-cap: "Two tones, 50 and 52 Hz, without a window (dark) and with a Hann window (light). Without a window, each line spreads far into its neighbours, and with a short record the two cannot be told apart; the Hann window keeps the spread close to each line, at the cost of a slightly wider peak."
+fig, ax = plt.subplots(1, 2, figsize=(7.4, 2.7), sharey=True, layout="constrained")
+fs = 1000
+for a, T in zip(ax, (0.25, 2.0)):
+    t = np.arange(int(T*fs))/fs
+    x = np.sin(2*np.pi*50*t) + np.sin(2*np.pi*52*t + 1)
+    for name, w in (("no window", np.ones_like(t)), ("Hann window", signal.windows.hann(t.size, sym=False))):
+        X = 2*np.abs(np.fft.rfft(x*w, 2**16))/w.sum()
+        a.plot(np.fft.rfftfreq(2**16, 1/fs), X, label=name)
+    a.set(xlim=(38, 64), title=f"record of {T:g} s", xlabel="frequency (Hz)")
+ax[0].set_ylabel("amplitude"); ax[1].legend()
+plt.show()
+```
+::::
+
+## From a line in the spectrum to a machine
+
+Once we have computed the spectrum, we check the frequencies where we see **tall lines**; i.e. high amplitudes. If the frequency of a line is a **multiple of the speed of some machine**, then it very probably comes from it. In the figure:
+
+
+| Line (Hz) | Order | Machine | Likely cause |
+|---|---|---|---|
+| 16.50 | 1× fan | fan, 990 rpm | the rotor pulls once per revolution |
+| 24.67 | 1× pump | pump, 1480 rpm | the same, much weaker |
+| 48.33, 96.7 | 1×, 2× compressor | compressor, 2900 rpm | normal running |
+| 99.0 | 6× fan | fan, six blades | blade pass |
+| 172.7 | 7× pump | pump, seven vanes | vane pass |
+
+
+Decades of practice have produced charts that relate each common defect to the lines it produces [@randall2011]. These are starting points for a diagnosis, not proofs, and a good analyst always checks them against the machine. Here are some of the usual defects:
+
+
+```{=html}
+<table class="bearing-table">
+<thead><tr><th>Defect</th><th>Part</th><th>Typical lines</th></tr></thead>
+<tbody>
+<tr><td>Unbalance</td><td></td><td>strong 1×, mainly in the radial direction, steady phase</td></tr>
+<tr><td>Misalignment</td><td></td><td>large 2× (often with 1× and 3×), strong in the axial direction</td></tr>
+<tr><td>Mechanical looseness</td><td></td><td>many multiples of 1×, sometimes half orders such as 1.5× and 2.5×</td></tr>
+<tr><td>Bent shaft</td><td></td><td>1× and 2× in the axial direction</td></tr>
+<tr><td>Blades and vanes</td><td></td><td>number of blades × speed; grows when the flow is disturbed</td></tr>
+<tr><td>Gears</td><td></td><td>number of teeth × speed (gear mesh), with sidebands spaced by the speed of the damaged gear</td></tr>
+<tr><td>Induction motors (electrical)</td><td></td><td>twice the mains frequency; sidebands around 1× for broken rotor bars</td></tr>
+<tr><td rowspan="4">Rolling bearing</td><td>Outer race</td><td>\(\frac{n}{2}\left(1-\frac{d}{D}\cos\theta\right)\)</td></tr>
+<tr><td>Inner race</td><td>\(\frac{n}{2}\left(1+\frac{d}{D}\cos\theta\right)\)</td></tr>
+<tr><td>Ball</td><td>\(\frac{D}{2d}\left(1-\left(\frac{d}{D}\cos\theta\right)^2\right)\)</td></tr>
+<tr><td>Cage</td><td>\(\frac{1}{2}\left(1-\frac{d}{D}\cos\theta\right)\)</td></tr>
+</tbody>
+</table>
+```
+
+In the case of bearings, which we discuss in more detail in [Automated identification of bearing defects](5-advanced-defects.qmd), the parameters $d$, $D$, $\theta$ depend on the geometry of the bearing and are usually provided by the manufacturer.
+
+In light of this, our first diagnosis in the example should be that the **fan is unbalanced**, since the tallest line by far is the fan at 1×. In this case, two checks would make such a conclusion safer. Firstly, if the speed of the fan can be changed, then its lines must move with it (it the peak stays where it was, then it most likely belongs to a resonance of the structure, the subject of [the entry on vibration modes](../wave-modelling/1-modes.qmd)). Secondly, the phase of the 1× line, measured against a mark on the shaft, should be steady for an unbalance.
+
+
+## Limits and where this leads
+
+- We assumed that we only use **one sensor, in one direction**. In practice, appropriate diagnosis for several of the signatures above need both axial and radial directions, measured at different points.
+- Other defects, such as rolling bearings, produce lines at **non-whole multiples** of the rotational speed which depend on the geometry of the bearing. Thus, the vibration analyst needs to know more technical details to detect them.
+- The charts describe typical cases. **Two defects** at once, or a **resonance** close to an order, can make a line look like something it is not.
+- We assumed machines run at **constant speed** and the noise is white. Real speeds wander, which widens the lines, and real noise has its own peaks. 
+
+In [Beyond the spectrum](4-beyond-spectrum.qmd) we explain more advanced processing techniques that can be used when some of these assumptions fail. The case study [Automated identification of unbalanced machinery](2-spectrum-defects.qmd) applies the reading of this entry to real measurements of an unbalanced shaft, with a rule written by hand. <!-- TO UNCOMMENT WHEN THE ENTRY IS PUBLISHED: and the case study [Automatically identifying defects from the spectrum with machine learning](3-spectrum-ml.qmd) asks whether a learner can do the same reading without being told the geometry. -->
