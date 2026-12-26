@@ -1,0 +1,226 @@
+---
+title: "Monitoring a [beam]{.accent}, computed"
+subtitle: "Wave Modelling"
+description: "Estimating what no sensor measures, locating a weakened zone from frequencies, and reconstructing a source from a microphone: each computed, and each tested for how much it depends on the sensors and the noise."
+image: ../images/thumb-wm6.png
+order: 11
+date: 2026-11-25
+categories: [Case study]
+---
+
+::: {.meta}
+[Reading time: about 9 minutes]{}
+:::
+
+::: {.question}
+A structure carries a few accelerometers, but what matters happens elsewhere, or in a part that may have weakened. How much can a model and a few sensors tell us, and how much does the answer depend on how many sensors and modes we use?
+:::
+
+This is the case study of [Inverse models for condition monitoring](6-monitoring.qmd). The theory gives the methods; here each one is run on a cantilever beam, with the element matrices of the earlier entries, and its answer is tested against what is known.
+
+```{python}
+#| echo: false
+#| label: setup
+import numpy as np, matplotlib.pyplot as plt
+from wavelib import figs
+from wavelib.style import *
+```
+
+## Virtual sensing
+
+Four accelerometers are placed on a cantilever, which is shaken at random at 70 % of its height. The motion of a point without a sensor, the square in the figure, is estimated from the first modes of the model.
+
+```{python}
+#| echo: false
+#| label: fig-main
+#| fig-cap: "Simulated cantilever, shaken at random, with four sensors. Left: at one instant, the true shape (grey), the four measurements (circles) and the shape estimated from the first three modes of the model (dark). Right: the motion of a point without a sensor (square on the left), true and estimated."
+fig, vs = figs.virtual_sensing()
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+show(figs.virtual_sensing)
+```
+
+```{=html}
+</details>
+```
+
+The estimate **follows the true motion closely**. How much of that depends on the choices made is the question the next table answers. Each row changes the number of sensors and the number of modes used in the estimate; the point without a sensor is the same in all rows.
+
+```{python}
+#| echo: false
+#| label: conv-sensing
+configs = [((40,), 1), ((20, 40), 2), ((10, 20, 30, 40), 1), ((10, 20, 30, 40), 2), ((10, 20, 30, 40), 3), ((10, 20, 30, 40), 4)]
+sens_rows = []
+for s, r in configs:
+    _, n = figs.virtual_sensing(sensors=s, used=r)
+    sens_rows.append((len(s), r, n["error"]))
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+CODE_58 = r'''
+configs = [((40,), 1), ((20, 40), 2), ((10, 20, 30, 40), 1), ((10, 20, 30, 40), 2), ((10, 20, 30, 40), 3), ((10, 20, 30, 40), 4)]
+sens_rows = []
+for s, r in configs:
+    _, n = figs.virtual_sensing(sensors=s, used=r)
+    sens_rows.append((len(s), r, n["error"]))
+'''
+show(figs.virtual_sensing, extra=CODE_58)
+```
+
+```{=html}
+</details>
+```
+
+```{python}
+#| echo: false
+#| label: tbl-sensing
+#| tbl-cap: "Sensor positions and the accuracy of the estimated virtual signal at each of them."
+#| output: asis
+print("| Sensors | Modes used | Error at the point without a sensor |\n|---|---|---|")
+for ns, r, e in sens_rows:
+    print(f"| {ns} | {r} | {e:.1%} |")
+```
+
+Two things show up. With one mode the error **stays above 10 %** even with four sensors: the motion needs more than one shape. And the best row uses three modes with four sensors, 1.9 %. Going to four modes with the same four sensors makes the estimate worse, 2.5 %, because the fourth shape is fitted to the noise of the measurements rather than to the motion.
+
+## Model updating
+
+A part that weakens changes the stiffness of the structure, and the stiffness changes its frequencies. The model has one stiffness factor per zone. Here a loss of 30 % in the second zone is to be located from the six lowest frequencies, each measured with an error of about 0.1 %.
+
+```{python}
+#| echo: false
+#| label: fig-updating
+#| fig-cap: "Simulated cantilever with a loss of 30 % of stiffness in its second zone. Its six lowest frequencies, with 0.1 % measurement error, are used to estimate the stiffness of six zones of the model. Grey outline: true; dark: identified."
+fig, mu = figs.model_updating()
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+show(figs.model_updating)
+```
+
+```{=html}
+</details>
+```
+
+The zone is found, and its stiffness comes out close to the true value. The test that matters is how the answer changes with the quality of the measurement: the same problem is solved with no noise, with the noise of the figure, and with ten times that noise.
+
+```{python}
+#| echo: false
+#| label: conv-updating
+upd_rows = []
+for nz in (0.0, 1e-3, 1e-2):
+    _, n = figs.model_updating(noise=nz)
+    upd_rows.append((nz, n["found"] + 1, n["value"], n["err"]))
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+CODE_127 = r'''
+upd_rows = []
+for nz in (0.0, 1e-3, 1e-2):
+    _, n = figs.model_updating(noise=nz)
+    upd_rows.append((nz, n["found"] + 1, n["value"], n["err"]))
+'''
+show(figs.model_updating, extra=CODE_127)
+```
+
+```{=html}
+</details>
+```
+
+```{python}
+#| echo: false
+#| label: tbl-updating
+#| tbl-cap: "Parameters recovered by model updating for each level of noise."
+#| output: asis
+print("| Measurement error | Zone found | Stiffness found in that zone | Largest error over the six zones |\n|---|---|---|---|")
+for nz, z, v, e in upd_rows:
+    print(f"| {nz:.1%} | {z} | {v:.2f} | {e:.2f} |")
+```
+
+With no noise and with the noise of the figure the method finds zone 2, with a stiffness of 0.74 and 0.76 against the true 0.70: the value is a little off, and both are pulled towards the healthy value 1 by the penalty that keeps the problem stable. With ten times that noise the method finds zone 3 instead, and its largest error over the zones rises from 0.06 to 0.25. So the location is **the first thing to fail** when the measurements get worse, and it fails before the values do. A monitoring system that reports a zone should therefore **report how confident it is** in that zone.
+
+## Holography: a source from a microphone
+
+The last example runs in the other direction. Microphones measure the sound near a vibrating surface half a wavelength away, and the source line that produced it is recovered. Inverting the propagation directly **amplifies the noise by many orders of magnitude**; the regularised inverse does not.
+
+```{python}
+#| echo: false
+#| label: fig-holography
+#| fig-cap: "Simulated example. A source line is observed half a wavelength away with 1% noise. Undoing the propagation directly amplifies the noise by many orders of magnitude (top; note the scale). With regularization the source is recovered up to the detail that did not arrive (bottom)."
+fig, holo = figs.holography()
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+show(figs.holography)
+```
+
+```{=html}
+</details>
+```
+
+## Checks
+
+```{python}
+#| echo: false
+#| label: checks
+#| output: asis
+print("| Quantity | Computed | Reference |\n|---|---|---|")
+print(f"| Virtual sensing: error at the point without a sensor | {vs['error']:.1%} of its motion | {vs['sensors']} sensors, {vs['modes']} modes |")
+print(f"| Model updating: zone found | zone {mu['found'] + 1}, stiffness {mu['value']:.2f} | zone 2, 0.70 |")
+print(f"| Model updating: largest error over the six zones | {mu['err']:.2f} | 0 |")
+print(f"| Holography: relative error of the regularized source | {holo['error']:.1%} | known source |")
+print(f"| Holography: largest value of the direct inversion | {holo['blowup']:.0e} | about 1 |")
+```
+
+## Limits
+
+- In all three examples the same model generates and inverts the data, so the results are **optimistic**: a real structure never matches its model exactly, and that mismatch is often larger than the noise. The case studies of the theory need measured data; the beam of [Wolniak et al.](https://doi.org/10.25835/123gy6gm) is the candidate.
+- The cantilever is one-dimensional. Plates and buildings need the two- or three-dimensional models of the earlier entries.
+
+## Where this leads
+
+When the model itself is incomplete, data can fill in what the physics leaves out: [Transfer functions with machine learning](../signal-analysis/9-transfer-ml.qmd). Back to the [blog](../blog.qmd).

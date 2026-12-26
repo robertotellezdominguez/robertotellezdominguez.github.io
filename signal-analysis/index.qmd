@@ -1,0 +1,37 @@
+---
+title: "Signal Processing"
+subtitle: "Blog"
+description: "What a measured signal contains, and how to get it out. Here I collect some problems in engineering that are solved by Fourier Analysis and other processing techniques."
+image: ../images/series-signal.png
+order: 1
+toc: false
+body-classes: series-page
+# each series stands on its own: no arrows to the pages around it
+page-navigation: false
+listing:
+  id: entries
+  contents:
+    - 1-spectrum.qmd
+    - 2-spectrum-defects.qmd
+    - 4-beyond-spectrum.qmd
+    - 5-advanced-defects.qmd
+  type: grid
+  grid-columns: 3
+  fields: [image, categories, title, description]
+  sort: "order"
+  sort-ui: false
+  filter-ui: false
+---
+
+## Entries
+
+```{=html}
+<div class="kind-filter" id="kind-filter" role="group" aria-label="Choose the entries to show">
+  <button type="button" data-kind="all" aria-pressed="true">All entries</button>
+  <button type="button" data-kind="theory" aria-pressed="false">Theory entries</button>
+  <button type="button" data-kind="case-study" aria-pressed="false">Case studies</button>
+</div>
+```
+
+::: {#entries}
+:::

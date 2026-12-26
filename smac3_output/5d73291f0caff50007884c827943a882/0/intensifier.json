@@ -1,0 +1,40 @@
+{
+  "incumbent_ids": [
+    3
+  ],
+  "rejected_config_ids": [
+    2,
+    1
+  ],
+  "incumbents_changed": 2,
+  "trajectory": [
+    {
+      "config_ids": [
+        1
+      ],
+      "costs": [
+        0.75
+      ],
+      "trial": 1,
+      "walltime": 0.5565135478973389
+    },
+    {
+      "config_ids": [
+        3
+      ],
+      "costs": [
+        0.5701100720826029
+      ],
+      "trial": 3,
+      "walltime": 3.780235528945923
+    }
+  ],
+  "state": {
+    "queue": [
+      [
+        3,
+        1
+      ]
+    ]
+  }
+}

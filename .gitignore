@@ -1,0 +1,23 @@
+/.quarto/
+/_site/
+/data/
+/_environment.local
+render.log
+__pycache__/
+.ipynb_checkpoints/
+*.quarto_ipynb
+*_internal_scss_error.scss
+
+**/*.quarto_ipynb
+/_*.local
+*.vtu
+*.vtk
+*.pvd
+_cache/
+
+# only the generic CV is public: everything else in _cv/html stays local
+_cv/html/*
+!_cv/html/CV_Roberto_Tellez_Dominguez_EN.dc.html
+!_cv/html/uploads/
+_cv/export_experiment.ps1
+

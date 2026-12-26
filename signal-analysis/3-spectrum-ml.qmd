@@ -1,0 +1,246 @@
+---
+title: "Automatically identifying defects from the spectrum with [machine learning]{.accent}"
+subtitle: "Signal Processing"
+description: "The same recordings as the rule-based program, but the speed, the geometry and the rule are not given. A learner finds the defect lines by itself, and the answer is checked against the catalogue."
+image: ../images/thumb-uc3.png
+order: 3
+date: 2026-11-25
+categories: [Case study]
+---
+
+::: {.meta}
+[Reading time: about 9 minutes]{}
+:::
+
+::: {.question}
+The rule of the previous case study knew the speed and the geometry, and still read only half of the recordings. If a learner is given the same spectra and **nothing else**, can it find the lines that matter, and can it be trusted on a load it has never seen?
+:::
+
+This is the case study of [Automated identification of unbalanced machinery](2-spectrum-defects.qmd), with the same recordings and the same four conditions. The difference is what the program is told. Here it receives no speed, no geometry and no rule. The table of the Data Center is used **only at the end**, to check what the learner found.
+
+```{python}
+#| echo: false
+#| label: setup
+import numpy as np, matplotlib.pyplot as plt
+from wavelib import cwru
+from wavelib.style import *
+```
+
+## What the learner is given
+
+Three things are left out.
+
+- **The speed.** The program reads it from each recording: its strongest line between 25 and 32 Hz, the speed range of the rig. This is the only prior that is written into the program.
+- **The geometry.** Instead of the defect frequencies, the learner receives a **dictionary of candidate orders**: 291 multiples of the speed, from 0.2 to 6 times, in steps of 0.02. Each order is a candidate line, and the learner chooses which of them carry the information.
+- **The rule.** The learner is a random forest, which decides for itself how the lines combine.
+
+```{python}
+#| echo: false
+#| label: speeds
+#| output: asis
+sp = cwru.speed_errors()
+print("| Condition | Load | Speed read from the recording | Nominal speed |\n|---|---|---|---|")
+for cl in cwru.CLASSES:
+    for l in range(4):
+        est, nom = sp[(cl, l)]
+        print(f"| {cl} | {l} hp | {est:.2f} Hz | {nom:.2f} Hz |")
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import cwru
+show(cwru.speed_errors)
+```
+
+```{=html}
+</details>
+```
+
+The speed is read from a whole recording, where the frequency resolution is about a tenth of a hertz. For the faulty bearings and for the healthy bearing at 0 hp the errors are within about a tenth of a hertz, which is inside the spacing of the candidate orders. For the healthy bearing at 1, 2 and 3 hp they are much larger, up to 1.2 Hz: a line near 30 Hz, which is not the shaft, is stronger than the shaft in those recordings, and the speed step takes it. The learner receives that wrong speed too. This is a weakness of the speed step, and the table shows it. The learner never sees the nominal column.
+
+## The learner, tested on unseen loads
+
+As in the previous case studies, the learner is trained on three loads and tested on the fourth, for each load in turn. The score is the balanced accuracy: chance is one quarter.
+
+```{python}
+#| echo: false
+#| label: ml-clean
+X, y, L = cwru.order_dataset(0.0)
+ml_accs, ml_cm, ml_imp = cwru.leave_one_load_out(X, y, L)
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib.showcode import show
+from wavelib import cwru
+MERGED_CODE = r'''
+
+'''
+show(cwru.order_dataset, cwru.leave_one_load_out, cwru.run_program, extra=MERGED_CODE)
+```
+
+```{=html}
+</details>
+```
+```
+
+```{python}
+#| echo: false
+#| label: tbl-ml
+#| tbl-cap: "Balanced accuracy on each held-out load: the rule with the geometry, against the learner that is given neither speed nor geometry."
+#| output: asis
+print("| Held-out load | Known speed and geometry, rule | No speed, no geometry, learner |\n|---|---|---|")
+rule_accs, _ = cwru.run_program(0.0)
+for l in range(4):
+    print(f"| {l} hp | {rule_accs[l]:.1%} | {ml_accs[l]:.1%} |")
+print(f"| **mean** | **{rule_accs.mean():.1%}** | **{ml_accs.mean():.1%}** |")
+```
+
+```
+
+With no geometry given, the learner **scores far above the rule that had the geometry**. The rule was not short of information: it was short of a way to combine the lines. The forest learns a combination from the labelled recordings, and the next section asks what that combination is made of.
+
+## What the learner looked at
+
+A learner that scores well is not yet a learner that understood the machine. The question is which orders it used. The importance of each candidate order, averaged over the four trainings, is shown below, with the lines of the catalogue marked **only afterwards**.
+
+```{python}
+#| label: fig-imp
+#| code-fold: true
+#| code-summary: "Code"
+#| fig-cap: "Importance of each candidate order to the learner, averaged over the four trainings, against the order (multiples of the speed). Dotted: the lines of the Data Center's table for this bearing, which the learner did not see. Peaks near these lines are the ones a rule written by hand would have looked for."
+fig, ax = plt.subplots(figsize=(7.4, 3.0), layout="constrained")
+ax.plot(cwru.ORDERS, ml_imp, color=DEEP, lw=1.2)
+for name in ("BSF", "BPFO", "BPFI"):
+    for k in cwru.HARMONICS[name]:
+        ax.axvline(k * cwru.FAULT_ORDERS[name], color=WARM, ls=":", lw=1)
+ax.set(xlabel="order (multiples of the shaft speed)", ylabel="importance", xlim=(0, 6))
+plt.show()
+```
+
+The **check** compares the strongest peaks of the learner with the table. The learner did not use the table, so agreement would be evidence, and disagreement is information.
+
+```{python}
+#| echo: false
+#| label: checks
+#| output: asis
+from scipy.signal import find_peaks
+pk, _ = find_peaks(ml_imp, distance=10)
+pk = pk[np.argsort(ml_imp[pk])[::-1][:6]]
+print("| Strongest peaks of the learner (order, importance) | Nearest catalogue line |\n|---|---|")
+for i in sorted(pk):
+    o = cwru.ORDERS[i]
+    names = [(abs(o - k * cwru.FAULT_ORDERS[n]), f"{n} × {k}", k * cwru.FAULT_ORDERS[n]) for n in cwru.HARMONICS for k in cwru.HARMONICS[n]]
+    d, lab, val = min(names)
+    print(f"| {o:.2f}, {ml_imp[i]:.3f} | {lab} = {val:.2f} (difference {d:.2f}) |")
+```
+
+## Noise
+
+The same stress test as before: white noise is added to every recording at 1, 2 and 4 times its standard deviation, and the learner is trained on noisy recordings of the three training loads.
+
+```{python}
+#| echo: false
+#| label: noise-ml
+levels = [0.0, 1.0, 2.0, 4.0]
+ml_res = [ml_accs.mean()]
+for a in levels[1:]:
+    Xn, yn, Ln = cwru.order_dataset(a)
+    ml_res.append(cwru.leave_one_load_out(Xn, yn, Ln)[0].mean())
+plain_res = []
+for a in levels:
+    Xp, yp, Lp = cwru.plain_dataset(a)
+    plain_res.append(cwru.leave_one_load_out(Xp, yp, Lp)[0].mean())
+rule_res = [cwru.run_program(a)[0].mean() for a in levels]
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import cwru
+CODE_162 = r'''
+levels = [0.0, 1.0, 2.0, 4.0]
+ml_res = [ml_accs.mean()]
+for a in levels[1:]:
+    Xn, yn, Ln = cwru.order_dataset(a)
+    ml_res.append(cwru.leave_one_load_out(Xn, yn, Ln)[0].mean())
+plain_res = []
+for a in levels:
+    Xp, yp, Lp = cwru.plain_dataset(a)
+    plain_res.append(cwru.leave_one_load_out(Xp, yp, Lp)[0].mean())
+rule_res = [cwru.run_program(a)[0].mean() for a in levels]
+fig, ax = plt.subplots(figsize=(6.2, 3.2), layout="constrained")
+ax.plot(levels, rule_res, "o-", color=WARM, label="rule, known geometry")
+ax.plot(levels, plain_res, "o--", color=GREY, label="plain spectrum, no physics")
+ax.plot(levels, ml_res, "o-", color=DEEP, label="learner, orders")
+ax.axhline(0.25, color=LINE, ls=":", lw=1)
+ax.set(xlabel="noise, times the standard deviation of the recording", ylabel="balanced accuracy", ylim=(0, 1.05), xticks=levels)
+ax.legend(loc="lower left")
+plt.show()
+'''
+show(cwru.order_dataset, cwru.leave_one_load_out, cwru.plain_dataset, cwru.run_program, extra=CODE_162)
+```
+
+```{=html}
+</details>
+```
+
+```{python}
+#| echo: false
+#| label: fig-noise
+#| fig-cap: "Mean balanced accuracy over the four held-out loads as the noise grows. Chance is 25 %. The rule is fixed; the two learners are trained again at each noise level. The plain spectrum has no physics at all: it is the forest given the spectrum binned from 0 to 1 kHz, with the loudness removed."
+fig, ax = plt.subplots(figsize=(6.2, 3.2), layout="constrained")
+ax.plot(levels, rule_res, "o-", color=WARM, label="rule, known geometry")
+ax.plot(levels, plain_res, "o--", color=GREY, label="plain spectrum, no physics")
+ax.plot(levels, ml_res, "o-", color=DEEP, label="learner, orders")
+ax.axhline(0.25, color=LINE, ls=":", lw=1)
+ax.set(xlabel="noise, times the standard deviation of the recording", ylabel="balanced accuracy", ylim=(0, 1.05), xticks=levels)
+ax.legend(loc="lower left")
+plt.show()
+```
+
+```{python}
+#| echo: false
+#| label: tbl-noise-ml
+#| tbl-cap: "Balanced accuracy as the noise grows: the rule, the plain spectrum without physics, and the learner on orders."
+#| output: asis
+print("| Noise | Rule, known geometry | Plain spectrum, no physics | Learner, orders |\n|---|---|---|---|")
+for a, r, p, m in zip(levels, rule_res, plain_res, ml_res):
+    print(f"| {a:g} | {r:.1%} | {p:.1%} | {m:.1%} |")
+```
+
+## Reading the result
+
+Three things are worth keeping.
+
+- **A high score does not identify the bearing.** The learner reaches its score without the geometry, but its importance is spread over a broad region between about 1.5 and 2.1 times the speed, and the check above shows that its strongest peaks do not sit on the defect lines. Only one peak falls near the outer-race line, and none near the ball spin or the inner race. The learner finds what separates the recordings, which here includes features that are not defect lines. Recovering the geometry from data is a different problem, and this learner does not solve it.
+- **A plain spectrum, with no physics, is almost as good on clean recordings.** On this rig the defects are loud enough that the shape of the spectrum carries them. Under noise the order of things changes: the plain spectrum keeps far more accuracy than the learner on orders, because averaging a whole band of the spectrum smooths the noise, while a single line measured against its neighbours does not.
+- **A learner is only as good as its test.** Every number here is on a load that was not in training, which is the one thing that makes the test honest. A split at random would score higher and mean less, because recordings of the same bearing under the same load are almost the same.
+
+## Limits
+
+- The speed prior, 25 to 32 Hz, is a choice: a machine running outside it would need a new prior, and the learner would not know that.
+- The learner sees only four conditions, one fault size and one bearing. A new defect, or a new bearing type, is a new class to learn, and the learner has no way to say so on its own. This is what the next case study on advanced processing addresses.
+- The importance of a forest is a guide, not an explanation. The peaks show where the forest looks, not why it is right to look there.
+- The speed is read from a whole recording with one prior. A bearing whose speed drifts during a recording would break that step, and the run-up is outside this case study.
+
+## Where this leads
+
+The spectrum tells us which lines are present, and a learner can separate the recordings without being told the geometry. It cannot yet say which lines are the defect's. <!-- TO UNCOMMENT WHEN THE ENTRY IS PUBLISHED: The same recordings, read after a band has been chosen, are the subject of [Automated identification of bearing defects](5-advanced-defects.qmd) and of its learned version, [Advanced processing with machine learning](6-advanced-ml.qmd). -->

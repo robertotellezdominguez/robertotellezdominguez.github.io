@@ -1,0 +1,1242 @@
+---
+title: "Computing the [electromagnetic modes]{.accent} of a cavity"
+subtitle: "Wave Modelling"
+description: "How to use a finite element model to model a metal cavity filtering the electromagnetic waves received by a radar."
+categories: [Theory]
+execute:
+  echo: true
+  warning: false
+jupyter: python3
+image: ../images/wm-em-cover.png
+order: 2
+date: 2026-12-21
+---
+
+::: {.question}
+A radar receiver must pass one band of microwave frequencies and reject the others. Can we achieve this with a chain of coupled metal cavities?
+:::
+
+A radar emits an electromagnetic microwave pulse and listens for its echo, which returns at almost the same frequency but is extremely weak. The antenna also picks up noise and signals from other sources, such as communications or other radars, which can be much stronger than the echo. Hence, **everything outside the frequency band of the echo must be filtered out** before the returned signal is amplified and digitalised. How can we design a device that perform this filtering? Throughout this entry, electric fields $\mathbf E$ are drawn in teal, while magnetic fields $\mathbf B$ are drawn in purple.
+
+## Electromagnetic resonators as analogue filters
+
+Electromagnetic resonators are devices which store and exchange electric and magnetic energy with a period fixed by its geometry, similarly to how mechanical resonators exchange elastic and kinetic energies. Their response to a periodic electromagnetic field is large when the two periods are similar, and small otherwise. Therefore, the resonator **acts as a filter with a small band centered around its resonating frequency**: signals at the resonance are amplified and transmitted, while the rest are rejected.
+
+The simplest case is an LC circuit: a capacitor (two conducting plates separated by isolating air) with capacitance $C$ connected to an inductor (a coil) with inductance $L$. This resonates at frequency $1/\sqrt{LC}$, as is derived below. In particular, since $C$ depends on the distance between the conducting plates, moving them changes the resonating frequency, yielding **a filter with adjustable frequency**. In fact, this is what the dial of an old radio does behind the scenes: the antenna receives the emissions of different radio stations, each at a frequency, and feeds the LC circuit with a corresponding electric field oscillating as a superposition of those frequencies; the LC circuit amplifies only the chosen frequency and sends the output to a demodulator that reads the radio emission carried at such frequency. The figure below illustrates this. 
+
+```{ojs}
+//| echo: false
+viewof dial = Inputs.range([0.5, 1.65], {step: 0.01, value: 1.34, label: "tuning (MHz)", width: 200})
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+{
+  const W = 600, H = 330, L = 250e-6, Q = 25, Cref = 360e-12;
+  const f0 = dial * 1e6;                               // the dial is the tuning frequency
+  const C = 1 / (Math.pow(2 * Math.PI * f0, 2) * L);   // C from f0 = 1/(2 pi sqrt(LC))
+  const dcm = 0.3 * Cref / C;                          // plate separation (cm): parallel plates, C is proportional to 1/d
+  const th = phase * (f0 / 0.9e6);                     // the oscillation runs at f0
+  const v = Math.cos(th);                              // voltage across the plates, in units of V0
+  const i = -Math.sin(th);                             // current through the coil, in units of I0 (I = dQ/dt)
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", "100%");
+  const mk = (id, col) => svg.append("defs").append("marker").attr("id", id).attr("viewBox", "0 0 6 6").attr("refX", 5).attr("refY", 3)
+    .attr("markerWidth", 5).attr("markerHeight", 5).attr("orient", "auto").append("path").attr("d", "M0,0 L6,3 L0,6 z").attr("fill", col);
+  mk("lcG", "#1F6F5A"); mk("lcK", "#0F0F0F");
+  const txt = (x, y, s, o = {}) => svg.append("text").attr("x", x).attr("y", y).attr("font-size", o.size || 11)
+    .attr("fill", o.fill || "#5A5A5A").attr("text-anchor", o.anchor || "start").text(s);
+  const seg = (x1, y1, x2, y2, col = "#5A5A5A", w = 1, dash = null) => {
+    const l = svg.append("line").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2).attr("stroke", col).attr("stroke-width", w);
+    if (dash) l.attr("stroke-dasharray", dash);
+    return l;
+  };
+  // one format for the EM field everywhere: green, dashed, moving toward the arrowhead, fading with intensity
+  const emLine = (d, intensity, arrow = true) => svg.append("path").attr("d", d).attr("fill", "none").attr("stroke", "#1F6F5A")
+    .attr("stroke-width", 1.6).attr("stroke-dasharray", "5 4").attr("stroke-dashoffset", -th * 10)
+    .attr("opacity", 0.12 + 0.88 * intensity).attr("marker-end", arrow ? "url(#lcG)" : null);
+
+  // ---- circuit in the middle
+  const ox = 150;
+  const gap = dcm * 30, cx = ox + 150, top = 76, bot = 214;
+  const yT = 40, yB = 250, yCoil = 120;               // top wire, bottom wire, top of the coil
+  const pl = cx - gap / 2 - 6, pr = cx + gap / 2;
+  const xc = ox + 60;                                  // the coil's wire
+  const xr = ox + 250;                                 // where the output is tapped
+  const plateCol = q => q >= 0 ? d3.interpolateRgb("#FFFFFF", "#B0561F")(Math.min(1, Math.abs(q))) : d3.interpolateRgb("#FFFFFF", "#2A6FB0")(Math.min(1, Math.abs(q)));
+  svg.append("rect").attr("x", pl).attr("y", top).attr("width", 8).attr("height", bot - top).attr("fill", plateCol(v)).attr("stroke", "#5A5A5A");
+  svg.append("rect").attr("x", pr).attr("y", top).attr("width", 8).attr("height", bot - top).attr("fill", plateCol(-v)).attr("stroke", "#5A5A5A");
+  txt(pl - 12, top + 14, v >= 0 ? "+" : "−", {size: 13, fill: v >= 0 ? "#B0561F" : "#2A6FB0"});
+  txt(pr + 14, top + 14, v >= 0 ? "−" : "+", {size: 13, fill: v >= 0 ? "#2A6FB0" : "#B0561F"});
+
+  // V(t): measured between two points, one on each plate; the line between them is the measurement
+  const yV = top + 8;
+  seg(pl + 8, yV, pr, yV, "#0F0F0F", 1, "2 2");
+  svg.append("circle").attr("cx", pl + 8).attr("cy", yV).attr("r", 3).attr("fill", "#0F0F0F");
+  svg.append("circle").attr("cx", pr).attr("cy", yV).attr("r", 3).attr("fill", "#0F0F0F");
+  txt(cx, yV - 5, "V(t)", {anchor: "middle", size: 10, fill: "#0F0F0F"});
+
+  // electric field between the plates: green dashed arrows, length v*gap, sign follows the voltage
+  const nLines = Math.round(3 + 6 * (0.3 / dcm));
+  for (let k = 0; k < nLines; k++) {
+    const y = top + 20 + k * (bot - top - 40) / Math.max(1, nLines - 1);
+    const s = v * (gap - 16);
+    emLine(`M${cx - s / 2},${y} L${cx + s / 2},${y}`, Math.abs(v));
+  }
+
+  // the wire: the field along it, drawn in the loop's direction for I > 0 and reversed for I < 0
+  const P1 = [[xc, yCoil], [xc, yT], [pl + 4, yT], [pl + 4, top]];       // coil top -> left plate
+  const P2 = [[pr + 4, top], [pr + 4, yT], [xr, yT], [xr, yB], [xc, yB], [xc, yCoil + 64]]; // right plate -> coil bottom
+  const pathOf = P => d3.line()(P);
+  if (i >= 0) { emLine(pathOf(P1), Math.abs(i)); emLine(pathOf(P2), Math.abs(i)); }
+  else { emLine(pathOf([...P2].reverse()), Math.abs(i)); emLine(pathOf([...P1].reverse()), Math.abs(i)); }
+
+  // antenna in, demodulator out: black signal arrows (not field lines)
+  const AL = 90;                                       // both signal arrows have this length
+  svg.append("line").attr("x1", xc - AL).attr("y1", yT).attr("x2", xc).attr("y2", yT).attr("stroke", "#0F0F0F").attr("stroke-width", 1.5).attr("marker-end", "url(#lcK)");
+  txt(xc - AL / 2, yT - 10, "antenna", {anchor: "middle", size: 10, fill: "#0F0F0F"});
+  svg.append("line").attr("x1", xr).attr("y1", yT).attr("x2", xr + AL).attr("y2", yT).attr("stroke", "#0F0F0F").attr("stroke-width", 1.5).attr("marker-end", "url(#lcK)");
+  txt(xr + AL / 2, yT - 10, "demodulator", {anchor: "middle", size: 10, fill: "#0F0F0F"});
+
+  // coil (orange) and its magnetic field: purple dashed loops around it, direction and intensity from I(t)
+  let coil = `M${xc},${yCoil}`;
+  for (let k = 0; k < 4; k++) coil += " a8,8 0 0 0 0,16";
+  svg.append("path").attr("d", coil).attr("fill", "none").attr("stroke", "#E07A3F").attr("stroke-width", 2);
+  // Magnetic field of the coil: closed loops around it that circulate with I(t) (clockwise for I > 0).
+  // A loop is broken only where it passes behind a lead; its arrowheads are drawn separately, at the sides, and reverse with I.
+  const xa = xc - 4, yMid = yCoil + 32, sg = i >= 0 ? 1 : -1;
+  for (const [rx, ry] of [[22, 44], [36, 60]]) {
+    const N = 120, pts = [];
+    for (let k = 0; k <= N; k++) { const an = -Math.PI / 2 + 2 * Math.PI * k / N; pts.push([xa + rx * Math.cos(an), yMid + ry * Math.sin(an)]); }
+    const segs = []; let cur = [];
+    for (const p of pts) {
+      if (Math.abs(p[0] - xc) < 4 && (p[1] < yCoil || p[1] > yCoil + 64)) { if (cur.length > 1) segs.push(cur); cur = []; }
+      else cur.push(p);
+    }
+    if (cur.length > 1) segs.push(cur);
+    segs.forEach(sgm => svg.append("path").attr("d", d3.line()(sgm)).attr("fill", "none").attr("stroke", "#7A3FA8").attr("stroke-width", 1.6)
+      .attr("stroke-dasharray", "5 4").attr("stroke-dashoffset", -th * 10).attr("opacity", 0.12 + 0.88 * Math.abs(i)));
+    for (const an of [0, Math.PI]) {                  // arrowheads at the right and left sides, pointing along the current sense
+      const px = xa + rx * Math.cos(an), py = yMid + ry * Math.sin(an);
+      let tx = -rx * Math.sin(an), ty = ry * Math.cos(an); const tl = Math.hypot(tx, ty); tx = sg * tx / tl; ty = sg * ty / tl;
+      const nx = -ty, ny = tx;
+      const tipx = px + 6 * tx, tipy = py + 6 * ty;
+      svg.append("path").attr("d", `M${tipx},${tipy} L${px - 3 * tx + 3 * nx},${py - 3 * ty + 3 * ny} L${px - 3 * tx - 3 * nx},${py - 3 * ty - 3 * ny} Z`)
+         .attr("fill", "#7A3FA8").attr("opacity", 0.12 + 0.88 * Math.abs(i));
+    }
+  }
+  txt(xc - 6, 90, "L = 250 µH", {anchor: "end", size: 10, fill: "#E07A3F"});
+
+  // I(t): the current through the surface S that cuts the lower lead; I is the flux of J through S
+  const yI = 226;
+  svg.append("ellipse").attr("cx", xc).attr("cy", yI).attr("rx", 13).attr("ry", 5)
+     .attr("fill", "#9CCFBE").attr("fill-opacity", 0.55).attr("stroke", "#0F0F0F").attr("stroke-width", 1).attr("stroke-dasharray", "2 2");
+  txt(xc + 19, yI + 4, "I(t)", {anchor: "start", size: 10, fill: "#0F0F0F"});
+
+  txt(cx, bot + 18, `C = ${(C * 1e12).toFixed(0)} pF`, {anchor: "middle", size: 11, fill: "#E07A3F"});
+  txt(cx, 282, `V(t) = ${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)} V0`, {anchor: "middle", size: 10});
+  txt(cx, 296, `I(t) = ${i >= 0 ? "+" : "−"}${Math.abs(i).toFixed(2)} I0`, {anchor: "middle", size: 10});
+
+  // ---- spectra: input on the left of the circuit, output on the right
+  const fmin = 0.4e6, fmax = 1.8e6, B = 250, Hs = B - yT;
+  const resp = f => 1 / Math.sqrt(1 + Q * Q * Math.pow(f / f0 - f0 / f, 2));
+  const stations = [["A", 0.6e6], ["B", 0.9e6], ["C", 1.2e6], ["D", 1.5e6]];
+  const spec = (X0, X1, title) => {
+    const Xf = f => X0 + (f - fmin) / (fmax - fmin) * (X1 - X0);
+    txt(X0, 22, title, {size: 10});
+    seg(X0, B, X1, B);
+    stations.forEach(([nm, fs]) => txt(Xf(fs), B + 12, nm, {anchor: "middle", size: 10}));
+    [0.5, 1.0, 1.5].forEach(fm => txt(Xf(fm * 1e6), B + 24, fm.toFixed(1), {anchor: "middle", size: 9}));
+    txt((X0 + X1) / 2, B + 36, "frequency (MHz)", {anchor: "middle", size: 9});
+    return Xf;
+  };
+  const curve = d3.range(fmin, fmax, 0.004e6).map(f => [f, resp(f)]);
+  const Xi = spec(8, 128, "input");
+  for (const [nm, fs] of stations) seg(Xi(fs), B, Xi(fs), B - 0.85 * Hs, "#E07A3F", 3);
+  svg.append("path").attr("d", d3.line().x(p => Xi(p[0])).y(p => B - p[1] * Hs)(curve)).attr("fill", "none")
+     .attr("stroke", "#5A5A5A").attr("stroke-width", 1.2).attr("stroke-dasharray", "3 3");
+  const Xo = spec(492, 592, "output");
+  for (const [nm, fs] of stations) seg(Xo(fs), B, Xo(fs), B - 0.85 * Hs * resp(fs), "#0F0F0F", 3);
+
+  // figure legend: input items under the input spectrum, the output item under the output spectrum
+  const LY = 302;
+  seg(8, LY, 30, LY, "#E07A3F", 3); txt(36, LY + 4, "station signal (input)", {size: 10});
+  seg(8, LY + 16, 30, LY + 16, "#5A5A5A", 1.2, "3 3"); txt(36, LY + 20, "LC circuit response", {size: 10});
+  seg(492, LY, 514, LY, "#0F0F0F", 3); txt(520, LY + 4, "output signal", {size: 10});
+  return svg.node();
+}
+```
+
+While an LC circuit works for a radio, it is not adequate for a radar. There are two reasons for this. The first one is that real life coil and capacitors have important losses which may fade the weak returned signals a radar wants to amplify. The solution for this is to replace the LC circuit by a lossless EM resonator, such as a cavity with perfectly conducting walls. The second reason is that any single resonator has one peak with width fixed by its quality factor, but the filter of a radar needs a passband of chosen width with steep edges. To achieve this, **several resonators must be coupled so that their resonances combine into one band**. The conclusion is that engineers must be able to compute which frequency band will a design of coupled cavities amplify, for which they have to deal with the differential equations that describe electromagnetism. 
+
+## Maxwell's equations and electromagnetic modes
+
+Let $\Omega \subset \mathbb R^3$ be some medium with permittivity (how strongly it polarises in response to an electric field) $\varepsilon$, permeability (how strongly it magnetises in response to a magnetic field) $\mu$, charge density (charge per unit volume) $\rho$ and current density (current per unit area) $\mathbf J$. Maxwell's equations determine the electric field $\mathbf E$ and magnetic field $\mathbf B$ that arise in such medium. That is, $\mathbf E$ is the vector valued quantity used to describe the force experienced by a charged particle with charge $q$ as $\mathbf F=q\mathbf E$, while $\mathbf B$ is the vector valued quantity used to describe the force experienced by a charged particle with charge $q$ moving with velocity $\mathbf v$ as $\mathbf F=q\,\mathbf v\times\mathbf B$.
+
+$$
+\begin{array}{lll}
+\textbf{law} & \textbf{integral form} & \textbf{differential form} \\[4pt]
+\text{Faraday} & \displaystyle\oint_{\gamma}\mathbf E\cdot d\boldsymbol\ell=-\frac{d}{dt}\int_S\mathbf B\cdot d\mathbf S & d\mathbf E=-\partial_t\mathbf B \\[8pt]
+\text{Ampère–Maxwell} & \displaystyle\oint_{\gamma}(\mu^{-1}\mathbf B) \cdot d\boldsymbol\ell=\int_S\Big(\mathbf J+\frac{\partial (\varepsilon \mathbf E)}{\partial t}\Big)\cdot d\mathbf S & d(\mu^{-1} \star \mathbf B)=\mathbf J+\partial_t(\varepsilon \star \mathbf E) \\[8pt]
+\text{Gauss} & \displaystyle\oint_{\partial V}(\varepsilon \mathbf E)\cdot d\mathbf S=\int_V\rho\,dV & d(\varepsilon \star \mathbf E)=\rho \\[8pt]
+\text{no magnetic charge} & \displaystyle\oint_{\partial V}\mathbf B\cdot d\mathbf S=0 & d\mathbf B=0
+\end{array}
+$$
+
+The equations in the middle column are to be satisfied for any surface $S$ with boundary the loop $\gamma$, and for any volume $V$ with boundary the surface $\partial V$. Since the equations do not really care so much about the value of the fields at a point, but rather about their integral along lines, surfaces or volumes, it is natural to **reinterpret these fields as differential forms**, which are precisely the mathematical objects that are meant to be integrated along submanifolds. Reinterpreting $\mathbf E$ as a differential $1$-form, $\mathbf B$ and $\mathbf J$ as differential $2$-forms, and $\rho$ as a differential $3$-form yields the more compact versions of the equations, in the right. It is also common to rewrite the equations introducing the fields $\mathbf D := \varepsilon \mathbf E$, $\mathbf H := \mu^{-1} \mathbf B$ (or the $2$-form $\mathbf D := \varepsilon \star \mathbf E$ and the $1$-form $\mathbf H := \mu^{-1} \star \mathbf B$ in differential form notation, where the Hodge star $\star$ turns $1$-forms into $2$-forms and vice versa).
+
+Just as a structure has [vibration modes](1-modes.qmd), a medium has **electromagnetic modes**: the fields that can oscillate in it at a single frequency $\omega$ without any source. So let $\rho=0$ and $\mathbf J=0$, let $\varepsilon$ and $\mu$ be constant in time, and let all fields be proportional to $e^{-i\omega t}$, so that $\partial_t$ becomes multiplication by $-i\omega$. The laws of Faraday and Ampère–Maxwell then read $d\mathbf E=i\omega \mathbf B$ and $d\mathbf H=-i\omega\varepsilon\star\mathbf E$. So for $\omega\neq0$, the first gives $\mathbf B = (i \omega)^{-1} d \mathbf E$, and substituting it in the second we obtain an **eigenvalue problem** for $\mathbf E$ alone which also determines $\mathbf B$:
+
+$$
+d\big(\mu^{-1}\star d\mathbf E\big)=\omega^2\varepsilon\star\mathbf E .
+$$ {#eq-em-modes}
+
+This is equivalent to Maxwell's equations, since the two remaining laws, $d\mathbf B=0$ and $d(\varepsilon\star\mathbf E)=0$, follow by applying $d$ to the two above.
+
+::: {.callout-note collapse="true" title="Derivation of the resonating frequency of an LC circuit"}
+In an LC circuit, the fields can be summarised by two numbers: the charge $Q$ on one plate of the capacitor and the current $I$ in the wire. Assume that the wire is a perfect conductor (so $\mathbf E=0$ in it), that $\mathbf E$ is uniform between the plates, and that the magnetic flux is concentrated in the coil. Let $V$ be the voltage between the plates, $A$ their area and $h$ their distance. Each law then becomes a relation between $Q$, $I$ and $V$:
+
+- *Gauss*, on a closed surface around the plate: $Q=\varepsilon A\,V/h=CV$, with $C:=\varepsilon A/h$.
+- *Ampère–Maxwell*, on two surfaces with the same boundary, one cutting the wire and the other passing between the plates: the first sees only the current $I$, the second only the displacement term, so $I=\frac{d}{dt}\int\mathbf D\cdot d\mathbf S=\dot Q$.
+- *Faraday*, on the loop that follows the wire and closes across the gap: $V=-\dot\Phi=-L\dot I$, where $\Phi=LI$ is the magnetic flux through the coil, which defines $L$.
+
+Substituting the first two in the third gives
+
+$$
+L\ddot Q+\frac{Q}{C}=0,
+$$
+
+whose solutions oscillate at the angular frequency $\omega_0=1/\sqrt{LC}$. With a resistance $R$ and a voltage $V_s(t)$ supplied by the antenna, the equation becomes $L\ddot Q+R\dot Q+Q/C=V_s(t)$.
+:::
+
+## Modelling an empty cavity: reduction to Helmholtz
+
+By a cavity, we mean a box $\Omega=\Sigma\times(0,e) \subset \mathbb R^3$, where the cross-section $\Sigma\subset\mathbb R^2$ has the same shape and size at every height. We assume perfectly conducting walls and perfectly isolating interior, and that $\varepsilon$ and $\mu$ are scalars, constant in time and space. In this case, Maxwell's equations **reduce to the Helmholtz equation on the cross-section** $\Sigma$, and there are two types of modes: **TM modes** (transverse magnetic, $B_z=0$), and **TE modes** (transverse electric, $E_z=0$). Here we are writing $\mathbf E=(\mathbf E_\perp,E_z)$ and $\mathbf B=(\mathbf B_\perp,B_z)$ for the components across and along $z$. Within each type, the modes are labelled by three natural indices $m,n,p$, with $p\ge0$ for TM and $p\ge1$ for TE.
+
+The figure below shows the first few modes in three different ways. Top left, the colours show the longitudinal component and the arrows show the transverse field, animated, and at the height $z$ given by the vertical slider. You can also place charges on the cross-section, which are pushed by the field. Top right, you can see the same mode in a closed box which you can drag to rotate. Below, a heatmap shows the maximum absolute values of the longitudinal component for each mode, with its own slider for the cross-section, which is how EM fields are often presented in FEM reports. The shape of the modes, and not just its frequency, matters in use: it determines where a probe or a port can couple to the mode, where the field must vanish to satisfy a wall, etc.
+
+::: {style="display:none"}
+
+```{ojs}
+//| echo: false
+boxDraw = box3d.draw(ctrl.m, ctrl.n, ctrl.p, ctrl.fam === "TE", phase)
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+ctrl = ({m: mSel, n: nSel, p: pSel, fam: famSel, anim: animSel})
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+phase = {
+  let p = 0;
+  while (true) {
+    if (ctrl.anim) p += 0.05;
+    yield p;
+    await new Promise(r => setTimeout(r, 60));
+  }
+}
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+{ }
+```
+
+:::
+
+::: {style="display:flex;flex-wrap:wrap;gap:24px 56px;align-items:flex-start;margin:0.6em 0 1em"}
+
+::: {style="min-width:230px"}
+**Field**
+
+```{ojs}
+//| echo: false
+viewof mSel = Inputs.range([0, 4], {step: 1, value: 1, label: "m", width: 130})
+```
+
+```{ojs}
+//| echo: false
+viewof nSel = Inputs.range([0, 4], {step: 1, value: 1, label: "n", width: 130})
+```
+
+```{ojs}
+//| echo: false
+viewof pSel = Inputs.range([0, 4], {step: 1, value: 1, label: "p", width: 130})
+```
+
+```{ojs}
+//| echo: false
+viewof famSel = Inputs.radio(["TE", "TM"], {value: "TE", label: "family"})
+```
+
+```{ojs}
+//| echo: false
+viewof animSel = Inputs.toggle({value: true, label: "animate", width: 90})
+```
+
+```{ojs}
+//| echo: false
+// keeps a vertical slider level with a figure in the same row: box() gives the top and the height to match
+alignSlider = (el, box) => {
+  const fit = () => {
+    const r = el.isConnected && box();
+    if (!r || !r.height) return;
+    const shift = parseFloat(el.style.marginTop) || 0, now = el.getBoundingClientRect().top;
+    el.style.marginTop = `${Math.max(0, shift + r.top - now)}px`;
+    el.style.height = `${r.height}px`;
+  };
+  const timer = setInterval(fit, 400);   // the figures are redrawn and resized with the page
+  invalidation.then(() => clearInterval(timer));
+}
+```
+
+:::
+
+::: {style="min-width:260px"}
+**Charges**
+
+::: {style="display:flex;gap:14px;align-items:flex-start"}
+
+```{ojs}
+//| echo: false
+viewof chargeMode = {
+  const r = Inputs.radio(["static", "dynamic"], {value: "dynamic", label: "initial condition"});
+  const sync = () => {
+    window.__emStatic = r.value === "static";
+    document.querySelectorAll("svg").forEach(s => {
+      if ([...s.querySelectorAll("text")].some(t => t.textContent.includes("initial charge velocity"))) s.style.visibility = window.__emStatic ? "hidden" : "";
+    });
+  };
+  r.addEventListener("input", sync);
+  sync();
+  return r;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof pad = {
+  const W = 170, H = 110;
+  window.__emVel = window.__emVel || [0.6, 0];
+  window.__emStatic = window.__emStatic || false;
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", W).style("touch-action", "none").style("cursor", "pointer");
+  // hidden, not removed, when static: the space stays and nothing else moves
+  svg.style("visibility", window.__emStatic ? "hidden" : null);
+  svg.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#5A5A5A").text("initial charge velocity");
+  const ox = 85, oy = 66, sc = 30;
+  svg.append("circle").attr("cx", ox).attr("cy", oy).attr("r", 3).attr("fill", "#5A5A5A");
+  const arrow = svg.append("line").attr("stroke", "#0F0F0F").attr("stroke-width", 3).attr("marker-end", "url(#va)");
+  svg.append("defs").append("marker").attr("id", "va").attr("viewBox", "0 0 6 6").attr("refX", 5).attr("refY", 3)
+     .attr("markerWidth", 5).attr("markerHeight", 5).attr("orient", "auto").append("path").attr("d", "M0,0 L6,3 L0,6 z").attr("fill", "#0F0F0F");
+  const draw = () => {
+    const [vx, vy] = window.__emVel;
+    arrow.attr("x1", ox).attr("y1", oy).attr("x2", ox + vx*sc).attr("y2", oy - vy*sc);
+  };
+  const setFrom = e => {
+    const [px, py] = d3.pointer(e, svg.node());
+    let vx = (px - ox) / sc, vy = -(py - oy) / sc;
+    const s = Math.hypot(vx, vy); if (s > 1.2) { vx *= 1.2/s; vy *= 1.2/s; }
+    window.__emVel = [vx, vy]; draw();
+  };
+  let dragging = false;
+  svg.on("pointerdown", e => { dragging = true; setFrom(e); });
+  svg.on("pointermove", e => { if (dragging) setFrom(e); });
+  svg.on("pointerup", () => dragging = false);
+  svg.on("pointerleave", () => dragging = false);
+  draw();
+  return svg.node();
+}
+```
+
+:::
+
+```{ojs}
+//| echo: false
+viewof clearCharges = html`<div style="white-space:nowrap">${Inputs.button("clear the charges", {reduce: () => { if (window.__emCharges) window.__emCharges.length = 0; }})}</div>`
+```
+
+:::
+
+:::
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+fieldMap = {
+  const a = 2, b = 1, e = 1;
+  // blue for zero, green in between, red for the largest value
+  const cmap = d3.interpolateRgbBasis(["#2b3ea8", "#2ca25f", "#d7191c"]);
+  const lut = Array.from({length: 256}, (_, i) => { const c = d3.rgb(cmap(i / 255)); return [c.r, c.g, c.b]; });
+  const cv = document.createElement("canvas");
+  cv.width = 1200; cv.height = 360; cv.className = "fieldmap";
+  cv.style.width = "100%"; cv.style.display = "block";
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(cv.width, cv.height);
+  const out = html`<div style="font-size:.9em;color:#5A5A5A;margin:.3em 0"></div>`;
+  const bar = html`<div style="height:10px;border:1px solid #5A5A5A;margin-top:.4em"></div>`;
+  bar.style.background = `linear-gradient(to right, ${Array.from({length: 7}, (_, i) => cmap(i / 6)).join(", ")})`;
+  const scale = html`<div style="display:flex;justify-content:space-between;font-size:.85em;color:#5A5A5A"><span>0</span><span>largest value in this mode</span></div>`;
+  const draw = (m, n, p, TE, z) => {
+    const ok = TE ? (p >= 1 && (m > 0 || n > 0)) : (m >= 1 && n >= 1);
+    if (!ok) { out.innerHTML = TE ? "TE needs p ≥ 1 and m or n ≥ 1." : "TM needs m and n ≥ 1."; return; }
+    const al = m * Math.PI / a, be = n * Math.PI / b;
+    // the cross-section of the 2D figure: its colour is B_z (TE) or E_z (TM), here as a magnitude
+    const mag = (x, y) => Math.abs(TE ? Math.cos(al * x) * Math.cos(be * y) : Math.sin(al * x) * Math.sin(be * y));
+    let mx = 0;
+    for (let i = 0; i < 40; i++) for (let j = 0; j < 20; j++) mx = Math.max(mx, mag((i + 0.5) * a / 40, (j + 0.5) * b / 20));
+    // the height z (box side e = 1) sets the amplitude along z: sin(p pi z) for B_z (TE), cos(p pi z) for E_z (TM); the colour is largest at the mode's peak
+    const amp = Math.abs(TE ? Math.sin(p * Math.PI * z) : Math.cos(p * Math.PI * z));
+    const w = cv.width, h = cv.height, d = img.data;
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+      const x = (px + 0.5) * a / w, y = b - (py + 0.5) * b / h;
+      const k = Math.max(0, Math.min(255, Math.round(255 * amp * mag(x, y) / (mx || 1))));
+      const c = lut[k], o = 4 * (py * w + px);
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    out.innerHTML = `${TE ? "|B_z|" : "|E_z|"} for the ${TE ? "TE" : "TM"} mode (m, n) = (${m}, ${n}), on the plane at height z = ${z.toFixed(2)}.`;
+  };
+  return { draw, node: html`<div>${out}${cv}${bar}${scale}</div>` };
+}
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+box3d = {
+  const a = 2, b = 1, e = 1;                                   // box sides along x, y, z
+  const W = 320, H = 264, S = 107, cx0 = 160, cy0 = 132, L = 0.2, Lz = 0.18, thr = 0.12, thrz = 0.25;
+  const cen = [a / 2, b / 2, e / 2];
+  const colE = d3.scaleSequential(d3.interpolateBrBG).domain([1, -1]), colB = d3.scaleSequential(d3.interpolatePuOr).domain([1, -1]);
+  const out = html`<div style="position:absolute;left:0;top:0;font-size:13px;line-height:normal;color:#5A5A5A;white-space:nowrap"></div>`;
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", "100%")
+    .style("display", "block").style("overflow", "visible").style("cursor", "grab").style("touch-action", "none").style("user-select", "none");
+  const grid = [];
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++)
+    grid.push([0.1 + i * (a - 0.2) / 9, 0.15 + j * 0.7 / 4, 0.1 + k * 0.8 / 4]);
+  let az = 0.6, el = 0.35, drag = null, last = null;
+  const rot = q => {
+    const x = q[0] - cen[0], y = q[1] - cen[1], z = q[2] - cen[2];
+    const x1 = Math.cos(az) * x - Math.sin(az) * y, y1 = Math.sin(az) * x + Math.cos(az) * y;
+    const y2 = Math.cos(el) * y1 - Math.sin(el) * z, z2 = Math.sin(el) * y1 + Math.cos(el) * z;
+    return [x1, y2, z2];   // [screen x, depth, screen y]
+  };
+  const sx = q => { const r = rot(q); return [cx0 + S * r[0], cy0 - S * r[2], r[1]]; };
+  const line3 = (P, stroke, dash, w) => {
+    const q = P.map(sx);
+    for (let k = 0; k < q.length - 1; k++)
+      svg.append("line").attr("x1", q[k][0]).attr("y1", q[k][1]).attr("x2", q[k + 1][0]).attr("y2", q[k + 1][1])
+         .attr("stroke", stroke).attr("stroke-width", w).attr("stroke-dasharray", dash);
+  };
+  const arrow = (x1, y1, x2, y2, colour, w) => {
+    svg.append("line").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2).attr("stroke", colour).attr("stroke-width", w);
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 4) return;
+    const ux = dx / len, uy = dy / len, h = Math.min(6, 0.45 * len), px = -uy, py = ux;
+    const pts = [[x2, y2], [x2 - h * ux + 0.4 * h * px, y2 - h * uy + 0.4 * h * py], [x2 - h * ux - 0.4 * h * px, y2 - h * uy - 0.4 * h * py]];
+    svg.append("polygon").attr("points", pts.map(p => p.join(",")).join(" ")).attr("fill", colour);
+  };
+  // as in the 2D figure: arrows are E for TE and B for TM; the longitudinal field is B_z or E_z
+  const fields = (m, n, p, TE) => {
+    const al = m * Math.PI / a, be = n * Math.PI / b, ga = p * Math.PI / e;
+    if (TE) return {
+      E: q => [-be * Math.cos(al * q[0]) * Math.sin(be * q[1]) * Math.sin(ga * q[2]),
+               al * Math.sin(al * q[0]) * Math.cos(be * q[1]) * Math.sin(ga * q[2]), 0],
+      c: q => Math.cos(al * q[0]) * Math.cos(be * q[1]) * Math.sin(ga * q[2])
+    };
+    return {
+      E: q => [-be * Math.sin(al * q[0]) * Math.cos(be * q[1]) * Math.cos(ga * q[2]),
+               al * Math.cos(al * q[0]) * Math.sin(be * q[1]) * Math.cos(ga * q[2]), 0],
+      c: q => Math.sin(al * q[0]) * Math.sin(be * q[1]) * Math.cos(ga * q[2])
+    };
+  };
+  // m, n, p, the family and the phase t come from the settings above the 2D figure
+  const draw = (m, n, p, TE, t) => {
+    last = [m, n, p, TE, t];
+    const col = TE ? colB : colE;
+    svg.selectAll("*").remove();
+    const bx = a, by = b, bz = e;
+    const corners = [[0,0,0],[bx,0,0],[bx,by,0],[0,by,0],[0,0,bz],[bx,0,bz],[bx,by,bz],[0,by,bz]];
+    [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]
+      .forEach(([i, j]) => line3([corners[i], corners[j]], "#C8C8C8", null, 1));
+    // axes at the origin corner
+    [[[0,0,0],[0.6,0,0],"x"],[[0,0,0],[0,0.6,0],"y"],[[0,0,0],[0,0,0.6],"z"]].forEach(([o, t2, lab]) => {
+      const s0 = sx(o), s1 = sx(t2);
+      arrow(s0[0], s0[1], s1[0], s1[1], "#5A5A5A", 1);
+      svg.append("text").attr("x", s1[0] + 6).attr("y", s1[1] + 4).attr("font-size", 12).attr("fill", "#5A5A5A").text(lab);
+    });
+    // the charges placed in the 2D figure, each at its own height z
+    (window.__emCharges || []).forEach(c => {
+      const q = sx([c.x, c.y, c.z]);
+      svg.append("circle").attr("cx", q[0]).attr("cy", q[1]).attr("r", 5).attr("fill", "#0F0F0F").attr("stroke", "#fff").attr("stroke-width", 1.2);
+    });
+    const ok = TE ? (p >= 1 && (m > 0 || n > 0)) : (m >= 1 && n >= 1);
+    const k2 = Math.PI * Math.PI * (m * m / (a * a) + n * n / (b * b) + p * p / (e * e));
+    if (!ok) {
+      out.innerHTML = TE ? "TE needs p ≥ 1 and m or n ≥ 1." : "TM needs m and n ≥ 1.";
+      return;
+    }
+    const F = fields(m, n, p, TE);
+    const Ev = grid.map(F.E), cv = grid.map(F.c);
+    const Emax = Math.max(...Ev.map(v => Math.hypot(v[0], v[1], v[2])));
+    const cmax = Math.max(...cv.map(Math.abs));
+    // as in the 2D figure: the transverse arrows and the longitudinal colour are a quarter period apart
+    const ampE = Math.sin(t), ampC = Math.cos(t);
+    const cl2 = TE ? "#1F6F5A" : "#7A3FA8";
+    const items = grid.map((q, i) => {
+      const v = Ev[i].map(x => x / Emax * ampE), mag = Math.hypot(v[0], v[1], v[2]);
+      const lo = q.map((x, j) => x - 0.5 * L * v[j]), hi = q.map((x, j) => x + 0.5 * L * v[j]);
+      return { mag, b: sx(lo), t: sx(hi) };
+    }).filter(it => it.mag >= thr && Math.abs(ampE) > 0.02)
+      .sort((u, v) => u.b[2] - v.b[2]);
+    items.forEach(it => arrow(it.b[0], it.b[1], it.t[0], it.t[1], cl2, 1.4));
+    // the longitudinal field: arrows along z, coloured with the palette of the 2D legend
+    grid.forEach((q, i) => {
+      const cn = cv[i] / cmax * ampC;
+      if (Math.abs(cn) < thrz) return;
+      const s0 = sx([q[0], q[1], q[2] - 0.5 * Lz * cn]), s1 = sx([q[0], q[1], q[2] + 0.5 * Lz * cn]);
+      arrow(s0[0], s0[1], s1[0], s1[1], col(cn), 2);
+    });
+    out.innerHTML = "Drag to rotate";
+  };
+  // the drag handlers sit on the svg, which is created once; a drag only redraws with the current settings
+  svg.on("pointerdown", ev => { drag = [ev.clientX, ev.clientY]; svg.node().setPointerCapture(ev.pointerId); svg.style("cursor", "grabbing"); });
+  svg.on("pointermove", ev => {
+    if (!drag) return;
+    az += (ev.clientX - drag[0]) * 0.01;
+    el = Math.max(-1.4, Math.min(1.4, el + (ev.clientY - drag[1]) * 0.01));
+    drag = [ev.clientX, ev.clientY];
+    if (last) draw(...last);
+  });
+  svg.on("pointerup pointercancel", () => { drag = null; svg.style("cursor", "grab"); });
+  const node = html`<div style="position:relative">${out}${svg.node()}</div>`;
+  // the box starts level with the 2D figure, and its label has the size and the height of the labels there
+  const fit = () => {
+    const fig = document.querySelector("svg.emcharge"), lab = fig && fig.querySelector("text.hint");
+    if (!lab || !node.isConnected) return;
+    const f = fig.getBoundingClientRect(), r = node.getBoundingClientRect();
+    out.style.fontSize = `${11 * f.width / 560}px`;
+    const shift = parseFloat(node.style.marginTop) || 0, side = r.left > f.right - 5;   // on a phone the box goes below
+    node.style.marginTop = side ? `${Math.max(0, shift + f.top - r.top)}px` : "0px";
+    const l = lab.getBoundingClientRect(), q = out.getBoundingClientRect(), top = parseFloat(out.style.top) || 0;
+    out.style.top = side ? `${top + (l.top + l.height / 2) - (q.top + q.height / 2)}px` : "0px";
+  };
+  const timer = setInterval(fit, 400);
+  invalidation.then(() => clearInterval(timer));
+  return { draw, fields, node };
+}
+```
+
+::: {style="display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start;margin:0.6em 0 0"}
+
+::: {style="flex:1 1 380px;min-width:290px;display:flex;gap:4px;align-items:flex-start"}
+
+::: {style="flex:0 0 auto"}
+
+```{ojs}
+//| echo: false
+viewof zQ = {
+  // a vertical slider: the height z of the cross-section, from 0 to 1, level with the frame of the figure
+  const el = html`<input type="range" min="0" max="1" step="0.02" value="0.5" title="height z" style="writing-mode:vertical-lr;direction:rtl;height:190px;width:26px;margin:0;cursor:pointer">`;
+  alignSlider(el, () => {
+    const s = document.querySelector("svg.emcharge");
+    if (!s) return null;
+    const r = s.getBoundingClientRect();
+    return {top: r.top + r.height * 25 / 260, height: r.height * 210 / 260};
+  });
+  return el;
+}
+```
+
+:::
+
+::: {style="flex:1 1 0;min-width:0"}
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+{
+  const W = 560, H = 260, a = 2, b = 1, g = 3.5;
+  const t = phase, m = ctrl.m, n = ctrl.n, p = ctrl.p, TE = ctrl.fam === "TE";
+  window.__emCharges = window.__emCharges || [];
+  const X = x => 30 + x * (W - 60) / a, Y = y => H - 25 - y * (H - 50) / b;
+  const svg = d3.create("svg").attr("class", "emcharge").attr("viewBox", [0, 0, W, H]).attr("width", "100%").style("cursor", "crosshair");
+  // the height z of the cross-section (vertical slider) scales the whole pattern: sin(p pi z) for TE, cos(p pi z) for TM
+  const z0 = +zQ, sz = TE ? Math.sin(p*Math.PI*z0) : Math.cos(p*Math.PI*z0);
+  window.__emZ = Math.max(0.02, Math.min(0.98, z0));   // new charges are placed at this height, just off the end walls
+  const ct = Math.cos(t) * sz, st = Math.sin(t) * sz;
+  if (!window.__emClickSet) {
+    window.__emClickSet = true;
+    // pointerdown, not click: the figure is redrawn every 60 ms, and a click whose mousedown and mouseup land on different nodes is lost
+    document.addEventListener("pointerdown", e => {
+      const s = e.target.closest && e.target.closest("svg.emcharge");
+      if (!s) return;
+      const [px, py] = d3.pointer(e, s);
+      const x = (px - 30) * 2 / (560 - 60), y = (260 - 25 - py) * 1 / (260 - 50);
+      if (x < 0 || x > 2 || y < 0 || y > 1) return;
+      const v = window.__emStatic ? [0, 0] : window.__emVel;
+      (window.__emCharges = window.__emCharges || []).push({x, y, z: window.__emZ, vx: v[0], vy: v[1], vz: 0, trail: [[x, y]]});
+    });
+  }
+  const Ez = (x, y) => Math.sin(m*Math.PI*x/a) * Math.sin(n*Math.PI*y/b) * ct;
+  const Hz = (x, y) => Math.cos(m*Math.PI*x/a) * Math.cos(n*Math.PI*y/b) * ct;
+  const Et = (x, y) => TE
+    ? [-(n*Math.PI/b) * Math.cos(m*Math.PI*x/a) * Math.sin(n*Math.PI*y/b) * st, (m*Math.PI/a) * Math.sin(m*Math.PI*x/a) * Math.cos(n*Math.PI*y/b) * st]
+    : [0, 0];
+  const Bt = (x, y) => TE ? [0, 0] : [-(n*Math.PI/b) * Math.sin(m*Math.PI*x/a) * Math.cos(n*Math.PI*y/b) * st, (m*Math.PI/a) * Math.cos(m*Math.PI*x/a) * Math.sin(n*Math.PI*y/b) * st];
+  const Bz = (x, y) => TE ? Hz(x, y) : 0;
+  const col = TE ? d3.scaleSequential(d3.interpolatePuOr).domain([1, -1]) : d3.scaleSequential(d3.interpolateBrBG).domain([1, -1]);
+  const nx = 40, ny = 20;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const x = (i + 0.5) * a / nx, y = (j + 0.5) * b / ny;
+    const v = TE ? Hz(x, y) : Ez(x, y);
+    svg.append("rect").attr("x", X(i*a/nx)).attr("y", Y((j+1)*b/ny)).attr("width", (W-60)/nx + 0.5).attr("height", (H-50)/ny + 0.5)
+       .attr("fill", col(Math.max(-1, Math.min(1, v)))).attr("opacity", .75);
+  }
+  for (let i = 1; i < 10; i++) for (let j = 1; j < 5; j++) {
+    const x = i * a / 10, y = j * b / 5;
+    const f = TE ? Et(x, y) : Bt(x, y);
+    if (Math.hypot(f[0], f[1]) < 1e-6) continue;
+    const sc = 30 / Math.max(1e-9, Math.hypot(n*Math.PI/b, m*Math.PI/a));
+    const cl = TE ? "#1F6F5A" : "#7A3FA8";
+    const x1 = X(x) - f[0]*sc/2, y1 = Y(y) + f[1]*sc/2, x2 = X(x) + f[0]*sc/2, y2 = Y(y) - f[1]*sc/2;
+    svg.append("line").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2).attr("stroke", cl).attr("stroke-width", 1.2);
+    const al = Math.hypot(x2 - x1, y2 - y1);
+    if (al > 6) {
+      const ux = (x2 - x1) / al, uy = (y2 - y1) / al, hh = 5, px = -uy, py = ux;
+      svg.append("polygon").attr("points", [[x2, y2], [x2 - hh*ux + 0.45*hh*px, y2 - hh*uy + 0.45*hh*py], [x2 - hh*ux - 0.45*hh*px, y2 - hh*uy - 0.45*hh*py]].map(p => p.join(",")).join(" ")).attr("fill", cl);
+    }
+  }
+  svg.append("rect").attr("x", X(0)).attr("y", Y(b)).attr("width", X(a) - X(0)).attr("height", Y(0) - Y(b))
+     .attr("fill", "none").attr("stroke", "#5A5A5A").attr("stroke-width", 1.5);
+  // integrate m dv/dt = q (E + v x B) for every charge, with the field at the current phase
+  // the field of the box mode at the charge's own position and the phase t (Maxwell with c = 1, time = phase)
+  const ok3 = TE ? (p >= 1 && (m > 0 || n > 0)) : (m >= 1 && n >= 1);
+  const al = m*Math.PI/a, be = n*Math.PI/b, ga = p*Math.PI, kc2 = al*al + be*be, kk = Math.sqrt(kc2 + ga*ga) || 1;
+  const amp3 = q => TE
+    ? [-be*Math.cos(al*q[0])*Math.sin(be*q[1])*Math.sin(ga*q[2]), al*Math.sin(al*q[0])*Math.cos(be*q[1])*Math.sin(ga*q[2]), 0]
+    : [-(ga*al/kc2)*Math.cos(al*q[0])*Math.sin(be*q[1])*Math.sin(ga*q[2]), -(ga*be/kc2)*Math.sin(al*q[0])*Math.cos(be*q[1])*Math.sin(ga*q[2]), Math.sin(al*q[0])*Math.sin(be*q[1])*Math.cos(ga*q[2])];
+  const curl3 = q => {
+    const h = 1e-5, d = (ax, cp) => { const qp = q.slice(), qm = q.slice(); qp[ax] += h; qm[ax] -= h; return (amp3(qp)[cp] - amp3(qm)[cp]) / (2*h); };
+    return [d(1,2) - d(2,1), d(2,0) - d(0,2), d(0,1) - d(1,0)];
+  };
+  // E = e cos t (TM) or e sin t (TE); B = -curl(e) sin t / k (TM) or curl(e) cos t / k (TE), with k the wave number
+  const fieldAt = (q, tt) => {
+    if (!ok3) return [[0,0,0],[0,0,0]];
+    const e3 = amp3(q), cu = curl3(q).map(x => x/kk);
+    return TE ? [e3.map(x => x*Math.sin(tt)), cu.map(x => x*Math.cos(tt))]
+              : [e3.map(x => x*Math.cos(tt)), cu.map(x => -x*Math.sin(tt))];
+  };
+  const dtS = 0.05/3/kk;   // one substep of the charge's clock, on the same scale as the field phase
+  for (const c of window.__emCharges) {
+    for (let s = 0; s < 3 && !c.gone; s++) {
+      const [E, B] = fieldAt([c.x, c.y, c.z], t + s*0.05/3);
+      const ax = g*(E[0] + c.vy*B[2] - c.vz*B[1]), ay = g*(E[1] + c.vz*B[0] - c.vx*B[2]), az = g*(E[2] + c.vx*B[1] - c.vy*B[0]);
+      c.vx += ax*dtS; c.vy += ay*dtS; c.vz += az*dtS;
+      c.x += c.vx*dtS; c.y += c.vy*dtS; c.z += c.vz*dtS;
+      // a charge that reaches any wall is removed
+      if (c.x < 0 || c.x > a || c.y < 0 || c.y > b || c.z < 0 || c.z > 1) { c.gone = true; break; }
+      c.trail.push([c.x, c.y]); if (c.trail.length > 120) c.trail.shift();
+    }
+    if (c.gone) continue;
+    if (c.trail.length > 1) svg.append("path").attr("d", d3.line().x(p => X(p[0])).y(p => Y(p[1]))(c.trail)).attr("fill", "none").attr("stroke", "#5A5A5A").attr("stroke-width", 1).attr("opacity", .5);
+    const ez = Ez(c.x, c.y);
+    const fill = "#0F0F0F";   // a charge does not change colour with the field
+    svg.append("circle").attr("cx", X(c.x)).attr("cy", Y(c.y)).attr("r", 7).attr("fill", fill).attr("stroke", "#fff").attr("stroke-width", 1.5);
+  }
+  window.__emCharges = window.__emCharges.filter(c => !c.gone);
+  svg.append("text").attr("class", "hint").attr("x", 36).attr("y", 18).attr("font-size", 11).attr("fill", "#5A5A5A").text("Click to place a charge");
+  svg.append("text").attr("x", W - 36).attr("y", 18).attr("text-anchor", "end").attr("font-size", 11).attr("fill", "#5A5A5A").text(`height z = ${z0.toFixed(2)}`);
+  if (Math.abs(sz) < 0.02) svg.append("text").attr("x", W / 2).attr("y", H / 2 + 36).attr("text-anchor", "middle").attr("font-size", 12).attr("fill", "#5A5A5A").text("these components vanish at this height: move the slider");
+  // legend, rebuilt with the figure so it follows TE or TM
+  const leg = d3.create("svg").attr("viewBox", [0, 0, W, 66]).attr("width", "100%");
+  const gid = TE ? "legTE" : "legTM";
+  const gr = leg.append("defs").append("linearGradient").attr("id", gid).attr("x1", 0).attr("x2", 1).attr("y1", 0).attr("y2", 0);
+  for (let s = 0; s <= 10; s++) gr.append("stop").attr("offset", s / 10).attr("stop-color", col(-1 + 2 * s / 10));
+  leg.append("rect").attr("x", 40).attr("y", 5).attr("width", 110).attr("height", 12).attr("fill", `url(#${gid})`).attr("stroke", "#5A5A5A");
+  leg.append("text").attr("x", 34).attr("y", 15).attr("text-anchor", "end").attr("font-size", 10).attr("fill", "#5A5A5A").text("−");
+  leg.append("text").attr("x", 156).attr("y", 15).attr("font-size", 10).attr("fill", "#5A5A5A").text("+");
+  leg.append("text").attr("x", 170).attr("y", 15).attr("font-size", 11).attr("fill", "#5A5A5A").text(TE ? "colour: B_z, the longitudinal field" : "colour: E_z, the longitudinal field");
+  const la = TE ? "#1F6F5A" : "#7A3FA8";
+  leg.append("line").attr("x1", 34).attr("y1", 38).attr("x2", 62).attr("y2", 38).attr("stroke", la).attr("stroke-width", 1.2);
+  leg.append("polygon").attr("points", "62,38 56,35 56,41").attr("fill", la);
+  leg.append("text").attr("x", 70).attr("y", 42).attr("font-size", 11).attr("fill", "#5A5A5A").text(TE ? "teal arrows: E, transverse" : "purple arrows: B, transverse");
+  leg.append("circle").attr("cx", 40).attr("cy", 60).attr("r", 6).attr("fill", "#0F0F0F").attr("stroke", "#fff").attr("stroke-width", 1.5);
+  leg.append("text").attr("x", 54).attr("y", 64).attr("font-size", 11).attr("fill", "#5A5A5A").text("charge");
+  return html`<div>${leg.node()}${svg.node()}</div>`;
+}
+```
+
+:::
+
+
+:::
+
+::: {style="flex:0 1 380px;min-width:300px"}
+
+```{ojs}
+//| echo: false
+box3d.node
+```
+
+
+:::
+:::
+
+
+
+
+
+
+
+::: {style="display:flex;gap:14px;align-items:flex-start;margin:0 0 0.6em"}
+
+::: {style="flex:0 0 auto"}
+
+```{ojs}
+//| echo: false
+viewof zH = {
+  // a vertical slider: the height z of the plane, from 0 to 1
+  const el = html`<input type="range" min="0" max="1" step="0.02" value="0.5" title="height z" style="writing-mode:vertical-lr;direction:rtl;height:220px;width:26px;margin:0;cursor:pointer">`;
+  alignSlider(el, () => { const c = document.querySelector("canvas.fieldmap"); return c && c.getBoundingClientRect(); });
+  return el;
+}
+```
+
+:::
+
+::: {style="flex:1 1 0;min-width:0"}
+
+```{ojs}
+//| echo: false
+fieldMap.node
+```
+
+:::
+
+:::
+
+```{ojs}
+//| echo: false
+fieldDraw = fieldMap.draw(ctrl.m, ctrl.n, ctrl.p, ctrl.fam === "TE", +zH)
+```
+
+
+::: {.callout-note collapse="true" title="Derivation of the reduction to the Helmholtz equation"}
+
+The modes are the solutions of @eq-em-modes with the boundary condition given by perfectly conducting walls: $\mathbf E|_{\partial\Omega}=0$ in 1-form notation or $\mathbf n\times\mathbf E=0$ in vector notation. Using that $\varepsilon$ and $\mu$ are constant in space, together with Gauss's law, the equation becomes $\nabla^2\mathbf E+\omega^2\varepsilon\mu\,\mathbf E=0$. That is, each Cartesian component of $\mathbf E$ satisfies a scalar Helmholtz equation. Since neither the equation nor the side walls depend on $z$, we can separate variables and look for modes in which each component is a function $\psi(x,y)$ times a function $g(z)$. The Helmholtz equation then forces $g''/g$ to be a constant $-\beta^2$, and substituting $\partial_z^2=-\beta^2$ we are left with a Helmholtz equation on the cross-section,
+
+$$
+(\partial_x^2+\partial_y^2)\psi+k_c^2\psi=0,\qquad k_c^2=\omega^2\varepsilon\mu-\beta^2 ,
+$$
+
+for the profile $\psi$ of each component of $\mathbf E$. The function $g$ is fixed by the end walls: $\mathbf E_\perp$ must vanish at $z=0$ and $z=e$, so it is proportional to $\sin\beta z$ with $\beta=p\pi/e$, and then Gauss's law makes $E_z$ proportional to $\cos\beta z$. Differentiating the equation for $\mathbf E$ shows that $B_z$ satisfies the same Helmholtz equation, and $E_z$ and $B_z$ determine everything else: solving the $x$ and $y$ components of the laws of Faraday and Ampère–Maxwell for $\mathbf E_\perp$ and $\mathbf B_\perp$ gives
+
+$$
+\mathbf E_\perp=\frac{1}{k_c^2}\big(\nabla_\perp\partial_zE_z-i\omega\,\hat{\mathbf z}\times\nabla_\perp B_z\big),\qquad
+\mathbf B_\perp=\frac{1}{k_c^2}\big(\nabla_\perp\partial_zB_z+i\omega\varepsilon\mu\,\hat{\mathbf z}\times\nabla_\perp E_z\big).
+$$
+
+So every mode is a sum of a part generated by $E_z$, with $B_z=0$, and a part generated by $B_z$, with $E_z=0$. These are the TM and the TE modes, and $\psi$ is the profile of $E_z$ in the first case and of $B_z$ in the second. Finally, the condition $\mathbf E|_{\partial\Omega}=0$ on the side walls becomes $\psi=0$ on $\partial\Sigma$ for TM, and $\partial_n\psi=0$ for TE, since there the part of $\mathbf E_\perp$ tangent to the wall is proportional to $\partial_n\psi$. TM modes are recovered from $\psi$ by
+$$
+E_z=\psi\cos\beta z,\qquad \mathbf E_\perp=-\frac{\beta}{k_c^2}\,\nabla_\perp\psi\,\sin\beta z,\qquad \mathbf B_\perp=\frac{i\omega\varepsilon\mu}{k_c^2}\,\hat{\mathbf z}\times\nabla_\perp\psi\,\cos\beta z,
+$$
+while TE modes are recovered by
+$$
+B_z=\psi\sin\beta z,\qquad \mathbf B_\perp=\frac{\beta}{k_c^2}\,\nabla_\perp\psi\,\cos\beta z,\qquad \mathbf E_\perp=-\frac{i\omega}{k_c^2}\,\hat{\mathbf z}\times\nabla_\perp\psi\,\sin\beta z .
+$$
+
+For a rectangle $\Sigma$ of sides $a$ and $b$, the solutions are $\psi=\sin(m\pi x/a)\sin(n\pi y/b)$ with $m,n\ge 1$ for TM, and $\psi=\cos(m\pi x/a)\cos(n\pi y/b)$ with $m,n\ge 0$ not both zero for TE. In both cases $k_c^2=\pi^2(m^2/a^2+n^2/b^2)$.
+:::
+
+
+## Modelling complicated geometry: edge and face elements
+
+When the geometry of a medium is more complicated, as in the case of coupled cavities, we must solve @eq-em-modes with some numerical method. Pass to the **weak form** of the equation taking the wedge product with a test $1$-form $\mathbf v$ such that $\mathbf v|_{\partial\Omega}=0$. This is $\int_\Omega \mu^{-1}\,d\mathbf E\wedge\star\,d\mathbf v=\omega^2\int_\Omega\varepsilon\,\mathbf E\wedge\star\mathbf v$, which is a generalized eigenvalue problem: $\mathbf E$ and $\mathbf v$ live in the Hilbert space $\mathcal V=\big\{\mathbf v\in L^2\Lambda^1(\Omega)\;:\; d\mathbf v\in L^2\Lambda^2(\Omega),\ \mathbf v|_{\partial\Omega}=0\big\}$, where $L^2\Lambda^p(\Omega)$ are the $p$-forms with square-integrable coefficients, and the problem is to find $\omega$ and $\mathbf E\neq0$ in $\mathcal V$ such that
+
+$$
+\begin{gathered}
+K\mathbf E=\omega^2M\mathbf E,\qquad K,M:\mathcal V\to\mathcal V^*\ \text{ defined by} \\[4pt]
+\langle K\mathbf E,\mathbf v\rangle=\int_\Omega\mu^{-1}\,d\mathbf E\wedge\star\,d\mathbf v,\qquad \langle M\mathbf E,\mathbf v\rangle=\int_\Omega\varepsilon\,\mathbf E\wedge\star\mathbf v.
+\end{gathered}
+$$
+
+Thus, it can be approximated with the finite element method explained in [the entry on vibration modes](1-modes.qmd#waves-on-a-general-structure): choose finitely many $1$-forms $N_1,\dots,N_n$ in $\mathcal V$, look for $\mathbf E_h=\sum_jU_jN_j$ in their span $\mathcal V_h$, and solve $KU=\omega^2MU$ for the matrices with entries $K_{ij}=\langle KN_j,N_i\rangle$ and $M_{ij}=\langle MN_j,N_i\rangle$. However, a caveat must be taken into account. Namely, one could be tempted to rewrite $\mathcal{V}$ in terms of functions and take a basis of polynomial functions on the interior of each element, as is done for mechanics. But it turns out that this choice of element type (called **nodal elements**, as the resulting functions are determined by their values at a finite number of nodes) gives numerical problems, explained below. 
+
+The solution is to use instead **edge elements** for $\mathbf E$, which are functions determined by their integrals (or higher moments) at the edges of the elements. Similarly, **face elements** are functions determined by their integrals at the faces of elements, and are used to model $\mathbf B$. For example, suppose the elements are tetrahedra. Then let $\lambda_i$ be the function that is linear on each tetrahedron, equal to $1$ at the vertex $i$ and to $0$ at all the others. The edge element of the edge $ij$ and the face element of the face $ijk$ are
+
+$$
+N_{ij}=\lambda_i\,d\lambda_j-\lambda_j\,d\lambda_i,\qquad N_{ijk}=2\big(\lambda_i\,d\lambda_j\wedge d\lambda_k+\lambda_j\,d\lambda_k\wedge d\lambda_i+\lambda_k\,d\lambda_i\wedge d\lambda_j\big).
+$$
+
+These are defined so that the integral of $N_{ij}$ is $1$ along the edge $ij$ and $0$ along any other edge, and the integral of $N_{ijk}$ is $1$ over the face $ijk$ and $0$ over any other face. Thus, the coefficients of $\mathbf E_h$ (the unknowns we solve for) are its circulations along the edges. The coefficients for $\mathbf B_h$ at each element are its fluxes through the faces, obtained from those of $\mathbf E_h$ by imposing $\mathbf B=d\mathbf E/(i\omega)$; i.e., we define $\mathbf B_h$ to be the face element whose integral in each face equals the sum of the circulations of $\mathbf E_h$ along the edges of the face, with signs given by the orientations, and divided by $i \omega$. In this way, **Faraday's law and $d\mathbf B_h=0$ hold exactly**. Moreover, the choice of edge elements for $\mathbf E$ makes Gauss's law hold in the weak sense, which is precisely what fails with nodal elements.
+
+This is a general principle: stable numerical methods are the ones that **respect the geometry, symmetries and/or conserved quantities of the equation** they are approximating. But, as for mechanics, these are technicalities that any designated FEM software deals with in the background. Engineers just specify the geometry (including possible joints and interfaces) of the medium, the material parameters $\varepsilon$ and $\mu$ (which in general may even be frequency-dependent tensors, as in ferrites or anisotropic dielectrics), the boundary conditions, and the sources.
+
+::: {.callout-note collapse="true" title="The numerical problems of nodal elements in EM"}
+Since $d^2=0$, every $\mathbf E=d\phi$, with $\phi$ a function vanishing on $\partial\Omega$, satisfies $K\mathbf E=0$. So they solve the eigenvalue equation with $\omega = 0$, but we do not want to count them as resonances because they are static fields. Precisely because $\omega=0$, this is not problematic in the exact equation, where we just impose $\omega \neq 0$ for the solutions we look for, but in a careless numerical approximation the fields of the form $\mathbf E=d\phi$ may have $\omega \neq 0$, yielding unphysical solutions called **spurious modes**, and which do not disappear when refining the mesh.
+
+Indeed, this is what happens with nodal elements: in that case, all the components of $\mathbf E_h$ are continuous and so $\mathbf E_h=d\phi_h$ is only possible if $\phi_h$ is a piecewise polynomial with continuous derivatives. On a general mesh there are very few of those, so the other static fields are approximated by some $\mathbf E_h$ with $d\mathbf E_h\neq0$, and hence with $\omega\neq0$. With edge elements, $d\phi_h$ belongs to $\mathcal V_h$ for every $\phi_h=\sum_i\phi_i\lambda_i$ vanishing on $\partial\Omega$: its coefficient at the edge $ij$ is $\phi_j-\phi_i$. Conversely, if $\partial\Omega$ is connected, every $\mathbf E_h$ with $d\mathbf E_h=0$ is of this form. So the static fields have $\omega=0$ exactly, as in the exact problem, and it can be proven that the other frequencies converge to the true ones as the mesh is refined. This is also what we meant by Gauss's law holding in the weak sense: since $d\phi_h\in\mathcal V_h$, we take $\mathbf v=d\phi_h$. For $\omega\neq0$ we obtain $\int_\Omega\varepsilon\,\mathbf E_h\wedge\star\,d\phi_h=0$ for every $\phi_h$, which is the weak form of $d(\varepsilon\star\mathbf E)=0$.
+:::
+
+## The coupled-cavity filter
+
+At this point, we are finally able to compute the EM modes of a coupled arrangement of cavities, and therefore the frequency band it will let through. We consider a chain of equal metal cubes of side $a$, each connected to the next by a small square opening in the wall, called an **iris**. The resonance of a single cube then splits into as many modes as there are cavities, with nearby frequencies, and **together they form the band**. Each design choice has a different effect:
+
+- The side $a$ of the cubes sets the **position of the band**, as all frequencies are proportional to $1/a$.
+- The size of the irises sets its **width**: larger irises spread the modes further apart.
+- The number of cavities sets **how steep its edges are**. However, from three cavities on, the band is no longer flat, because the end cavities have only one iris and resonate at a slightly different frequency than the others.
+- Metal screws entering the end cavities correct this difference, and **make the band flat again**.
+
+The figure below lets you try these choices. The modes of each design are computed with a finite-element model, using edge elements on a tetrahedral mesh. The spectrum shows, for each frequency, which part of the power that arrives at the first cavity leaves through the last one: 0 dB means all of it, $-3$ dB half of it, and $-30$ dB one thousandth. As we assume that nothing is lost in the walls, the rest is reflected. We also assume that the signal enters and leaves through two ports, vertical antennas in the end cavities, so thin that they do not change the modes; how strongly they couple to the cavities is a free parameter, chosen for each design to make the band as flat as possible. We call band the frequencies at which **more than half of the power passes**, shaded in the figure. The dots mark the frequencies of the modes. 
+
+::: {.callout-note collapse="true" title="How the spectrum is computed"}
+Let $\mathbf e_n$ be the modes and $\omega_n$ their frequencies, normalised by $\int_\Omega\varepsilon\,\mathbf e_n\wedge\star\mathbf e_n=1$. Each antenna $j=1,2$ carries a current $I_j$, so $\mathbf J$ is no longer zero and @eq-em-modes becomes $d(\mu^{-1}\star d\mathbf E)=\omega^2\varepsilon\star\mathbf E+i\omega\mathbf J$. Writing $\mathbf E=\sum_na_n\mathbf e_n$ and testing with each $\mathbf e_n$, we obtain
+
+$$
+a_n=\frac{i\omega}{\omega_n^2-\omega^2}\sum_jc_{jn}I_j,\qquad c_{jn}=\int_{\text{antenna }j}\mathbf e_n .
+$$
+
+The voltage of each antenna is $V_j=-\int_{\text{antenna }j}\mathbf E=-\sum_na_nc_{jn}$. That is,
+
+$$
+V_j=-iR\sum_lX_{jl}I_l,\qquad X_{jl}(\omega)=\frac{\omega}{R}\sum_n\frac{c_{jn}c_{ln}}{\omega_n^2-\omega^2},
+$$
+
+where $R$ is the impedance of the cables connected to the antennas. In each cable there is an incoming wave $V_j^+$ and an outgoing one $V_j^-$, with $V_j=V_j^++V_j^-$ and $RI_j=V_j^+-V_j^-$. If the signal only arrives through the first one, then $V_2^+=0$, and solving for $V_2^-$ gives the transmitted power
+
+$$
+T(\omega)=\left|\frac{V_2^-}{V_1^+}\right|^2=\frac{4X_{12}^2}{(1-X_{11}X_{22}+X_{12}^2)^2+(X_{11}+X_{22})^2},
+$$
+
+which the figure shows in decibels, $10\log_{10}T$. The finite-element model provides $\omega_n$ and $\mathbf e_n$ for the empty cavities, and $c_{jn}$ is the integral of $\mathbf e_n$ along the vertical axis of the end cavity $j$. Here we assume that the antenna is so thin that it does not change the modes. In practice $R$ is fixed, and one adjusts the coupling through the length and position of the antenna. A shorter antenna multiplies all $c_{jn}$ by roughly the same factor, which has the same effect as increasing $R$. Hence we keep the antenna and choose, for each design, the $R$ that makes the band as flat as possible, i.e. that maximises the smallest value of $T$ between the first and the last mode. We only sum over the modes that form the band, as the others have much higher frequencies or are not excited by the antennas.
+:::
+
+
+::: {style="display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-start;margin:0.6em 0"}
+
+```{ojs}
+//| echo: false
+viewof cavN = compact(Inputs.radio([2, 3, 4, 5], {value: 2, label: "cavities"}), 75)
+```
+
+```{ojs}
+//| echo: false
+viewof cavW = compact(Inputs.radio([0.25, 0.3, 0.35, 0.4], {value: 0.35, label: "side of the irises", format: w => `${w}a`}), 135)
+```
+
+```{ojs}
+//| echo: false
+viewof cavScrew = compact(Inputs.toggle({value: false, label: "screws in the end cavities"}), 210)
+```
+
+:::
+
+```{ojs}
+//| echo: false
+cavSpectrum.node
+```
+
+::: {style="display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-start;margin:0.6em 0"}
+
+```{ojs}
+//| echo: false
+viewof cSel = {
+  const before = this ? this.value : 0;   // keep the mode when the design changes, if it still exists
+  return compact(Inputs.select(d3.range(cavN), {value: Math.min(before, cavN - 1), label: "mode",
+    format: i => `mode ${i + 1}: ω/2π = ${(cavGHz * cavDesign.k[i]).toFixed(2)}/a GHz`}), 50, 330);
+}
+```
+
+```{ojs}
+//| echo: false
+viewof cField = compact(Inputs.radio(["E", "B"], {value: "E", label: "show"}), 50)
+```
+
+```{ojs}
+//| echo: false
+viewof cAnim = compact(Inputs.toggle({value: true, label: "animate"}), 70)
+```
+
+:::
+
+```{ojs}
+//| echo: false
+cav3d.node
+```
+
+::: {#cavmap-box style="display:flex;gap:12px;align-items:flex-start;margin:0.6em auto"}
+
+::: {style="flex:0 0 auto;"}
+
+```{ojs}
+//| echo: false
+viewof zC = {
+  // a vertical slider: the height z of the map, from 0.1 to 0.9
+  const el = html`<input type="range" min="0.1" max="0.9" step="0.1" value="0.5" title="height z" style="writing-mode:vertical-lr;direction:rtl;height:220px;width:26px;margin:0;cursor:pointer">`;
+  alignSlider(el, () => { const c = document.querySelector("canvas.cavmap"); return c && c.getBoundingClientRect(); });
+  return el;
+}
+```
+
+:::
+
+::: {style="flex:1 1 0;min-width:0"}
+
+```{ojs}
+//| echo: false
+cavMap.node
+```
+
+:::
+
+:::
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: "Code"
+# The modes of N cubes of side 1 in a row, joined by square irises of side w, and how each end is fed.
+# Optionally, metal screws of length d enter the end cavities through the middle of the top and bottom walls.
+# The ports excite only the modes with E vertical, which are symmetric about y = 1/2 and z = 1/2:
+# it is enough to solve a quarter of the box, with a magnetic wall at y = 1/2 and an electric one at z = 1/2.
+import base64, json
+import numpy as np
+import scipy.sparse.linalg as sla
+from scipy.optimize import minimize_scalar
+from ngsolve import *
+from netgen.occ import Box, Pnt, OCCGeometry, X, Y
+
+T = 0.05                                                     # thickness of the walls between cubes
+R = 0.05                                                     # half the width of the screws (square, for simplicity)
+
+def modes(N, w, d=0, h=0.25, order=3, shift=19):
+    L = N * (1 + T) - T
+    shape = Box(Pnt(0, 0, 0), Pnt(1, .5, .5))
+    for i in range(1, N):
+        x = i * (1 + T)
+        shape += Box(Pnt(x, 0, 0), Pnt(x + 1, .5, .5))                             # the next cube
+        shape += Box(Pnt(x - T, .5 - w / 2, .5 - w / 2), Pnt(x, .5, .5))           # its iris
+    if d:
+        for x in (.5, L - .5):
+            shape -= Box(Pnt(x - R, .5 - R, -1), Pnt(x + R, .5, d))
+    shape.faces.name = "electric"
+    shape.faces[Y > .5 - 1e-6].name = "magnetic"
+    for e in shape.edges:                                    # finer mesh at the irises
+        c = e.center
+        if (c.x % (1 + T) > 1 - 1e-6 or c.x % (1 + T) < 1e-6) and min(c.y, c.z) > .5 - w / 2 - 1e-6:
+            e.maxh = w / 4
+        if d and min(abs(c.x - .5), abs(c.x - L + .5)) < R + 1e-6 and c.y > .5 - R - 1e-6 and c.z < d + 1e-6:
+            e.maxh = R
+    mesh = Mesh(OCCGeometry(shape).GenerateMesh(maxh=h))
+
+    V = HCurl(mesh, order=order, dirichlet="electric")       # edge elements
+    u, v = V.TnT()
+    A = BilinearForm(curl(u) * curl(v) * dx - shift * u * v * dx).Assemble().mat
+    M = BilinearForm(u * v * dx).Assemble().mat
+    Ainv = A.Inverse(V.FreeDofs(), inverse="sparsecholesky")
+    free = np.array(list(V.FreeDofs()), bool)
+    x, y = A.CreateColVector(), A.CreateColVector()
+
+    def operator(B):
+        def apply(b):
+            full = np.zeros(V.ndof)
+            full[free] = np.ravel(b)
+            x.FV().NumPy()[:] = full
+            y.data = B * x
+            return y.FV().NumPy()[free].copy()
+        return sla.LinearOperator((free.sum(),) * 2, matvec=apply, dtype=float)
+
+    # the N eigenvalues closest to the shift: k^2 = (omega / c)^2, in units of 1 / side^2
+    k2, U = sla.eigsh(operator(A), k=N, M=operator(M), sigma=shift, OPinv=operator(Ainv), tol=1e-10)
+    fields = []
+    for j in np.argsort(k2):
+        g = GridFunction(V)
+        full = np.zeros(V.ndof)
+        full[free] = U[:, j]
+        g.vec.FV().NumPy()[:] = full
+        fields.append(g)
+    return np.sort(k2), fields, mesh, L
+
+def transmission(k, k2, c, G):
+    # each mode answers as a resonator; X is the 2 x 2 response between the ports, G their strength
+    X = k * G * np.einsum("an,bn,nk->abk", c, c, 1 / (k2[:, None] - k**2))
+    return 4 * X[0, 1]**2 / ((1 - X[0, 0] * X[1, 1] + X[0, 1]**2)**2 + (X[0, 0] + X[1, 1])**2)
+
+def flattest(k2, c):
+    # the strength of the ports that gives the best worst-case transmission between the first and last modes
+    k = np.linspace(*np.sqrt(k2[[0, -1]]), 402)[1:-1]
+    worst = lambda s: -transmission(k, k2, c, np.exp(s)).min()
+    s = min(np.linspace(-9, 0, 150), key=worst)
+    return np.exp(minimize_scalar(worst, bounds=(s - .1, s + .1), method="bounded").x)
+
+def sample(f, mesh, P, N, w, d, signs):
+    # values at the points P of the whole box, from the quarter that was solved
+    x, y, z = P.T
+    r = x % (1 + T)
+    inside = (r <= 1) | ((abs(y - .5) < w / 2) & (abs(z - .5) < w / 2))            # not in a wall
+    end = np.minimum(abs(x - .5), abs(x - N * (1 + T) + T + .5))
+    inside &= ~((end < R) & (abs(y - .5) < R) & (np.minimum(z, 1 - z) < d))        # nor in a screw
+    eps = 1e-7
+    q = np.stack([np.clip(x, eps, N * (1 + T) - T - eps), np.clip(np.minimum(y, 1 - y), eps, .5 - eps),
+                  np.clip(np.minimum(z, 1 - z), eps, .5 - eps)], 1)
+    out = np.zeros((len(P), 3))
+    out[inside] = f(mesh(*q[inside].T))
+    out[y > .5] *= signs[0]
+    out[z > .5] *= signs[1]
+    return out
+
+pack = lambda a, t: base64.b64encode(np.round(a).astype(t).tobytes()).decode()
+
+def ports(fields, mesh, L, d):
+    # a port is a vertical antenna in the middle of an end cavity: it feels the mean of E_z along its axis
+    axis = np.linspace(d + .02, .48, 12)
+    return np.array([[(1 - 2 * d) * np.mean([g(mesh(x, .5 - 1e-7, z))[2] for z in axis]) for g in fields] for x in (.5, L - .5)])
+
+def dip(N, w, d):
+    # the worst transmission between the first and last modes, with screws of length d
+    k2, fields, mesh, L = modes(N, w, d)
+    c = ports(fields, mesh, L, d)
+    k = np.linspace(*np.sqrt(k2[[0, -1]]), 402)[1:-1]
+    return transmission(k, k2, c, flattest(k2, c)).min()
+
+def design(N, w, d=0):
+    k2, fields, mesh, L = modes(N, w, d)
+    c = ports(fields, mesh, L, d)
+    fields = [(g, s) for g, s in zip(fields, np.sign(c[0]))]
+    c *= np.sign(c[0])
+    # grid of the arrows, and grid of the maps (a quarter of each plane, the rest by symmetry)
+    n, nz = (7, 5) if N < 4 else (6, 4)
+    g1 = (np.arange(n) + .5) / n
+    pts = np.array([[i * (1 + T) + a, b, d] for i in range(N) for a in g1 for b in g1 for d in (np.arange(nz) + .5) / nz])
+    nx = 2 * round(12 * L) + 1
+    grid = np.array([[a, b, d] for d in (.1, .2, .3, .4, .5) for b in np.arange(13) / 24
+                     for a in np.linspace(0, L, nx)[:nx // 2 + 1]])
+    out = dict(N=N, w=w, d=d, L=L, k=np.sqrt(k2).round(5).tolist(), c=c.round(4).tolist(), G=float(flattest(k2, c)),
+               nx=nx, pts=pts.round(3).tolist(), E=[], B=[], mapE=[], mapB=[])
+    for g, s in fields:
+        # E is mirrored with these signs in y and z; its curl, B, with the opposite ones
+        for name, f, sg in (("E", g, 1), ("B", curl(g), -1)):
+            signs = (np.array([1, -1, 1]) * sg, np.array([-1, -1, 1]) * sg)
+            a = sample(f, mesh, pts, N, w, d, signs) * s
+            m = np.linalg.norm(sample(f, mesh, grid, N, w, d, signs), axis=1)
+            # the field is singular at the corners of the irises: scale by the 99.5 % quantile, and cap above
+            size = np.linalg.norm(a, axis=1, keepdims=True)
+            top = np.quantile(size, .995)
+            out[name].append(pack(100 * a / np.maximum(size, top), "int8"))
+            out["map" + name].append(pack(250 * np.minimum(m / np.quantile(m, .995), 1), "uint8"))
+    return out
+
+if __name__ == "__main__":
+    sides = (.25, .3, .35, .4)
+    plain = [design(N, w) for N in (2, 3, 4, 5) for w in sides]
+    json.dump(dict(wall=T, designs=plain), open("em-data/coupled_cavities.json", "w"))
+    # with screws: for each design, the length that leaves the smallest dip (two cavities are both at an end, so they need none)
+    tuned = [design(N, w, max((np.arange(4, 17) / 200).tolist(), key=lambda d: dip(N, w, d)))
+             for N in (3, 4, 5) for w in sides]
+    json.dump(dict(wall=T, screw=R, designs=tuned), open("em-data/coupled_cavities_screws.json", "w"))
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+compact = (el, label, width) => {   // a control as wide as its content
+  el.style.setProperty("--label-width", `${label}px`);
+  el.style.width = width ? `${width}px` : "auto";
+  el.style.maxWidth = "100%";
+  return el;
+}
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+cavData = FileAttachment("em-data/coupled_cavities.json").json()
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+cavDesign = {
+  // the chosen design, with its fields unpacked: E, B at the points of the arrows, mapE, mapB on nine planes
+  // the designs with screws are loaded only if they are asked for; with two cavities there is no dip to correct
+  const all = cavScrew && cavN > 2 ? await FileAttachment("em-data/coupled_cavities_screws.json").json() : cavData;
+  const d = all.designs.find(q => q.N === cavN && q.w === cavW);
+  const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  const arrows = t => { const v = new Int8Array(bytes(t).buffer); return d.pts.map((_, i) => [v[3 * i] / 100, v[3 * i + 1] / 100, v[3 * i + 2] / 100]); };
+  return {...d, wall: cavData.wall, screw: all.screw, E: d.E.map(arrows), B: d.B.map(arrows), mapE: d.mapE.map(bytes), mapB: d.mapB.map(bytes)};
+}
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+cavGHz = 29.9792458 / (2 * Math.PI)   // from k, in units of 1/a, to omega/2π = ck/2π in GHz, with a in cm
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+cavSpectrum = {
+  const d = cavDesign, W = 760, H = 270, m = {l: 58, r: 26, t: 12, b: 62}, lo = -60;
+  // each mode answers as a resonator: X is the 2 x 2 response between the two ports
+  const transmission = d => k => {
+    const X = (a, b) => k * d.G * d3.sum(d.k, (kn, n) => d.c[a][n] * d.c[b][n] / (kn * kn - k * k));
+    const x = X(0, 0), y = X(1, 1), z = X(0, 1);
+    return 4 * z * z / ((1 - x * y + z * z) ** 2 + (x + y) ** 2);
+  };
+  const curve = d => { const T = transmission(d); return d3.range(19.7, 21.8, 0.0005).map(f => ({f, t: T((f + 1e-7) / cavGHz)})); };
+  const x = d3.scaleLinear([19.7, 21.8], [m.l, W - m.r]), y = d3.scaleLinear([lo, 0], [H - m.b, m.t]);
+  const data = curve(d);
+  // the band: where more than half of the power passes, possibly in several pieces
+  const bands = [];
+  data.forEach((q, i) => {
+    if (q.t < 0.5) return;
+    if (i && data[i - 1].t >= 0.5) bands[bands.length - 1][1] = q.f; else bands.push([q.f, q.f]);
+  });
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).style("width", "100%").style("height", "auto").style("display", "block");
+  svg.selectAll("rect").data(bands).join("rect").attr("x", b => x(b[0])).attr("width", b => Math.max(1, x(b[1]) - x(b[0])))
+    .attr("y", m.t).attr("height", H - m.b - m.t).attr("fill", "#4DB89A").attr("opacity", 0.22);
+  const line = d3.line().defined(q => 10 * Math.log10(q.t) >= lo).x(q => x(q.f)).y(q => y(10 * Math.log10(q.t)));
+  // with screws, the design without them is kept in grey for comparison
+  if (d.d) svg.append("path").attr("fill", "none").attr("stroke", "#9A9A9A").attr("stroke-width", 1.3).attr("stroke-dasharray", "5 4")
+    .attr("d", line(curve(cavData.designs.find(q => q.N === d.N && q.w === d.w))));
+  svg.append("path").attr("fill", "none").attr("stroke", "#0F0F0F").attr("stroke-width", 1.6).attr("d", line(data));
+  const axes = [svg.append("g").attr("transform", `translate(0,${H - m.b + 16})`).call(d3.axisBottom(x).ticks(9).tickFormat(f => `${f.toFixed(1)}/a`)),
+                svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5))];
+  axes.forEach(g => g.attr("font-size", 12).attr("font-family", "inherit"));
+  // one mark per mode, the chosen one in black
+  const mark = svg.append("g").selectAll("g").data(d.k).join("g").attr("transform", k => `translate(${x(cavGHz * k)},0)`);
+  mark.append("line").attr("y1", (k, i) => i === cSel ? m.t : H - m.b).attr("y2", H - m.b + 9)
+    .attr("stroke", (k, i) => i === cSel ? "#0F0F0F" : "#1F8A6D").attr("stroke-width", (k, i) => i === cSel ? 1.2 : 2).attr("stroke-dasharray", (k, i) => i === cSel ? "4 3" : null);
+  mark.append("circle").attr("cy", H - m.b + 9).attr("r", 4).attr("fill", (k, i) => i === cSel ? "#0F0F0F" : "#1F8A6D");
+  svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 6).attr("text-anchor", "middle").attr("font-size", 13).attr("fill", "#5A5A5A")
+    .text("frequency ω/2π in GHz, with a the side of the cubes in cm");
+  svg.append("text").attr("transform", `translate(14,${(m.t + H - m.b) / 2}) rotate(-90)`).attr("text-anchor", "middle").attr("font-size", 13).attr("fill", "#5A5A5A")
+    .text("transmitted power (dB)");
+  const f0 = bands[0][0], f1 = bands[bands.length - 1][1];
+  const gaps = ["", ", 1 gap", ", 2 gaps", ", 3 gaps"][bands.length - 1];
+  // one line in all cases, so that the figure stays in its place when the design changes
+  const out = html`<div style="font-size:.9em;color:#5A5A5A;margin:.3em 0;white-space:nowrap">Band: ${f0.toFixed(2)}/a to ${f1.toFixed(2)}/a GHz (${(200 * (f1 - f0) / (f1 + f0)).toFixed(1)}%${gaps})</div>`;
+  if (cavScrew) (d.d ? [[`screws of length ${d.d}a`, "#0F0F0F", null], ["no screws", "#9A9A9A", "5 4"]] : [["no screws needed", "#0F0F0F", null]])
+    .forEach(([label, colour, dash], i) => {
+      svg.append("line").attr("x1", m.l + 12).attr("x2", m.l + 38).attr("y1", m.t + 10 + 18 * i).attr("y2", m.t + 10 + 18 * i).attr("stroke", colour).attr("stroke-width", 1.6).attr("stroke-dasharray", dash);
+      svg.append("text").attr("x", m.l + 44).attr("y", m.t + 14 + 18 * i).attr("font-size", 12).attr("fill", "#5A5A5A").text(label);
+    });
+  return { node: html`<div>${out}${svg.node()}</div>` };
+}
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+cav3d = {
+  const d = cavDesign, k = Math.min(cSel, d.N - 1), anim = cAnim, fld = cField, V = d[fld][k];
+  const W = 760, H = 340, thr = 0.2, A = 0.13;   // the same size for all designs
+  const c = [d.L / 2, 0.5, 0.5], Smax = Math.min(165, 0.87 * W / Math.hypot(d.L, 1));
+  const out = html`<div style="font-size:.9em;color:#5A5A5A;margin:.3em 0">${fld} in mode ${k + 1}. Drag to rotate.</div>`;
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("width", W).style("max-width", "100%").style("height", "auto")
+    .style("cursor", "grab").style("touch-action", "none").style("user-select", "none");
+  // E: the palette of the Helmholtz case, whose sign tells up from down. B: plain purple, its strength is the length
+  const col = fld === "E" ? d3.scaleSequential(d3.interpolateBrBG).domain([-1, 1]) : () => "#7A3FA8";
+  let az = 0.6, el = 0.35, phase = fld === "E" ? 0 : -Math.PI / 2, drag = null;   // starts at the maximum of the field shown
+  const render = () => {
+    const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+    // the scale that keeps the whole box inside the figure at this rotation
+    const wide = d.L * Math.abs(ca) + Math.abs(sa), high = (d.L * Math.abs(sa) + Math.abs(ca)) * Math.abs(se) + ce;
+    const S = Math.min(Smax, (W - 20) / wide, (H - 20) / high);
+    const sx = p => {
+      const x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2], y1 = sa * x + ca * y;
+      return [W / 2 + S * (ca * x - sa * y), H / 2 - S * (se * y1 + ce * z), ce * y1 - se * z];   // [screen x, screen y, depth]
+    };
+    svg.selectAll("*").remove();
+    const path = (P, stroke, w, dash) => svg.append("path").attr("d", d3.line()(P.map(p => sx(p).slice(0, 2)))).attr("fill", "none")
+      .attr("stroke", stroke).attr("stroke-width", w).attr("stroke-dasharray", dash);
+    const square = (x, r) => [[x, .5 - r, .5 - r], [x, .5 + r, .5 - r], [x, .5 + r, .5 + r], [x, .5 - r, .5 + r], [x, .5 - r, .5 - r]];
+    path(square(0, .5), "#C8C8C8", 1); path(square(d.L, .5), "#C8C8C8", 1);
+    [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([y, z]) => path([[0, y, z], [d.L, y, z]], "#C8C8C8", 1));
+    for (let i = 1; i < d.N; i++) {   // the walls, dashed, and the irises
+      const x = i * (1 + d.wall) - d.wall / 2;
+      path(square(x, .5), "#8A8A8A", 1, "4 3"); path(square(x, d.w / 2), "#0F0F0F", 1.5);
+    }
+    if (d.d) for (const x of [.5, d.L - .5]) for (const [z0, z1] of [[0, d.d], [1, 1 - d.d]]) {   // the screws
+      const ring = z => [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([i, j]) => [x + i * d.screw, .5 + j * d.screw, z]);
+      path(ring(z0), "#0F0F0F", 1); path(ring(z1), "#0F0F0F", 1);
+      ring(z0).slice(0, 4).forEach((q, i) => path([q, ring(z1)[i]], "#0F0F0F", 1));
+    }
+    // E is proportional to cos(phase), B to -sin(phase): a quarter period apart, as in the Helmholtz case
+    const cs = fld === "E" ? Math.cos(phase) : -Math.sin(phase);
+    if (Math.abs(cs) < 0.02) return;
+    d.pts.map((p, i) => {
+      const v = V[i], a = 0.5 * A * cs, size = Math.hypot(...v);
+      return {size, s: Math.sign(v[2]) * size * cs, b: sx(p.map((q, j) => q - a * v[j])), t: sx(p.map((q, j) => q + a * v[j]))};
+    }).filter(q => q.size >= thr).sort((p, q) => q.b[2] - p.b[2]).forEach(({s, b, t}) => {
+      const dx = t[0] - b[0], dy = t[1] - b[1], len = Math.hypot(dx, dy), h = Math.min(6, 0.45 * len) / (len || 1);
+      const head = len < 4 ? "" : `M${t[0]},${t[1]}L${t[0] - h * (dx + .4 * dy)},${t[1] - h * (dy - .4 * dx)}L${t[0] - h * (dx - .4 * dy)},${t[1] - h * (dy + .4 * dx)}Z`;
+      svg.append("path").attr("d", `M${b[0]},${b[1]}L${t[0]},${t[1]}${head}`).attr("stroke", col(s)).attr("fill", col(s)).attr("stroke-width", 1.5);
+    });
+  };
+  svg.on("pointerdown", e => { drag = [e.clientX, e.clientY]; svg.node().setPointerCapture(e.pointerId); svg.style("cursor", "grabbing"); });
+  svg.on("pointermove", e => {
+    if (!drag) return;
+    az += (e.clientX - drag[0]) * 0.01;
+    el = Math.max(-1.4, Math.min(1.4, el + (e.clientY - drag[1]) * 0.01));
+    drag = [e.clientX, e.clientY];
+    render();
+  });
+  svg.on("pointerup pointercancel", () => { drag = null; svg.style("cursor", "grab"); });
+  const timer = setInterval(() => { if (anim) { phase += 0.12; render(); } }, 60);
+  invalidation.then(() => clearInterval(timer));
+  render();
+  return { node: html`<div style="text-align:center">${out}${svg.node()}</div>` };
+}
+```
+
+```{ojs}
+//| code-fold: true
+//| code-summary: "Code"
+cavMap = {
+  const d = cavDesign, k = Math.min(cSel, d.N - 1), fld = cField, zv = +zC, data = d["map" + fld][k];
+  // the field is stored for half of x, y and z (13 values of y, 5 of z): the rest is its mirror image
+  const iz = Math.round(10 * Math.min(zv, 1 - zv)) - 1, nh = (d.nx + 1) / 2;
+  const at = (i, j) => data[(iz * 13 + Math.min(j, 24 - j)) * nh + Math.min(i, d.nx - 1 - i)] / 250;
+  const W = 1200, H = Math.round(W / d.L), cmap = d3.interpolateRgbBasis(["#2b3ea8", "#2ca25f", "#d7191c"]);
+  const lut = d3.range(256).map(i => d3.rgb(cmap(i / 255)));
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H; cv.className = "cavmap"; cv.style.width = "100%"; cv.style.display = "block";
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(W, H);
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    const u = px / (W - 1) * (d.nx - 1), v = (1 - py / (H - 1)) * 24, i = Math.min(d.nx - 2, Math.floor(u)), j = Math.min(23, Math.floor(v)), a = u - i, b = v - j;
+    const q = lut[Math.round(255 * ((1 - b) * ((1 - a) * at(i, j) + a * at(i + 1, j)) + b * ((1 - a) * at(i, j + 1) + a * at(i + 1, j + 1))))];
+    img.data.set([q.r, q.g, q.b, 255], 4 * (py * W + px));
+  }
+  ctx.putImageData(img, 0, 0);
+  // the walls, open at the iris if the plane goes through it
+  const open = Math.abs(zv - 0.5) < d.w / 2 - 1e-9, gap = open ? d.w / 2 : 0;
+  ctx.fillStyle = "#FFFFFF";
+  for (let i = 1; i < d.N; i++) {
+    const x = (i * (1 + d.wall) - d.wall) / d.L * W, t = d.wall / d.L * W;
+    ctx.fillRect(x, 0, t, H * (0.5 - gap)); ctx.fillRect(x, H * (0.5 + gap), t, H * (0.5 - gap));
+  }
+  // short chains get a narrower map, so that its height does not change much between designs
+  const box = document.getElementById("cavmap-box");
+  if (box) box.style.maxWidth = `${38 + Math.round(300 * d.L)}px`;
+  const out = html`<div style="font-size:.9em;color:#5A5A5A;margin:.3em 0;white-space:nowrap">|${fld}| in mode ${k + 1}, at height z = ${zv.toFixed(1)}a</div>`;
+  const bar = html`<div style="height:10px;border:1px solid #5A5A5A;margin-top:.4em"></div>`;
+  bar.style.background = `linear-gradient(to right, ${d3.range(7).map(i => cmap(i / 6)).join(", ")})`;
+  const scale = html`<div style="display:flex;justify-content:space-between;font-size:.85em;color:#5A5A5A"><span>0</span><span>strongest field of this mode</span></div>`;
+  return { node: html`<div>${out}${cv}${bar}${scale}</div>` };
+}
+```
+
+For example, two cavities with $a=2.23$ cm and irises of side $0.35a$ let through **the band from 9.30 to 9.51 GHz**. This is a reasonable choice for a marine radar, as these use the band from 9.3 to 9.5 GHz. A signal 3% below the band is attenuated by 26 dB, i.e. to about 1/400 of its power, and each additional cavity attenuates it by about 15 dB more. The mode shapes explain the effect of each design choice:
+
+- **Width.** In the last mode, $\mathbf E$ alternates between up and down from one cavity to the next, so it almost vanishes at the irises, as if the walls were closed. In the first mode, $\mathbf E$ points in the same direction in all cavities, and it extends through the irises. Therefore, larger irises lower the first frequency and barely change the last one: the band grows downwards.
+- **Position.** Within each cavity, $\mathbf E$ is strongest along the central vertical axis, where $\mathbf B$ almost vanishes. A metal screw entering there lowers the frequency of the cavity. Hence, equal screws in all cavities move the whole band down, almost without changing its width.
+- **Flatness.** With three or more cavities, the first mode is concentrated in the middle ones. It barely reaches the ports, so its peak is narrow and leaves a dip next to it. Screws only in the end cavities lower their frequency to that of the others, and the mode spreads towards the ports. For four cavities with irises of side $0.35a$, this reduces the dip from 6.7 to 1.5 dB. The figure uses the best screw length for each design.
+
+As with any finite-element model, before building the filter one should refine the mesh until the frequencies stop changing.

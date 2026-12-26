@@ -1,0 +1,39 @@
+---
+title: "Transfer functions with [machine learning]{.accent}"
+subtitle: "Signal Processing"
+description: "When the path is not linear, the transfer function does not fit. A model keeps Newton's law and learns only the restoring force from operating data, and is tested on data it has not seen."
+image: ../images/thumb-uc9.png
+order: 9
+date: 2026-11-25
+categories: [Case study]
+---
+
+::: {.meta}
+[Reading time: about 5 minutes]{}
+:::
+
+::: {.question}
+A machine sits on rubber mounts that stiffen as they compress. Its transfer function was measured at commissioning and fitted well, but in operation it predicts motions that never happen. Can we keep the physics that still holds and learn only the part that does not?
+:::
+
+This is the case study of [Propagation and transfer functions](7-transfer-functions.qmd), and it follows [Transfer functions in practice](8-transfer-use-case.qmd). It is the place where machine learning is used for the path, and it is a sketch for now.
+
+::: {.callout-warning title="To be completed"}
+This is a sketch. The data will be a measured record of a nonlinear mount, taken at more than one level of excitation, with the force and the motion recorded together. The entry will be written when such a record is in hand; until then the picture on the card is only an illustration of the idea.
+:::
+
+## The method
+
+Newton's law still holds: $m\,\ddot y+c\,\dot y+g(y)=F$. What fails is the assumption that the restoring force $g$ is a straight line. So the equation is kept, and only $g$ is learned, as a flexible function of the displacement, from measured data:
+$$
+F(t)\approx m\,\ddot y(t)+c\,\dot y(t)+\sum_j w_j\,B_j\big(y(t)\big).
+$$
+This is **linear in the unknowns** $m$, $c$ and $w_j$, so the fit is a least-squares problem. A learner that ignores the equation would need far more data and would extrapolate badly; this one does not.
+
+## The test that matters
+
+The learned model is run on its own, **from the force alone**, over data it has not seen, and compared with the measured motion. A prediction one step ahead, made from measured values, would look much better and mean much less.
+
+## Where this leads
+
+This entry closes the series with the transfer function. The equations it keeps are written out from first principles in [Wave Modelling](../wave-modelling/index.qmd). Back to the [blog](../blog.qmd).

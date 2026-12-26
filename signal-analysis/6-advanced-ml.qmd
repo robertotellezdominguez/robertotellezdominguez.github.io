@@ -1,0 +1,210 @@
+---
+title: "Advanced processing with [machine learning]{.accent}"
+subtitle: "Signal Processing"
+description: "The same envelope method, with the band, the speed and the lines not given. A learner is shown the envelope spectrum of every band and is tested on loads it has not seen, with a check that it is not simply reading the shaft."
+image: ../images/thumb-uc6.png
+order: 6
+date: 2026-11-25
+categories: [Case study]
+---
+
+::: {.meta}
+[Reading time: about 9 minutes]{}
+:::
+
+::: {.question}
+The advanced program of the previous case study needed three things it was given: the speed, the geometry and the band. If a learner receives the envelope of every band and is given none of them, does it find the defect, and does it find it for the right reason?
+:::
+
+This is the case study of [Automated identification of bearing defects](5-advanced-defects.qmd), and its learned version. The recordings are the same, and so are the four conditions and the four loads. The learner receives no band, no speed and no table of defect frequencies.
+
+```{python}
+#| echo: false
+#| label: setup
+import numpy as np, matplotlib.pyplot as plt
+from wavelib import cwru
+from wavelib.style import *
+```
+
+## What the learner is given
+
+- **Every band.** The envelope of the recording in each of the 42 bands of the grid of centres and widths, one row of features per band. Nothing says which band carries the impacts.
+- **Every candidate order.** For each band, the envelope spectrum of one-second segments is read at 117 candidate orders of the speed, from 0.2 to 6 times, in steps of 0.05. This is the same dictionary as in the spectrum case study, applied to the envelope.
+- **The speed**, read from each whole recording with the same prior as before: the strongest line between 25 and 32 Hz.
+
+That is 4914 features per segment. The learner is a random forest, trained on three loads and tested on the fourth, for each load in turn, as in every case study of this series. The score is the balanced accuracy.
+
+```{python}
+#| echo: false
+#| label: ml-clean
+X, y, L = cwru.envelope_dataset(0.0)
+ml_accs, ml_cm, ml_imp = cwru.leave_one_load_out(X, y, L)
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib.showcode import show
+from wavelib import cwru
+MERGED_CODE = r'''
+
+'''
+show(cwru.envelope_dataset, cwru.leave_one_load_out, cwru.run_envelope_program, extra=MERGED_CODE)
+```
+
+```{=html}
+</details>
+```
+```
+
+```{python}
+#| echo: false
+#| label: tbl-ml
+#| tbl-cap: "Balanced accuracy on each held-out load: the advanced program with everything given, against the learner that is given nothing."
+#| output: asis
+env_accs, _ = cwru.run_envelope_program(0.0)
+print("| Held-out load | Advanced program, known speed, geometry and band | Learner, nothing given |\n|---|---|---|")
+for l in range(4):
+    print(f"| {l} hp | {env_accs[l]:.1%} | {ml_accs[l]:.1%} |")
+print(f"| **mean** | **{env_accs.mean():.1%}** | **{ml_accs.mean():.1%}** |")
+```
+
+```
+
+On clean recordings the learner separates the four conditions on every held-out load. The program that knew everything reaches about three quarters. A perfect score is a reason to check, not to celebrate: a learner can be right for a wrong reason, and the next two parts ask which reason it is.
+
+## Which band and which orders it used
+
+The importance of each feature is summed over the orders to give the importance of each band, and over the bands to give the importance of each order. The first picture shows where the learner looks in frequency; the second, the orders.
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+MERGED_CODE = r'''
+imp = ml_imp.reshape(len(cwru.BANDS), len(cwru.ENV_ORDERS))
+bi = imp.sum(1).reshape(len(cwru.WIDTHS), len(cwru.CENTRES))
+fig, ax = plt.subplots(figsize=(7.4, 2.6), layout="constrained")
+im = ax.imshow(bi, cmap=CMAP, aspect="auto", origin="lower")
+ax.set_yticks(range(len(cwru.WIDTHS)), [f"{w} Hz wide" for w in cwru.WIDTHS])
+ax.set_xticks(range(0, len(cwru.CENTRES), 2), [f"{c/1000:.2g} kHz" for c in cwru.CENTRES[::2]])
+ax.set(xlabel="centre of the band")
+fig.colorbar(im, ax=ax, label="importance", shrink=0.9)
+plt.show()
+
+ORD = cwru.ENV_ORDERS
+oi = imp.sum(0)
+fig, ax = plt.subplots(figsize=(7.4, 2.8), layout="constrained")
+ax.plot(ORD, oi, color=DEEP, lw=1.2)
+ax.axvline(1.0, color=GREY, ls=":", lw=1)
+for name in ("BSF", "BPFO", "BPFI"):
+    for k in cwru.HARMONICS[name]:
+        ax.axvline(k * cwru.FAULT_ORDERS[name], color=WARM, ls=":", lw=1)
+ax.set(xlabel="order (multiples of the shaft speed)", ylabel="importance", xlim=(0, 6))
+plt.show()
+'''
+show(extra=MERGED_CODE)
+```
+
+```{=html}
+</details>
+```
+```{python}
+#| echo: false
+#| label: fig-bands
+#| fig-cap: "Importance of each band to the learner, summed over the orders: the three widths (rows) against the centres (columns), from 1500 Hz to 4750 Hz. The bearing resonance of the previous entries, near 3 kHz, is where most of the importance sits."
+imp = ml_imp.reshape(len(cwru.BANDS), len(cwru.ENV_ORDERS))
+bi = imp.sum(1).reshape(len(cwru.WIDTHS), len(cwru.CENTRES))
+fig, ax = plt.subplots(figsize=(7.4, 2.6), layout="constrained")
+im = ax.imshow(bi, cmap=CMAP, aspect="auto", origin="lower")
+ax.set_yticks(range(len(cwru.WIDTHS)), [f"{w} Hz wide" for w in cwru.WIDTHS])
+ax.set_xticks(range(0, len(cwru.CENTRES), 2), [f"{c/1000:.2g} kHz" for c in cwru.CENTRES[::2]])
+ax.set(xlabel="centre of the band")
+fig.colorbar(im, ax=ax, label="importance", shrink=0.9)
+plt.show()
+```
+
+```{python}
+#| echo: false
+#| label: fig-orders
+#| fig-cap: "Importance of each candidate order to the learner, summed over the bands, against the order (multiples of the shaft speed). Dotted: the defect lines of the Data Center's table, which the learner did not see, and the shaft itself."
+ORD = cwru.ENV_ORDERS
+oi = imp.sum(0)
+fig, ax = plt.subplots(figsize=(7.4, 2.8), layout="constrained")
+ax.plot(ORD, oi, color=DEEP, lw=1.2)
+ax.axvline(1.0, color=GREY, ls=":", lw=1)
+for name in ("BSF", "BPFO", "BPFI"):
+    for k in cwru.HARMONICS[name]:
+        ax.axvline(k * cwru.FAULT_ORDERS[name], color=WARM, ls=":", lw=1)
+ax.set(xlabel="order (multiples of the shaft speed)", ylabel="importance", xlim=(0, 6))
+plt.show()
+```
+
+The two largest orders are the **shaft itself**, at about one times its speed. The learner also uses orders near 5.4 and 3.55 times the speed, which are close to the inner-race and outer-race lines of the table. A learner that reads the shaft can be right for a reason that has nothing to do with the bearing, for instance because the load of each recording changes the shaft modulation. The check that follows removes the shaft.
+
+## The check: without the shaft
+
+The same learner is trained again, with every order below 1.2 times the speed removed from its features. If the score survives, the learner is reading the bearing; if it falls, the score depended on the shaft.
+
+```{python}
+#| echo: false
+#| label: check-shaft
+keep = np.tile(ORD >= 1.2, len(cwru.BANDS))
+Xs = X[:, keep]
+noshaft_accs, noshaft_cm, _ = cwru.leave_one_load_out(Xs, y, L)
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import cwru
+CODE_132 = r'''
+keep = np.tile(ORD >= 1.2, len(cwru.BANDS))
+Xs = X[:, keep]
+noshaft_accs, noshaft_cm, _ = cwru.leave_one_load_out(Xs, y, L)
+'''
+show(cwru.leave_one_load_out, extra=CODE_132)
+```
+
+```{=html}
+</details>
+```
+
+```{python}
+#| echo: false
+#| label: tbl-check
+#| tbl-cap: "The learner with all orders, and without the orders below 1.2 times the speed."
+#| output: asis
+print("| Held-out load | All orders | Orders from 1.2 times the speed |\n|---|---|---|")
+for l in range(4):
+    print(f"| {l} hp | {ml_accs[l]:.1%} | {noshaft_accs[l]:.1%} |")
+print(f"| **mean** | **{ml_accs.mean():.1%}** | **{noshaft_accs.mean():.1%}** |")
+```
+
+## Reading the result
+
+The learner gets the conditions right on loads it has not seen, and it does not need the band or the speed table. The check above answers the question that matters: **without the orders near the shaft the score is 99.7 %**, so the learner is reading the bearing, not the shaft. The program of the previous case study never names the ball; the learner does, and that is the gain of learning on this rig.
+
+## Limits
+
+- Four recordings per condition, from one rig and one bearing type, and a single fault size. A learner trained on these would be expected to fail on another bearing; it has learned these recordings.
+- The speed is read from each recording with one prior, and the envelope spectra use one-second segments. A machine with a changing speed needs the order tracking that is still to be written.
+- Every number here is from a learner trained on three loads and tested on a fourth. That is the honest test; a split at random would look better and mean less.
+
+## Where this leads
+
+The envelope tells us where the impacts ring and how often they come. Learning the band and the lines removes the knowledge that was given to the program, and a check like the one above is what keeps the result honest. The other half of the series, the transfer function, is in [Transfer functions in practice](8-transfer-use-case.qmd), and its learned version in [Transfer functions with machine learning](9-transfer-ml.qmd).

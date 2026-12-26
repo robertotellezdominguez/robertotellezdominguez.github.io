@@ -1,0 +1,63 @@
+---
+title: "Transmission: [vibrations]{.accent} to [noise]{.accent}"
+subtitle: "Wave Modelling"
+description: "How a vibrating structure becomes sound, with a coupled model of a panel and the air behind it."
+image: ../images/thumb-wm2.png
+order: 3
+date: 2026-11-25
+categories: [Theory]
+---
+
+::: {.question}
+A machine shakes a panel, and the panel makes noise in the space behind it. At which frequencies is the noise loudest, and why are they not the frequencies of the panel alone?
+:::
+
+The [case study](2b-transmission-panel.qmd) assembles the coupled system for a panel closing a tube of air, computes its frequencies and the sound at the far end, and checks the mesh.
+
+## Two paths to the ear
+
+**A machine reaches a listener by two paths**. **Airborne**: the machine's own surfaces push the air, and the sound travels to the listener. **Structure-borne**: the machine shakes what it stands on or is bolted to, the vibration travels through the structure as in [Propagation and transfer functions](../signal-analysis/7-transfer-functions.qmd), and somewhere far away a large, light surface, a panel, a floor, a casing, turns it into sound. The second path is often the one that matters, because the radiating surface can be much larger than the machine.
+
+The structure was described in [Computing the vibration modes of a structure](1-modes.qmd), and the air obeys **the same wave equation** as a membrane. What is new is the contact between them, which works both ways: the surface pushes the air, and the pressure of the air pushes the surface back.
+
+## The coupling
+
+At the surface, air cannot separate from it or pass through it, so the air next to it **moves with it**. With $w$ the displacement of the surface into the air and $p$ the pressure, Newton's law for the air at the surface gives
+$$
+\frac{\partial p}{\partial n}=-\rho\,\ddot w ,
+$$
+with $n$ the normal pointing out of the air. The surface, in turn, **feels the pressure as a force**, $-\int p\,dA$ in the direction of $w$. After the finite-element steps of the previous entry, with structural unknowns $u$ and pressures $p$,
+$$
+\left(\begin{bmatrix}K_s & S\\ 0 & K_f\end{bmatrix}-\omega^2\begin{bmatrix}M_s & 0\\ -\rho S^{T} & M_f\end{bmatrix}\right)\begin{bmatrix}u\\p\end{bmatrix}=\begin{bmatrix}F\\0\end{bmatrix},
+$$
+where $S$ collects the integrals of the structural shapes against the pressure shapes on the common surface; the signs depend on the choice of normal. These matrices are not symmetric, although the physics loses no energy. The symmetry is still there in other variables (for example, dividing the second row by $\rho\,\omega^2$), and the entry will explain how to use it, and why the left and right eigenvectors differ.
+
+## The simplest case
+
+In the case study the structure is **a single panel** of mass $m$ and stiffness $k$, and the air is a tube of length $L$ closed at the other end, modelled with 80 linear elements. Two things happen.
+
+**The air is a spring.** At low frequency the air in the tube is **compressed as a whole**. A closed volume $V$ behind a panel of area $A$ adds a stiffness $\rho c^2A^2/V$, and the panel vibrates higher than it would alone. In the case study, a panel that alone would vibrate at 40 Hz vibrates at about 48 Hz.
+
+**Close frequencies repel.** The tube alone has modes at $n\,c/2L$, here 214 and 429 Hz. When the panel alone would vibrate near one of them, the coupled system has two frequencies, **one on each side**, that never cross. The modes exchange their character on the way: below the crossing the lower one is mainly the panel, above it mainly the air.
+
+What a listener at the end of the tube hears per newton on the panel has its peaks at the coupled frequencies, not at those of either part. The case study shows this, and shows that near a crossing the peaks move a long way. A model of the panel alone, followed by a separate model of the air, gets the peaks right only when the parts are far apart in frequency, or when the air is too light to matter.
+
+## Radiation into open space
+
+A panel in a room or in open air **does not have a tube behind it**, and the question becomes how much of its vibration leaves as sound. A bending wave on a plate that is shorter than the sound wave of the same frequency radiates poorly: neighbouring regions push and pull, and their effects cancel. Above the frequency at which the two wavelengths match, the coincidence frequency, radiation becomes efficient. This is why **thin, light panels can be loud** at high frequencies while hardly moving, and the entry will compute it.
+
+## What this entry will still contain
+
+- The acoustic cavity: modes of the air in a box, and where the room mode below comes from
+- Symmetric forms of the coupled problem; left and right eigenvectors
+- Radiation efficiency of a plate, and the coincidence frequency
+- Case study: a thin disc closing an air-filled cylinder, computed in NGSolve and compared with measurements [@gorman2001]
+- A reduced model built from the uncoupled modes of the disc and of the cavity
+
+## Limits
+
+A rigid tube, **plane waves only**, and a panel that moves as a single mass. Real panels bend in many shapes, and only some of them radiate well.
+
+## Where this leads
+
+So far each structure was a single piece. [Bands, gaps and resonators](3-bands.qmd) repeats one piece again and again, and finds frequencies at which no vibration gets through.

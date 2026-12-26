@@ -1,0 +1,853 @@
+{
+  "stats": {
+    "submitted": 40,
+    "finished": 40,
+    "running": 0
+  },
+  "data": [
+    {
+      "config_id": 1,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.54746427216882,
+      "time": 0.5623922348022461,
+      "cpu_time": 0.578125,
+      "status": 1,
+      "starttime": 1796612714.099764,
+      "endtime": 1796612714.6621563,
+      "additional_info": {}
+    },
+    {
+      "config_id": 2,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.5689494609832764,
+      "cpu_time": 0.578125,
+      "status": 1,
+      "starttime": 1796612714.678287,
+      "endtime": 1796612715.2472365,
+      "additional_info": {}
+    },
+    {
+      "config_id": 3,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.5693285465240479,
+      "cpu_time": 0.546875,
+      "status": 1,
+      "starttime": 1796612715.2629983,
+      "endtime": 1796612715.832327,
+      "additional_info": {}
+    },
+    {
+      "config_id": 4,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.5185315608978271,
+      "cpu_time": 0.515625,
+      "status": 1,
+      "starttime": 1796612715.832327,
+      "endtime": 1796612716.3508584,
+      "additional_info": {}
+    },
+    {
+      "config_id": 5,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.7543103448275862,
+      "time": 0.4912412166595459,
+      "cpu_time": 0.484375,
+      "status": 1,
+      "starttime": 1796612716.3508584,
+      "endtime": 1796612716.8578844,
+      "additional_info": {}
+    },
+    {
+      "config_id": 6,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.6217334270477295,
+      "cpu_time": 0.609375,
+      "status": 1,
+      "starttime": 1796612716.8578844,
+      "endtime": 1796612717.4796178,
+      "additional_info": {}
+    },
+    {
+      "config_id": 7,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.6587197047887885,
+      "time": 0.5668840408325195,
+      "cpu_time": 0.546875,
+      "status": 1,
+      "starttime": 1796612717.4796178,
+      "endtime": 1796612718.0465019,
+      "additional_info": {}
+    },
+    {
+      "config_id": 8,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.6496303081512451,
+      "cpu_time": 0.640625,
+      "status": 1,
+      "starttime": 1796612718.0465019,
+      "endtime": 1796612718.6961322,
+      "additional_info": {}
+    },
+    {
+      "config_id": 9,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.748146186440678,
+      "time": 0.49185729026794434,
+      "cpu_time": 0.46875,
+      "status": 1,
+      "starttime": 1796612718.6961322,
+      "endtime": 1796612719.1879895,
+      "additional_info": {}
+    },
+    {
+      "config_id": 10,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.47554850578308105,
+      "cpu_time": 0.484375,
+      "status": 1,
+      "starttime": 1796612719.1879895,
+      "endtime": 1796612719.663538,
+      "additional_info": {}
+    },
+    {
+      "config_id": 11,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.7404435629282367,
+      "time": 0.6631929874420166,
+      "cpu_time": 0.65625,
+      "status": 1,
+      "starttime": 1796612720.5167274,
+      "endtime": 1796612721.1799204,
+      "additional_info": {}
+    },
+    {
+      "config_id": 12,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.41729652156882246,
+      "time": 0.4709634780883789,
+      "cpu_time": 0.46875,
+      "status": 1,
+      "starttime": 1796612722.6699982,
+      "endtime": 1796612723.1409616,
+      "additional_info": {}
+    },
+    {
+      "config_id": 13,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.6002686023712158,
+      "cpu_time": 0.609375,
+      "status": 1,
+      "starttime": 1796612723.1567776,
+      "endtime": 1796612723.7570462,
+      "additional_info": {}
+    },
+    {
+      "config_id": 14,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.554192066192627,
+      "cpu_time": 0.546875,
+      "status": 1,
+      "starttime": 1796612723.773046,
+      "endtime": 1796612724.327238,
+      "additional_info": {}
+    },
+    {
+      "config_id": 15,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.5779743194580078,
+      "cpu_time": 0.578125,
+      "status": 1,
+      "starttime": 1796612724.3432925,
+      "endtime": 1796612724.9212668,
+      "additional_info": {}
+    },
+    {
+      "config_id": 16,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.5606496334075928,
+      "cpu_time": 0.546875,
+      "status": 1,
+      "starttime": 1796612724.9290073,
+      "endtime": 1796612725.489657,
+      "additional_info": {}
+    },
+    {
+      "config_id": 17,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.5563302040100098,
+      "cpu_time": 0.546875,
+      "status": 1,
+      "starttime": 1796612725.5013053,
+      "endtime": 1796612726.0576355,
+      "additional_info": {}
+    },
+    {
+      "config_id": 18,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.594836601713568,
+      "time": 0.6483771800994873,
+      "cpu_time": 0.65625,
+      "status": 1,
+      "starttime": 1796612726.0596416,
+      "endtime": 1796612726.7147028,
+      "additional_info": {}
+    },
+    {
+      "config_id": 19,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.7473516949152542,
+      "time": 0.5521256923675537,
+      "cpu_time": 0.5625,
+      "status": 1,
+      "starttime": 1796612727.6770601,
+      "endtime": 1796612728.2291858,
+      "additional_info": {}
+    },
+    {
+      "config_id": 20,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.7068965517241379,
+      "time": 0.6949446201324463,
+      "cpu_time": 0.703125,
+      "status": 1,
+      "starttime": 1796612729.74,
+      "endtime": 1796612730.4453585,
+      "additional_info": {}
+    },
+    {
+      "config_id": 21,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.5529911518096924,
+      "cpu_time": 0.515625,
+      "status": 1,
+      "starttime": 1796612730.4609938,
+      "endtime": 1796612731.013985,
+      "additional_info": {}
+    },
+    {
+      "config_id": 22,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.5906093120574951,
+      "cpu_time": 0.578125,
+      "status": 1,
+      "starttime": 1796612731.0299568,
+      "endtime": 1796612731.6205661,
+      "additional_info": {}
+    },
+    {
+      "config_id": 23,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.5388154983520508,
+      "cpu_time": 0.546875,
+      "status": 1,
+      "starttime": 1796612731.6205661,
+      "endtime": 1796612732.169813,
+      "additional_info": {}
+    },
+    {
+      "config_id": 24,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.748146186440678,
+      "time": 0.6953809261322021,
+      "cpu_time": 0.6875,
+      "status": 1,
+      "starttime": 1796612732.1880982,
+      "endtime": 1796612732.883479,
+      "additional_info": {}
+    },
+    {
+      "config_id": 25,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.6454741379310345,
+      "time": 0.6275928020477295,
+      "cpu_time": 0.625,
+      "status": 1,
+      "starttime": 1796612732.8969693,
+      "endtime": 1796612733.5245621,
+      "additional_info": {}
+    },
+    {
+      "config_id": 26,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.545846532760486,
+      "time": 0.594310998916626,
+      "cpu_time": 0.59375,
+      "status": 1,
+      "starttime": 1796612733.5411236,
+      "endtime": 1796612734.1369421,
+      "additional_info": {}
+    },
+    {
+      "config_id": 27,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.6516848893890594,
+      "time": 0.5402636528015137,
+      "cpu_time": 0.53125,
+      "status": 1,
+      "starttime": 1796612736.952707,
+      "endtime": 1796612737.4929707,
+      "additional_info": {}
+    },
+    {
+      "config_id": 28,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.5746010638297873,
+      "time": 0.5132060050964355,
+      "cpu_time": 0.5,
+      "status": 1,
+      "starttime": 1796612737.5069246,
+      "endtime": 1796612738.0201306,
+      "additional_info": {}
+    },
+    {
+      "config_id": 29,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.6674785415397242,
+      "time": 0.6731572151184082,
+      "cpu_time": 0.671875,
+      "status": 1,
+      "starttime": 1796612738.026897,
+      "endtime": 1796612738.7012906,
+      "additional_info": {}
+    },
+    {
+      "config_id": 30,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.66479017185421,
+      "time": 0.736274003982544,
+      "cpu_time": 0.734375,
+      "status": 1,
+      "starttime": 1796612738.7172685,
+      "endtime": 1796612739.4535425,
+      "additional_info": {}
+    },
+    {
+      "config_id": 31,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.7426593957123494,
+      "time": 0.6343400478363037,
+      "cpu_time": 0.625,
+      "status": 1,
+      "starttime": 1796612739.4646816,
+      "endtime": 1796612740.100024,
+      "additional_info": {}
+    },
+    {
+      "config_id": 32,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.7503642731014586,
+      "time": 0.7162518501281738,
+      "cpu_time": 0.6875,
+      "status": 1,
+      "starttime": 1796612740.1123586,
+      "endtime": 1796612740.8296087,
+      "additional_info": {}
+    },
+    {
+      "config_id": 33,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.7629310344827587,
+      "time": 0.6530752182006836,
+      "cpu_time": 0.65625,
+      "status": 1,
+      "starttime": 1796612740.839825,
+      "endtime": 1796612741.5000384,
+      "additional_info": {}
+    },
+    {
+      "config_id": 34,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.7780172413793103,
+      "time": 0.6519989967346191,
+      "cpu_time": 0.640625,
+      "status": 1,
+      "starttime": 1796612741.5110474,
+      "endtime": 1796612742.1630464,
+      "additional_info": {}
+    },
+    {
+      "config_id": 35,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.49710314672270794,
+      "time": 0.5400128364562988,
+      "cpu_time": 0.484375,
+      "status": 1,
+      "starttime": 1796612745.2402928,
+      "endtime": 1796612745.7803056,
+      "additional_info": {}
+    },
+    {
+      "config_id": 36,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.4541090891851225,
+      "time": 0.6644620895385742,
+      "cpu_time": 0.625,
+      "status": 1,
+      "starttime": 1796612745.7939255,
+      "endtime": 1796612746.4603922,
+      "additional_info": {}
+    },
+    {
+      "config_id": 37,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.6842082908464628,
+      "time": 0.6054720878601074,
+      "cpu_time": 0.59375,
+      "status": 1,
+      "starttime": 1796612746.4708467,
+      "endtime": 1796612747.078322,
+      "additional_info": {}
+    },
+    {
+      "config_id": 38,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.75,
+      "time": 0.6754341125488281,
+      "cpu_time": 0.671875,
+      "status": 1,
+      "starttime": 1796612747.0902376,
+      "endtime": 1796612747.7656717,
+      "additional_info": {}
+    },
+    {
+      "config_id": 39,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.6934465427086313,
+      "time": 0.622838020324707,
+      "cpu_time": 0.625,
+      "status": 1,
+      "starttime": 1796612747.7705612,
+      "endtime": 1796612748.4081457,
+      "additional_info": {}
+    },
+    {
+      "config_id": 40,
+      "instance": null,
+      "seed": 44556670,
+      "budget": null,
+      "cost": 0.7150049896166233,
+      "time": 0.7306249141693115,
+      "cpu_time": 0.734375,
+      "status": 1,
+      "starttime": 1796612748.4238293,
+      "endtime": 1796612749.1554544,
+      "additional_info": {}
+    }
+  ],
+  "configs": {
+    "1": {
+      "skip": 1.2711358442903,
+      "thr": 1.4363520406187,
+      "tol_bins": 2.5713002691045,
+      "tol_frac": 0.0069753092714,
+      "width": 212.2984619438648
+    },
+    "2": {
+      "skip": 36.621659360826,
+      "thr": 3.476193074137,
+      "tol_bins": 1.5424883994274,
+      "tol_frac": 0.0298293774482,
+      "width": 378.110696412623
+    },
+    "3": {
+      "skip": 47.2643592953682,
+      "thr": 0.5406105294824,
+      "tol_bins": 3.6334335007705,
+      "tol_frac": 0.0146700316109,
+      "width": 277.6028284430504
+    },
+    "4": {
+      "skip": 18.8724435120821,
+      "thr": 2.6102064698935,
+      "tol_bins": 1.3604804519564,
+      "tol_frac": 0.0468895630445,
+      "width": 87.9694135859609
+    },
+    "5": {
+      "skip": 25.570114441216,
+      "thr": 0.4057958759367,
+      "tol_bins": 2.2078249966726,
+      "tol_frac": 0.0397476554383,
+      "width": 67.3970169574022
+    },
+    "6": {
+      "skip": 57.2365639731288,
+      "thr": 2.444110121578,
+      "tol_bins": 2.7854647762142,
+      "tol_frac": 0.0219828344882,
+      "width": 255.9565215930342
+    },
+    "7": {
+      "skip": 37.9360257089138,
+      "thr": 1.5085989683866,
+      "tol_bins": 0.6962286722846,
+      "tol_frac": 0.0318671603221,
+      "width": 311.4544378966093
+    },
+    "8": {
+      "skip": 13.34537319839,
+      "thr": 3.579597748816,
+      "tol_bins": 3.4203537851572,
+      "tol_frac": 0.0047178026289,
+      "width": 146.7106218263507
+    },
+    "9": {
+      "skip": 9.0277918986976,
+      "thr": 0.8232040815055,
+      "tol_bins": 0.8890744918026,
+      "tol_frac": 0.0203789936844,
+      "width": 374.8502152040601
+    },
+    "10": {
+      "skip": 44.9196227453649,
+      "thr": 2.7692651040852,
+      "tol_bins": 3.23038697429,
+      "tol_frac": 0.0412784481421,
+      "width": 181.9833940267563
+    },
+    "11": {
+      "skip": 0.622449233142,
+      "thr": 0.8742347025043,
+      "tol_bins": 1.0837172128631,
+      "tol_frac": 0.0286379907785,
+      "width": 179.1317810612795
+    },
+    "12": {
+      "skip": 1.3658981520435,
+      "thr": 1.0064402979784,
+      "tol_bins": 0.7688463772499,
+      "tol_frac": 0.0030789780919,
+      "width": 62.0201053108628
+    },
+    "13": {
+      "skip": 4.2289746772571,
+      "thr": 3.2448844220616,
+      "tol_bins": 0.7412897166637,
+      "tol_frac": 0.0004096629813,
+      "width": 65.749906204048
+    },
+    "14": {
+      "skip": 36.2262559457728,
+      "thr": 2.7658209504567,
+      "tol_bins": 1.1556669304303,
+      "tol_frac": 0.0316772762634,
+      "width": 48.9980277752919
+    },
+    "15": {
+      "skip": 31.6501616551764,
+      "thr": 3.5788663832428,
+      "tol_bins": 2.5955439451192,
+      "tol_frac": 0.0142610344979,
+      "width": 371.9606972734628
+    },
+    "16": {
+      "skip": 4.8341952344924,
+      "thr": 3.5924872836891,
+      "tol_bins": 0.7577461524667,
+      "tol_frac": 0.0020209351006,
+      "width": 226.7614745542022
+    },
+    "17": {
+      "skip": 4.7583216613329,
+      "thr": 2.8775297978025,
+      "tol_bins": 0.5855658872815,
+      "tol_frac": 0.0079291186772,
+      "width": 143.9642904719838
+    },
+    "18": {
+      "skip": 3.3324492065664,
+      "thr": 0.9760176683072,
+      "tol_bins": 0.6017482849237,
+      "tol_frac": 0.0019553837278,
+      "width": 387.8495482350704
+    },
+    "19": {
+      "skip": 46.5619138569077,
+      "thr": 1.0338211463662,
+      "tol_bins": 3.7542817879884,
+      "tol_frac": 0.0226436916892,
+      "width": 329.3615832756132
+    },
+    "20": {
+      "skip": 1.2344970066916,
+      "thr": 1.9544014483058,
+      "tol_bins": 0.5523790755249,
+      "tol_frac": 0.0033249538646,
+      "width": 47.8818191984858
+    },
+    "21": {
+      "skip": 28.7900542460333,
+      "thr": 0.5182307596679,
+      "tol_bins": 0.731122818184,
+      "tol_frac": 0.0422326692294,
+      "width": 100.2792280571614
+    },
+    "22": {
+      "skip": 2.0320143311289,
+      "thr": 2.9445418337757,
+      "tol_bins": 0.686586488382,
+      "tol_frac": 0.0046498349841,
+      "width": 52.6812276698164
+    },
+    "23": {
+      "skip": 1.4231315623236,
+      "thr": 2.8342584459198,
+      "tol_bins": 0.71384959208,
+      "tol_frac": 0.0028762315805,
+      "width": 40.0941532792599
+    },
+    "24": {
+      "skip": 6.9398876238576,
+      "thr": 0.742193376693,
+      "tol_bins": 0.5538422003993,
+      "tol_frac": 0.033254026525,
+      "width": 159.4034877565567
+    },
+    "25": {
+      "skip": 1.3658981520435,
+      "thr": 1.6956887845806,
+      "tol_bins": 0.6908296982644,
+      "tol_frac": 0.0023556711773,
+      "width": 60.1204788858953
+    },
+    "26": {
+      "skip": 2.2890680014167,
+      "thr": 1.2292986905289,
+      "tol_bins": 2.0987209798943,
+      "tol_frac": 0.0065185967745,
+      "width": 43.9610774070497
+    },
+    "27": {
+      "skip": 1.3372005604337,
+      "thr": 1.11228923476,
+      "tol_bins": 3.2738128222879,
+      "tol_frac": 0.0036205671816,
+      "width": 76.0985317613715
+    },
+    "28": {
+      "skip": 1.3444570741175,
+      "thr": 1.1073530463798,
+      "tol_bins": 1.7694267042328,
+      "tol_frac": 0.0030789780919,
+      "width": 98.2134219081929
+    },
+    "29": {
+      "skip": 1.3406101125718,
+      "thr": 1.1030342634086,
+      "tol_bins": 3.8275195675309,
+      "tol_frac": 0.0031522294718,
+      "width": 74.3561630523209
+    },
+    "30": {
+      "skip": 1.2566100860057,
+      "thr": 1.1152053387868,
+      "tol_bins": 2.8143951449512,
+      "tol_frac": 0.0029164419615,
+      "width": 119.3226052036844
+    },
+    "31": {
+      "skip": 1.3189372698004,
+      "thr": 0.721634159585,
+      "tol_bins": 2.7759317911409,
+      "tol_frac": 0.0032996464387,
+      "width": 83.8319714950218
+    },
+    "32": {
+      "skip": 1.334803702336,
+      "thr": 0.818910574586,
+      "tol_bins": 3.6075172958776,
+      "tol_frac": 0.0037832218765,
+      "width": 110.5840102279517
+    },
+    "33": {
+      "skip": 1.2254593409793,
+      "thr": 0.2025016458665,
+      "tol_bins": 2.1487200284676,
+      "tol_frac": 0.0033540648704,
+      "width": 73.346096807225
+    },
+    "34": {
+      "skip": 1.241218827952,
+      "thr": 0.3171303438633,
+      "tol_bins": 3.3946825255284,
+      "tol_frac": 0.0035214920885,
+      "width": 65.5593009306578
+    },
+    "35": {
+      "skip": 1.3658981520435,
+      "thr": 0.9560700025353,
+      "tol_bins": 1.2649870080814,
+      "tol_frac": 0.0030499704186,
+      "width": 66.4785764828728
+    },
+    "36": {
+      "skip": 1.3658981520435,
+      "thr": 1.0271072639294,
+      "tol_bins": 0.9569403309675,
+      "tol_frac": 0.0030789780919,
+      "width": 67.333081161958
+    },
+    "37": {
+      "skip": 1.600393206501,
+      "thr": 1.0266902329954,
+      "tol_bins": 2.6675483999282,
+      "tol_frac": 0.0030789780919,
+      "width": 59.9135165017311
+    },
+    "38": {
+      "skip": 4.2732486015314,
+      "thr": 3.2797667037569,
+      "tol_bins": 2.7142899667786,
+      "tol_frac": 0.0435321298663,
+      "width": 57.8535096861241
+    },
+    "39": {
+      "skip": 1.8129250447816,
+      "thr": 0.9284102531157,
+      "tol_bins": 2.6684940639318,
+      "tol_frac": 0.0077481667974,
+      "width": 56.4827049334614
+    },
+    "40": {
+      "skip": 1.814543143398,
+      "thr": 0.9283650111958,
+      "tol_bins": 2.3309153662544,
+      "tol_frac": 0.0396203890907,
+      "width": 67.8940499586286
+    }
+  },
+  "config_origins": {
+    "1": "Initial Design: Sobol",
+    "2": "Initial Design: Sobol",
+    "3": "Initial Design: Sobol",
+    "4": "Initial Design: Sobol",
+    "5": "Initial Design: Sobol",
+    "6": "Initial Design: Sobol",
+    "7": "Initial Design: Sobol",
+    "8": "Initial Design: Sobol",
+    "9": "Initial Design: Sobol",
+    "10": "Initial Design: Sobol",
+    "11": "Random Search",
+    "12": "Acquisition Function Maximizer: Local Search",
+    "13": "Acquisition Function Maximizer: Local Search",
+    "14": "Random Search",
+    "15": "Random Search",
+    "16": "Acquisition Function Maximizer: Local Search",
+    "17": "Acquisition Function Maximizer: Local Search",
+    "18": "Acquisition Function Maximizer: Local Search",
+    "19": "Random Search",
+    "20": "Acquisition Function Maximizer: Local Search",
+    "21": "Random Search",
+    "22": "Acquisition Function Maximizer: Local Search",
+    "23": "Acquisition Function Maximizer: Local Search",
+    "24": "Random Search",
+    "25": "Acquisition Function Maximizer: Local Search",
+    "26": "Acquisition Function Maximizer: Local Search",
+    "27": "Acquisition Function Maximizer: Local Search",
+    "28": "Acquisition Function Maximizer: Local Search",
+    "29": "Acquisition Function Maximizer: Local Search",
+    "30": "Acquisition Function Maximizer: Local Search",
+    "31": "Acquisition Function Maximizer: Local Search",
+    "32": "Acquisition Function Maximizer: Local Search",
+    "33": "Acquisition Function Maximizer: Local Search",
+    "34": "Acquisition Function Maximizer: Local Search",
+    "35": "Acquisition Function Maximizer: Local Search",
+    "36": "Acquisition Function Maximizer: Local Search",
+    "37": "Acquisition Function Maximizer: Local Search",
+    "38": "Random Search",
+    "39": "Acquisition Function Maximizer: Local Search",
+    "40": "Acquisition Function Maximizer: Local Search"
+  }
+}

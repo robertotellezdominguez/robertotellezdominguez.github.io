@@ -1,0 +1,156 @@
+---
+title: "Vibration modes of a [column]{.accent}"
+subtitle: "Wave Modelling"
+description: "A column computed with beam elements: how many elements are enough, how the numbers are checked, and how a commercial program does the same."
+image: ../images/thumb-wm1.png
+order: 2
+date: 2026-11-25
+categories: [Case study]
+---
+
+::: {.meta}
+[Reading time: about 8 minutes]{}
+:::
+
+::: {.question}
+Theory says that a column has a list of frequencies of its own. How do we compute that list for a real column, how do we know the answer is right, and what does a program hide behind the buttons?
+:::
+
+This is the case study of [Computing the vibration modes of a structure](1-modes.qmd). The theory gives the equation and the properties of its solutions; here the equation is solved for a column clamped at its base, and the answer is checked against the exact solution.
+
+```{python}
+#| label: setup
+#| code-fold: true
+#| code-summary: "Code"
+import numpy as np, matplotlib.pyplot as plt
+from scipy.linalg import eigh
+from wavelib import figs
+from wavelib.style import *
+BETA = np.array([1.875104068711961, 4.694091132974175, 7.854757438237613, 10.99554073487547])
+```
+
+## The column, computed
+
+The column has height 1, unit stiffness and unit mass per length, and is clamped at its base. It is cut into beam elements, each with **a displacement and a rotation at its two ends**; the element matrices are assembled into $K$ and $M$, the base is removed, and the generalised eigenvalue problem $KU=\omega^2MU$ is solved.
+
+```{python}
+#| echo: false
+#| label: fig-column
+#| fig-cap: "The first four ways in which the column can bend and vibrate, computed with 40 beam elements. The numbers are the frequencies divided by the lowest one. Small circles mark points that do not move in that mode. The dashed line is the same vibration half a period later."
+fig, numbers = figs.column_modes()
+plt.show()
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+show(figs.column_modes)
+```
+
+```{=html}
+</details>
+```
+
+**The exact answer is known from beam theory**: the frequencies are $\beta_n^2$, with $\beta_n$ the roots of $\cos\beta\cosh\beta=-1$. The first four are $\beta_n^2 = 3.516,\ 22.03,\ 61.70,\ 120.9$, and the ratios of the figure follow from them.
+
+## Convergence: how many elements
+
+The question that matters in practice is how the error falls as the mesh is refined. For each mesh the first four frequencies are computed and compared with the exact ones.
+
+```{python}
+#| echo: false
+#| label: conv
+rows = []
+for N in (5, 10, 20, 40, 80):
+    K, M, _, h = figs.beam_fe(N)
+    lam = np.sort(eigh(K, M, eigvals_only=True))[:4]
+    w = np.sqrt(lam)
+    err = np.abs(w / BETA[:4] ** 2 - 1)
+    rows.append((N, w[0], err.max()))
+```
+
+```{=html}
+<details class="code-fold"><summary>Code</summary>
+```
+
+```{python}
+#| echo: false
+#| output: asis
+from wavelib.showcode import show
+from wavelib import figs
+CODE_65 = r'''
+rows = []
+for N in (5, 10, 20, 40, 80):
+    K, M, _, h = figs.beam_fe(N)
+    lam = np.sort(eigh(K, M, eigvals_only=True))[:4]
+    w = np.sqrt(lam)
+    err = np.abs(w / BETA[:4] ** 2 - 1)
+    rows.append((N, w[0], err.max()))
+'''
+show(figs.beam_fe, extra=CODE_65)
+```
+
+```{=html}
+</details>
+```
+
+```{python}
+#| echo: false
+#| label: tbl-conv
+#| tbl-cap: "Convergence of the first four frequencies as the number of elements grows, against the exact beam solution."
+#| output: asis
+print("| Elements | First frequency | Largest relative error, first four modes |\n|---|---|---|")
+for N, w1, e in rows:
+    print(f"| {N} | {w1:.4f} | {e:.1e} |")
+```
+
+The error **falls quickly with the number of elements**: the first mode is already within a few parts in ten thousand with 10 elements, and the higher modes need more, because each one has more waves along the column. A common rule is to have **at least five to ten elements per wave** of the highest mode of interest. The error is always positive for these elements: the mesh is too stiff and never too soft.
+
+## Checks
+
+Three checks are used before a result is believed. They are simple, and they are **the ones to repeat for any new model**:
+
+- **The exact solution.** The table above, with the known $\beta_n^2$.
+- **Symmetry and orthogonality.** The mass-weighted modes are orthogonal, $U^T M U = I$. A mesh with an error in the element matrices fails this check first.
+- **A mesh that is refined.** The frequencies must move towards a limit as the mesh is refined. If they move away, the element formulation or the boundary conditions are wrong.
+
+## In engineering practice
+
+Engineers who have to decide whether a floor or a crankshaft is safe rarely see $K$ and $M$. Commercial programs are built around what an engineer already knows: columns and slabs, the concrete or steel they are made of, how they are held, and what loads them. The program turns that description into the matrices of this entry.
+
+![A building in RFEM. The list on the left is the model as the engineer sees it: nodes, materials (two grades of concrete), supports, and the cross-section of every column and beam. The colours show the displacement under its own weight. [Image by [\@ndre\@s](https://commons.wikimedia.org/wiki/File:Screenshot_from_RFEM.png), Wikimedia Commons, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), unchanged.]{.credit}](../images/practice/rfem-building.png){#fig-rfem fig-alt="Window of the program RFEM with the model of a curved office building."}
+
+| What the engineer does | What it is in this entry |
+|:-------------------|:-------------------|
+| draws the part or imports it from CAD | the domain $\Omega$ |
+| picks a material from a list: steel, concrete C30/37 | the coefficients of the equation (density, stiffness) |
+| declares a column as a beam, a floor as a plate | a simpler equation, obtained because the part is thin |
+| gives the cross-section or the thickness | the coefficients of that simpler equation |
+| clamps an edge, adds a support | the space of functions allowed |
+| chooses a mesh size and a type of element | the functions $N_j$, the number of elements in the convergence table |
+| asks for a modal analysis with ten modes | the ten smallest solutions of $KU=\lambda MU$ |
+| looks at a coloured, deformed shape | one eigenvector $U$ |
+
+: The same steps in two languages. {#tbl-languages}
+
+![A crankshaft in Femap, coloured by displacement. [Image by [MTB-Biker](https://commons.wikimedia.org/wiki/File:Femap_Benutzeroberfl%C3%A4che.jpg), Wikimedia Commons, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), unchanged.]{.credit}](../images/practice/femap-crankshaft.jpg){#fig-femap fig-alt="Window of the program Femap with a meshed crankshaft." width="70%"}
+
+Both views have their use. The engineer's view makes it possible to model a whole building in a reasonable time. **The mathematical view** tells what the program has assumed on the way: which parts were replaced by beams or plates, how a support was idealised, how far the result depends on the mesh, and which solver fits the matrices. The convergence table above is **exactly the check** an analyst should ask the program to repeat.
+
+The pictures in this section were made by other people, who are named in the captions. They are not results of this entry. Names of programs are trademarks of their owners.
+
+## Limits
+
+- **One column, uniform, with beam elements**: the plate and the building need two-dimensional or three-dimensional elements, and are not computed here.
+- No damping and small vibrations, as in the theory.
+- The table gives the error against the exact beam solution; for a real structure the reference is a measurement, and the mesh error is only one part of the mismatch.
+
+## Where this leads
+
+The column is a single body. <!-- TO UNCOMMENT WHEN THE ENTRY IS PUBLISHED: Its modes lead, through the wave equation of the theory, to the coupling with the air in [Transmission of a panel to the air, computed](2b-transmission-panel.qmd). -->
